@@ -7,5 +7,6 @@
 | `tex_action.py inv.pkl n` | $\mathcal L_n$ の LaTeX 出力 | §3 |
 | `matter_pn3.py` | 切り詰めた場の計量と質点ラグランジアン（$c^{-6}$ まで） | §2 |
 | `fieldeq_check.py out.pkl` | 変分による $\hat R_i$ の方程式の再現，恒等式 (4.2) | §4 |
+| `pm1.py` | $G^1$ の部分：1PM の作用の PN 展開と，2PN の Fokker ラグランジアンとの照合（`sims/three_body/eom_ad.py` を使う） | §7 |
 
-必要：`pip install sympy numpy`．実行時間は合計 1 分程度．
+必要：`pip install sympy numpy jax`．実行時間は合計数分．

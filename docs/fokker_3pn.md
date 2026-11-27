@@ -10,7 +10,8 @@
 | 変分による場の方程式の再現（§4） | 済 |
 | $\hat R_i$ を含む部分の還元（§5） | 済 |
 | 残りの積分の分類（§6） | 済 |
-| 積分の評価，正則化，2 体での検証，3 体項 | 未 |
+| $G^1$ の部分（§7） | 済（全 PN 次数の式） |
+| $G^2$ 以上の積分の評価，正則化，2 体での検証，3 体項 | 未 |
 
 記号は [`fokker_2pn.md`](fokker_2pn.md)，[`2pn_derivation.md`](2pn_derivation.md) と同じ．$h^{\alpha\beta}=\mathfrak g^{\alpha\beta}-\eta^{\alpha\beta}$，$\hat W=\hat W_{kk}$．
 
@@ -208,9 +209,63 @@ $$
 
 3 体以上の 3PN 相互作用は，私の知る限り，すべての項が初等関数で与えられた形では文献にない．2PN の 3 体項（[`fokker_2pn.md`](fokker_2pn.md) §6）より難しく，定義積分のまま残る項が出ることを想定している．
 
-## 7. 次の手順
+## 7. $G$ の 1 次の部分：時間対称な Green 関数による作用
 
-1. 2 体で $L^{(6)}$ を組み立てる：$V$，$V_i$ の 1PN 部分を入れた還元，2 点・3 点積分，$G^4$ の積分．
+$L^{(6)}$ のうち $G$ の 1 次の項（$v^6\,Gm_am_b/r$ の次数）は，§3 の還元を経ずに決まる．
+
+Fokker 作用の $G^1$ の部分は，線形化した場の方程式 $\Box h^{\mu\nu}=\frac{16\pi G}{c^4}T^{\mu\nu}$ の解を 2 次の作用に代入したもので，2 つの世界線の間の相互作用
+
+$$
+S_{ab}=Gm_am_b\int\!\!\int dt_a\,dt_b\;W_{ab}\;\mathcal G\big(t_a-t_b,\ r\big),\qquad r=|\boldsymbol y_a(t_a)-\boldsymbol y_b(t_b)|, \tag{7.1}
+$$
+
+$$
+W_{ab}=2\gamma_a\gamma_b\Big(1-\frac{\boldsymbol v_a\cdot\boldsymbol v_b}{c^2}\Big)^2-\frac1{\gamma_a\gamma_b},\qquad
+\mathcal G(\tau,r)=\frac{\delta(\tau-r/c)+\delta(\tau+r/c)}{2r}
+$$
+
+になる（$\gamma_a=(1-v_a^2/c^2)^{-1/2}$，$\boldsymbol v_a=\boldsymbol v_a(t_a)$）．$W_{ab}$ の由来：質点の $T^{\mu\nu}=m\int d\tau\,u^\mu u^\nu\delta^4$ どうしを $\eta_{\mu\alpha}\eta_{\nu\beta}-\frac12\eta_{\mu\nu}\eta_{\alpha\beta}$ で縮約すると $(u_a\cdot u_b)^2-\frac12c^4$ に比例し，$u_a\cdot u_b=-\gamma_a\gamma_b(c^2-\boldsymbol v_a\cdot\boldsymbol v_b)$，$d\tau=dt/\gamma$ から $[2\gamma_a^2\gamma_b^2(1-\boldsymbol v_a\cdot\boldsymbol v_b/c^2)^2-1]/(\gamma_a\gamma_b)$．規格化は静的極限 $\int dt_b\,\mathcal G=1/r$ で Newton のポテンシャルに合わせる．Green 関数が遅延と先進の平均なのは，Fokker 作用が保存的な部分を与えるからである．(7.1) は Lorentz 不変である．
+
+**PN 展開**．$\delta(\tau\mp r/c)$ を $r/c$ で Taylor 展開すると奇数次が相殺して
+
+$$
+\mathcal G(\tau,r)=\sum_{k\ge0}\frac{r^{2k-1}}{(2k)!\,c^{2k}}\,\delta^{(2k)}(\tau).
+$$
+
+$\delta^{(2k)}(t_a-t_b)=\partial_{t_a}^k(-\partial_{t_b})^k\delta(t_a-t_b)$ と書いて部分積分すると（$t_a$ で $k$ 回，$t_b$ で $k$ 回，符号は $(-1)^k\cdot(-1)^k\cdot(-1)^k$）
+
+$$
+L_{ab}=Gm_am_b\sum_{k\ge0}\frac{(-1)^k}{(2k)!\,c^{2k}}\Big[\partial_{t_a}^k\partial_{t_b}^k\big(W_{ab}\,r^{2k-1}\big)\Big]_{t_a=t_b=t}. \tag{7.2}
+$$
+
+$W_{ab}=\sum_jc^{-2j}W_j$ の係数は，$p=v_a^2$，$q=v_b^2$，$s=\boldsymbol v_a\cdot\boldsymbol v_b$ として
+
+$$
+W_0=1,\quad W_1=\frac32(p+q)-4s,\quad W_2=\frac78(p^2+q^2)+\frac14pq-2s(p+q)+2s^2,
+$$
+
+$$
+W_3=\frac{11}{16}(p^3+q^3)+\frac5{16}pq(p+q)-\frac s2(3p^2+2pq+3q^2)+s^2(p+q).
+$$
+
+（$\frac32,\frac78,\frac{11}{16}$ は (2.2) の $Vv^2,Vv^4,Vv^6$ の係数と一致する．）$n$PN の $G^1$ の部分は (7.2) の $c^{-2n}$ の係数
+
+$$
+L^{(2n)}_{ab}\big|_{G^1}=Gm_am_b\sum_{k=0}^n\frac{(-1)^k}{(2k)!}\Big[\partial_{t_a}^k\partial_{t_b}^k\big(W_{n-k}\,r^{2k-1}\big)\Big]_{t_a=t_b=t} \tag{7.3}
+$$
+
+である．時間微分は $\boldsymbol y_a(t_a)$ と $\boldsymbol v_a(t_a)$ に作用するので，$L^{(2n)}$ は位置の $n$ 階微分までを含む（3PN では加速度の時間微分 $\dot{\boldsymbol a}$ まで）．
+
+**確認**（[`pm1.py`](pn3_scripts/pm1.py)）：
+
+- $n=1$：$k=0$ の $W_1/r$ と $k=1$ の $-\frac12\partial_{t_a}\partial_{t_b}r=\frac1{2r}[(v_av_b)-(n_{ab}v_a)(n_{ab}v_b)]$ を足すと $\frac{Gm_am_b}{r}[\frac32(v_a^2+v_b^2)-\frac72(v_av_b)-\frac12(n_{ab}v_a)(n_{ab}v_b)]$．EIH ラグランジアンの $G^1$ の項に一致する（記号計算で差が 0）．
+- $n=2$：(7.3) と，[`fokker_2pn.md`](fokker_2pn.md) 式 (5.3)–(5.4) の $G^1$ の部分とは全微分だけ違いうる．両者の一般化された Euler–Lagrange 式 $\partial_yL-\frac d{dt}\partial_vL+\frac{d^2}{dt^2}\partial_aL$ を，任意の $(y,v,a,\dot a,\ddot a)$ で比べると差は $3\times10^{-14}$（大きさ $10^2$）．§3 の還元とは独立な方法で，2PN ラグランジアンの $G^1$ の部分が確かめられた．
+
+3PN の $G^1$ の部分は (7.3) で $n=3$ としたもので確定する．残るのは $G^2v^4$，$G^3v^2$，$G^4$ の部分である．
+
+## 8. 次の手順
+
+1. 2 体で $L^{(6)}$ の $G^2,G^3,G^4$ の部分を組み立てる：$V$，$V_i$ の 1PN 部分を入れた還元，2 点・3 点積分，$G^4$ の積分．$G^2$ の部分は (7.3) と同じ形の検算（§3 の還元で $G^1$ を再現する）を通してから進める．
 2. 検証：Lorentz ブースト不変性（残差 $\propto c^{-8}$），試験粒子極限（調和座標の Schwarzschild 測地線），円軌道のエネルギー（3PN 係数に $\pi^2$ が入る）．
 3. 次元正則化との差の評価．
 4. 3 体項．
