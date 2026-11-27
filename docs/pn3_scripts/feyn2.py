@@ -49,7 +49,7 @@ def _ddopts(s1,s2,legs):
     return opts
 def cubic(A,B,C,W,cd=CD):
     """the form (8.8): A undifferentiated, B and C differentiated; any of them may be a Test tensor"""
-    legs=[A,B,C]; tot=0; half=sp.Rational(1,2)
+    legs=[A,B,C]; tot=0; total=0; half=sp.Rational(1,2)
     cache={}
     def tens(i,n):
         if (i,n) not in cache:
@@ -86,8 +86,8 @@ def cubic(A,B,C,W,cd=CD):
                             f5=pick2(_dopts(1,legs,YC),_dopts(2,legs,YB)); f6=pick2(_dopts(1,legs,YB),_dopts(2,legs,YC))
                             if f5!=0 or f6!=0: val+=mdot(XA,XB)*mdot(YA,XC)*(-f5+f6)
                             if val!=0: tot+=pre*val
-                tot=trunc(tot,W)
-    return tot
+                total+=trunc(tot,W); tot=0
+    return total
 def source(a,b,W):
     """E^{ab}(E) = sum over the six orderings of the cubic form with legs a, b and the test tensor; returns list of (coeff, P, Q) and eta coefficient:
        E_{kl} = sum coeff P_k Q_l + ceta eta_kl   (covariant components; contraction with a second source by `contract`)"""
@@ -127,6 +127,7 @@ def loop2(expr,ext,Isyms):
        and in the inverse propagators Isyms = (I1..I5).  Returns {(n, structure): coefficient(d)}: sum coefficient * (p2)^(d+n) * structure,
        structure = product of p.x and x.y."""
     sp_=scalar_products(); kx=[sdot('k',x) for x in ext]; qx=[sdot('q',x) for x in ext]
+    exts=[sdot('p',x) for x in ext]+[sdot(x,y) for i,x in enumerate(ext) for y in ext[i:]]          # external scalars: they belong to the structure
     P=sp.Poly(sp.expand(expr),*kx,*qx); out={}
     for mon,c in P.terms():
         vs=[('k',x) for x,m in zip(ext,mon[:len(ext)]) for _ in range(m)]+[('q',x) for x,m in zip(ext,mon[len(ext):]) for _ in range(m)]
@@ -139,10 +140,11 @@ def loop2(expr,ext,Isyms):
         else: raise NotImplementedError('tensor rank > 2')
         for cc,struct in num:
             e_=sp.expand(sp.expand(cc*p2**4).subs(sp_))
-            Q=sp.Poly(e_,*D,*Isyms,p2)
+            Q=sp.Poly(e_,*D,*Isyms,p2,*exts)
             for m2,c2 in Q.terms():
+                assert c2.free_symbols<={dd,CD}, ('unexpected symbols in a coefficient',c2.free_symbols)
                 idx=[m2[5+i]-m2[i] for i in range(5)]
-                key=(m2[10]-4-sum(idx),struct)
+                key=(m2[10]-4-sum(idx),struct*sp.Mul(*[g**e for g,e in zip(exts,m2[11:])]))
                 out[key]=out.get(key,0)+c2*sp.sympify(KT.kite(*idx)).subs(KT.d,dd)
     return out
 # ------------------------------------------------------------------ quartic vertex and world-line couplings
@@ -150,7 +152,7 @@ def quartic(A1,A2,B,C,W,cd=CD):
     """fourth-order part of the action density with undifferentiated factors A1, A2 and differentiated factors B, C (Leg objects):
        L4 = -1/2 h_am h_bn d_r h^ab d^r h^mn - (hh)_am d_r h^ab d^r h^m_b + (c/2)(h_ab d_r h^ab)(h_mn d^r h^mn) + c (hh)_ab d_r h^ab d^r h
             + h^rs h_am d_r h^ab d_s h^m_b - c h^rs h_ab d_r h^ab d_s h + (hh)_ab (d_m h^an d_n h^bm - d_m h^am d_n h^bn)"""
-    tot=0; half=sp.Rational(1,2)
+    tot=0; total=0; half=sp.Rational(1,2)
     def sym(L,n): 
         out=[]
         for c,X,Y in L.tens(n): out+=[(c/2,X,Y),(c/2,Y,X)]
@@ -176,8 +178,8 @@ def quartic(A1,A2,B,C,W,cd=CD):
                             f7=dX(B,nB,YC)*dX(C,nC,YB)-dX(B,nB,YB)*dX(C,nC,YC)
                             if f7!=0: val+=f7*mdot(Y1,X2)*mdot(X1,XB)*mdot(Y2,XC)
                             if val!=0: tot+=pre*val
-            tot=trunc(tot,W)
-    return tot
+            total+=trunc(tot,W); tot=0
+    return total
 def wl_bilinear(t1,t2,P,W,cd=CD):
     """B(h,h') with L_P^(2)[h] = B(h,h) (per unit mass):  -[gam q2(h,h')/2 - gam^3 Q1(h) Q1(h')/8];  t1, t2: tensor terms (c, X, Y)"""
     v='v'+P; U=Vec(1,{v:w}); u=mdot(U,U); x_=sp.Symbol('x')

@@ -10,12 +10,18 @@ import sympy as sp, itertools, functools
 w=sp.Symbol('w'); I=sp.I; dd=sp.Symbol('d')          # dd: space dimension
 CD=sp.Symbol('cd')                                    # stands for 1/(d-1) (kept as a symbol during the algebra)
 _NEXT={'va':'aa','vb':'ab'}                           # time derivative of the external vectors (higher derivatives are dropped)
+_EXT=('va','vb','aa','ab'); ACTIVE=set(_EXT)
+def set_active(names):
+    """restrict to a sector: the external vectors not listed are set to zero from the start (call before creating any Leg)"""
+    global ACTIVE; ACTIVE=set(names); assert ACTIVE<=set(_EXT)
+def _on(n): return n not in _EXT or n in ACTIVE
 def sdot(a,b):
+    if not (_on(a) and _on(b)): return sp.Integer(0)
     a,b=sorted((a,b)); return sp.Symbol(a+'.'+b)
 def trunc(ex,W):
     ex=sp.expand(ex); return sum(ex.coeff(w,k)*w**k for k in range(W+1))
 class Vec:
-    def __init__(s,t,sp_): s.t=sp.sympify(t); s.s={k:sp.sympify(v) for k,v in sp_.items() if v!=0}
+    def __init__(s,t,sp_): s.t=sp.sympify(t); s.s={k:sp.sympify(v) for k,v in sp_.items() if v!=0 and _on(k)}
 def mdot(X,Y):
     """Minkowski product (both indices up or both down)"""
     return -X.t*Y.t+sum(c1*c2*sdot(n1,n2) for n1,c1 in X.s.items() for n2,c2 in Y.s.items())
@@ -78,7 +84,7 @@ def ctrDD(L1,L2):
     return [((1,1),-1),((0,0),-sdot(L1.k,L2.k))]            # -d_t d_t + d_i d_i
 def F3(A,B,C,W,cd):
     """the cubic form (8.8) with undifferentiated factor A and differentiated factors B, C (Leg objects); returns a scalar expression"""
-    tot=0
+    tot=0; total=0
     half=sp.Rational(1,2)
     for cA,XA0,YA0 in A.tens(0):
         for XA,YA in ((XA0,YA0),(YA0,XA0)):
@@ -100,8 +106,8 @@ def F3(A,B,C,W,cd):
                                     # T5: -A_{ab} d_m B^{an} d_n C^{bm},   T6: +A_{ab} d_m B^{am} d_n C^{bn}
                                     f5=pick(ctrDX(B,YC),nB)*pick(ctrDX(C,YB),nC); f6=pick(ctrDX(B,YB),nB)*pick(ctrDX(C,YC),nC)
                                     if f5!=0 or f6!=0: tot+=pre*mdot(XA,XB)*mdot(YA,XC)*(-f5+f6)
-        tot=trunc(tot,W)
-    return tot
+        total+=trunc(tot,W); tot=0
+    return total
 # ------------------------------------------------------------------ one-loop integration and Fourier transform
 def Gt(al,be,n,r):
     if al<=0 or be<=0: return 0
@@ -133,16 +139,16 @@ def loop_k(expr,ext):
             if g==0: continue
             tot+=c*g*p2**(r-a-b)*pairings(vs,r)          # times (p2)^(d/2) pi^(d/2)/(2 pi)^d  (added by the caller)
     return tot
-def to_position(expr,ext,jets,dvec,Dn,delta=sp.Rational(1,10**40),prec=90):
+def to_position(expr,ext,jets,dvec,Dn,delta=sp.Rational(1,10**40),prec=90,base=None,extra=1):
     """Fourier transform  int_p e^{-ip.d} (p2)^(d/2) expr(p)  ->  position space (d = y_a - y_b), evaluated for d -> 3.
        expr: polynomial in p.x (x in ext) and integer powers of p2.   (p2)^(-mu) -> D^(2mu-d)/f(2mu-d),   p.x -> i x.d/dd.
        The coefficients (Gamma functions of dd) are evaluated at dd = 3 + delta and converted to rationals; requires a finite limit."""
     p2=sp.Symbol('p2'); psyms=[sdot('p',x) for x in ext]; AL=sp.Symbol('AL')
     N=12; P=sp.Poly(sp.expand(sp.expand(expr)*p2**N),*psyms,p2); out=0
-    dval=3+delta
+    multi=isinstance(delta,(tuple,list)); dvals=[3+dl for dl in (delta if multi else [delta])]     # several values of d - 3: for the Laurent expansion
     out=()
     for mon,c in P.terms():
-        ep2=mon[-1]-N; mu=-(ep2+dd/2); al=2*mu-dd
+        ep2=mon[-1]-N; mu=-(ep2+(dd/2 if base is None else base)); al=2*mu-dd      # the integrand carries (p2)^base * p2^ep2
         f=2**(al+dd)*sp.pi**(dd/2)*sp.gamma((al+dd)/2)/sp.gamma(-al/2)
         g=Dn**AL
         Dexpr=sp.sqrt(sum(x*x for x in dvec))
@@ -156,8 +162,9 @@ def to_position(expr,ext,jets,dvec,Dn,delta=sp.Rational(1,10**40),prec=90):
         struct=list(dvec)+[Dn]+[z for v in jets.values() for z in v]
         for term in sp.Add.make_args(sp.expand(c*g)):
             cg,rest=term.as_independent(*struct)
-            num=sp.N((cg/f).subs(AL,al).subs(CD,1/(dd-1)).subs(dd,dval),prec)
-            out+=(num,rest*Dn**al0),
+            cf=(extra*cg/f).subs(AL,al).subs(CD,1/(dd-1)); nums=tuple(sp.N(cf.subs(dd,dval),prec) for dval in dvals)
+            assert all(x.is_number for x in nums), ('non-numeric coefficient',cf.free_symbols)
+            out+=((nums if multi else nums[0]),rest*Dn**al0),
     return out
 def rationalize(terms,tol=sp.Float(10)**-25):
     """sum numerically equal structures and convert the coefficients to rationals (imaginary parts must vanish)"""

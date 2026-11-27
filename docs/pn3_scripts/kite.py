@@ -30,12 +30,37 @@ def kite(a1,a2,a3,a4,a5):
     if a3==0: return G(a1,a5)*G(a1+a2+a5-d/2,a4)
     if a2==0: return G(a4,a5)*G(a1,a3+a4+a5-d/2)
     if a4==0: return G(a2,a5)*G(a1+a2+a5-d/2,a3)
-    if a1<0 or a3<0 or a2<0 or a4<0:
-        # a numerator on an outer line: use the triangle rule of the loop that does not contain it
-        if a2>0 and a4>0 and (a1<0 or a3<0):      # q-loop triangle (lines 2,4,5): (d-a2-a4-2a5) K = a2 2+(5- - 1-) K + a4 4+(5- - 3-) K
-            return (a2*(kite(a1,a2+1,a3,a4,a5-1)-kite(a1-1,a2+1,a3,a4,a5))+a4*(kite(a1,a2,a3,a4+1,a5-1)-kite(a1,a2,a3-1,a4+1,a5)))/(d-a2-a4-2*a5)
-    # k-loop triangle (lines 1,3,5): (d-a1-a3-2a5) K = a1 1+(5- - 2-) K + a3 3+(5- - 4-) K
+    # here a5 > 0 and a1..a4 are all nonzero.  Triangle rules (integration by parts with d/dk.(k-q) resp. d/dq.(q-k)):
+    #   k-loop (lines 1,3,5): (d-a1-a3-2a5) K = a1 1+(5- - 2-) K + a3 3+(5- - 4-) K
+    #   q-loop (lines 2,4,5): (d-a2-a4-2a5) K = a2 2+(5- - 1-) K + a4 4+(5- - 3-) K
+    # Termination: the k-rule lowers mu_k = a5 + max(a2,0) + max(a4,0) + max(-a1,0) + max(-a3,0) by at least one in every term unless a
+    # numerator sits on line 2 or 4 "opposite" to the raised line; the admissible cases are selected explicitly, anything else is refused.
+    neg=[i for i,a in enumerate((a1,a2,a3,a4),1) if a<0]
+    if set(neg)<={1,3} or neg in ([1,2],[3,4]): rule='k'
+    elif set(neg)<={2,4}: rule='q'
+    elif neg==[1,4]: return _diagonal(a1,a2,a3,a4,a5)
+    elif neg==[2,3]: return _diagonal(a2,a1,a4,a3,a5)          # symmetry k <-> q
+    else: raise NotImplementedError('unexpected pattern of numerators: %s'%((a1,a2,a3,a4,a5),))
+    if rule=='q':
+        return (a2*(kite(a1,a2+1,a3,a4,a5-1)-kite(a1-1,a2+1,a3,a4,a5))+a4*(kite(a1,a2,a3,a4+1,a5-1)-kite(a1,a2,a3-1,a4+1,a5)))/(d-a2-a4-2*a5)
     return (a1*(kite(a1+1,a2,a3,a4,a5-1)-kite(a1+1,a2-1,a3,a4,a5))+a3*(kite(a1,a2,a3+1,a4,a5-1)-kite(a1,a2,a3+1,a4-1,a5)))/(d-a1-a3-2*a5)
+def _diagonal(a1,a2,a3,a4,a5):
+    """numerators (k^2)^n ((q-p)^2)^m, n = -a1, m = -a4 (lines 2, 3, 5 present): nested one-loop integrals.
+       ((q-p)^2)^m = sum_{i+j+s=m} m!/(i!j!s!) (q^2)^i (p^2)^j (-2 q.p)^s;  the q-integral (lines 2, 5; external momentum k) with the tensor formula gives
+       (k^2)^(d/2-a2+i-a5+r) (p^2)^r (k.p)^(s-2r);  (k.p)^M = ((k^2 + p^2 - (k-p)^2)/2)^M;  the k-integral (lines 1 with a non-integer index, 3) is a G."""
+    n=-a1; m=-a4; tot=0
+    for i in range(m+1):
+        for j in range(m+1-i):
+            s=m-i-j; mult=sp.factorial(m)/(sp.factorial(i)*sp.factorial(j)*sp.factorial(s))*(-2)**s
+            for r in range(s//2+1):
+                c=Gt(a2-i,a5,s,r)*sp.factorial(s)/(2**r*sp.factorial(r)*sp.factorial(s-2*r))
+                if c==0: continue
+                M=s-2*r
+                for u in range(M+1):
+                    for v in range(M+1-u):
+                        x=M-u-v; cm=sp.factorial(M)/(sp.factorial(u)*sp.factorial(v)*sp.factorial(x))*(-1)**x/sp.Integer(2)**M
+                        tot+=mult*c*cm*G(a2+a5-i-r-u-n-d/2,a3-x)
+    return tot
 def _numerator5(a1,a2,a3,a4,n):
     """((k-q)^2)^n in the numerator: (k^2 + q^2 - 2 k.q)^n, the k-integral done with the tensor formula"""
     tot=0
