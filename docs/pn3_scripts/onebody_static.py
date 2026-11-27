@@ -8,7 +8,7 @@ ob.set_static()
 import onebody_eval as oe
 def num(p):
     if p==0: return sp.Integer(0)
-    return sp.nsimplify(p.as_expr().subs({sp.Symbol('d0'):sp.Rational(3,5),sp.Symbol('d1'):sp.Rational(4,5),sp.Symbol('d2'):0,sp.Symbol('Di'):1}))
+    return sp.Rational(p.as_expr().subs({sp.Symbol('d0'):sp.Rational(3,5),sp.Symbol('d1'):sp.Rational(4,5),sp.Symbol('d2'):0,sp.Symbol('Di'):1}))     # exact (D = 1)
 NG=int(sys.argv[1]); Kmax=int(sys.argv[2]); vals=[]; t0=time.time()
 for K in range(Kmax+1):
     L=oe.lagrangian(K,NG,2*NG,log=lambda *a: None)
@@ -26,4 +26,4 @@ for n in range(1,NG+1):
             if dj==0: continue
             poly=sp.Poly(sp.expand_func(sp.binomial(x,j)),x) if j else sp.Poly(1,x)
             for (pw,),cf in poly.terms(): tot[m+pw]=tot.get(m+pw,0)+dj*cf
-    print(f'G^{n} m_a^{n} m_b / r^{n}:  finite part = {sp.nsimplify(tot.get(0,0))},  1/ep: {tot.get(-1,0)},  1/ep^2: {tot.get(-2,0)}',flush=True)
+    print(f'G^{n} m_a^{n} m_b / r^{n}:  finite part = {tot.get(0,0)},  1/ep: {tot.get(-1,0)},  1/ep^2: {tot.get(-2,0)}',flush=True)

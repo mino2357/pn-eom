@@ -897,6 +897,41 @@ $$
 - (10.2) を $k$ のループで使った値と $q$ のループで使った値，および対称性 $(1\leftrightarrow2,3\leftrightarrow4)$，$(1\leftrightarrow3,2\leftrightarrow4)$ で移した値が一致する（$K(1,1,1,1,1)$，$K(2,1,1,1,1)$，$K(1,2,1,1,2)$，$K(2,1,1,2,1)$ など）．
 - $a_5=0$ で (10.2) を使うと $a_5=-1$ の積分が現れる．分子の公式で計算した値が (10.2) を満たす．
 
+**物理的な積分での確認：2PN の静的な 2 ループ積分**（[`kite_check_2pn.py`](pn3_scripts/kite_check_2pn.py)）．[`fokker_2pn.md`](fokker_2pn.md) §6 の $T_{\rm NC}=-\frac1{4\pi G}\int\partial_iV\partial_jV\,\Delta^{-1}[\partial_iV\partial_jV]$ の 2 体部分は
+
+$$
+\mathcal J(ab|ab)=\int d^3x\,\partial_i\frac1{r_a}\partial_j\frac1{r_b}\,\Delta^{-1}\Big[\partial_i\frac1{r_a}\partial_j\frac1{r_b}\Big],\qquad
+\mathcal J(ab|ba)=\int d^3x\,\partial_i\frac1{r_a}\partial_j\frac1{r_b}\,\Delta^{-1}\Big[\partial_i\frac1{r_b}\partial_j\frac1{r_a}\Big]
+$$
+
+で決まり，以前は Fock 関数 $g=\ln(r_a+r_b+r_{ab})$ を使って $-4\pi/r^3$，$-2\pi/r^3$ と求めた．同じ量を運動量空間で計算する．$\tilde k\,r^{2-d}\leftrightarrow4\pi/k^2$，$\partial_i\leftrightarrow ik_i$，$\Delta^{-1}\leftrightarrow-1/l^2$．頂点 $x$ に入る運動量を $k$（$a$ から），$q_1$（$b$ から），頂点 $x'$ に入る運動量を $k'$，$q'$ とすると，$x,x'$ の積分から $l=-(k+q_1)$，$k'+q'=l$．$p:=k+k'$ が $\boldsymbol y_a-\boldsymbol y_b$ に共役になる．$q:=-q_1$ と置くと分母は (10.1) の 5 個
+
+$$
+D_1=k^2,\quad D_2=q^2,\quad D_3=k'^2=(k-p)^2,\quad D_4=q'^2=(q-p)^2,\quad D_5=l^2=(k-q)^2
+$$
+
+で，分子は
+
+$$
+(ab|ab):\ (k\cdot k')(q_1\cdot q')=\tfrac14(p^2-D_1-D_3)(p^2-D_2-D_4),\qquad
+(ab|ba):\ (k\cdot q')(q_1\cdot k')=\tfrac14(D_2+D_3-D_5-p^2)(D_1+D_4-D_5-p^2)
+$$
+
+（$k\cdot p=\frac12(D_1+p^2-D_3)$，$q\cdot p=\frac12(D_2+p^2-D_4)$，$k\cdot q=\frac12(D_1+D_2-D_5)$ を使った）．各項は指数を 1 つか 2 つ下げた $K$ で，すべて $(p^2)^{d-3}$ に比例する．$\int\frac{d^dp}{(2\pi)^d}e^{ip\cdot x}p^{-2\mu}=r^{2\mu-d}/f(2\mu-d)$ で位置空間に戻すと
+
+$$
+\mathcal J=-\frac{(4\pi)^4}{(4\pi)^d}\Big[\sum c\,K(a)\Big]\frac{r^{6-3d}}{f(6-3d)} .
+$$
+
+$d\to3$ で $[\cdots]$ は $1/\varepsilon$ の極をもち，$1/f(6-3d)\propto1/\Gamma(3-d)$ の零点と掛かって有限になる．$d=3+10^{-30}$ での値：
+
+| | 運動量空間の還元 | 3 次元の値 | 差 |
+|---|---|---|---|
+| $\mathcal J(ab|ab)\,r^3$ | $-12.566370614359172953850573533\ldots$ | $-4\pi$ | $\sim10^{-29}$ |
+| $\mathcal J(ab|ba)\,r^3$ | $-6.2831853071795864769252867665\ldots$ | $-2\pi$ | $\sim10^{-29}$ |
+
+（差は $\varepsilon$ の 1 次の項．）2PN の $G^3m_a^2m_b^2$ の静的な項に入る 2 ループ積分が，Fock 関数を使わない別の経路で再現された．
+
 ## 11. 次の手順
 
 1. $G^4$ の $m_a^4m_b$（§9 の方法で $h_4$ の静的な部分まで．$K$ の次数が上がるので計算の工夫が要る）．
