@@ -19,3 +19,4 @@ result*/
 *.dat
 *.mlx
 *.png
+__pycache__/

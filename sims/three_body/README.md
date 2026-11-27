@@ -12,3 +12,12 @@
 - `pn1_systems.py`：(A) 縮約した運動方程式，(B) ラグランジアンを厳密に解く系，(C) ハミルトニアン，および保存量．
 - `pyth_1pn.py T out.npz c1 c2 ...`，`plot_1pn.py`：ピタゴラス問題での比較と図（`fig/pyth_1pn_systems.png`）．
 - `check_noether_1pn.py`：E, P, J, G − Pt の保存の確認．
+
+## 2PN の保存量（`docs/pn2_conserved.md`）
+
+- `conserved_2pn.py`：Ostrogradsky 運動量 p, q と，2 体での重心 G の係数の当てはめ．
+- `conserved_2pn_b.py`，`fitG3b.py`：G の速度によらない部分の構成と，3 体項 f(x, y; z) の同定．
+- `noether_2pn.py`：E, P, J と陽な G（`G_explicit`）．実行すると保存の c 依存を表示．
+- `check_G_explicit.py`：dG/dt = P を次数ごとに直接確認．
+- `fitE2.py`：2 体の 2PN エネルギーの陽な係数．
+- `pyth_noether_2pn.py T out.npz c1 c2 ...`，`plot_noether_2pn.py`：ピタゴラス問題での保存量のずれと図（`fig/pyth_2pn_noether.png`）．
