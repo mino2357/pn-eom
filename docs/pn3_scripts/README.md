@@ -23,7 +23,7 @@
 | `feyn2.py` | 2 ループの部分：源のテンソルの取り出し，4 点頂点，質点の源，$K$ への還元 | §12 |
 | `feyn_kite_static.py` | 2 ループの項 $(\mathcal E^{ab},\mathcal E^{ab})$ の静的な値（10）の確認 | §12.2 |
 | `feyn_g3.py W sector out.pkl` | $G^3m_a^2m_b^2$ の全部の図．`W` = 0 が静的な項，2 が 3PN．`sector` は残す外部ベクトル（`va,aa`，`vb,ab`，`va,vb`）．$d=3+j\delta$ の 3 点で数値評価 | §12.2–12.3 |
-| `g3_22.py vaaa.pkl vbab.pkl vavb.pkl [out.pkl]` | 3 つの部分の組み立てと受入検査（極，実数性，静的な値，重複，入れ替え対称性，Lorentz 不変性）．全部通ったときだけ保存 | §12.3 |
+| `g3_22.py vaaa.pkl vbab.pkl vavb.pkl [out.pkl]` | 3 つの部分の組み立てと受入検査（極，実数性，静的な値，重複，入れ替え対称性，Lorentz 不変性）．全部通ったときだけ保存（`accepted/g3_m2m2.json`） | §12.3 |
 | `boost_check.py [G1 G2 G3]` | Lorentz 不変性の検査（ブーストによる変分の一般化 Euler–Lagrange 式が 0） | §13 |
 | `verify_units.py` | 単体検査：各部品を，コードを共有しない総当たりの計算と照合（A–H） | §14 |
 | `onebody_data.py` | `onebody_eval.py 3 8` の出力（$G^2m_a^2m_b$，$G^3m_a^3m_b$ の係数） | §9.7 |
