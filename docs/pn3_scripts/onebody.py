@@ -14,8 +14,14 @@ _names=['a%d_%d'%(n,i) for n in range(1,NLEV+1) for i in range(3)]
 _r=ring(_names,QQ); Rg=_r[0]; _g=_r[1:]
 VJ=[list(_g[3*n:3*n+3]) for n in range(NLEV)]          # VJ[0] = velocity, VJ[1] = acceleration, ...
 ONE=Rg.one; ZERO=Rg.zero
+STATIC=[False]
+def set_static():
+    """body at rest: all velocity, acceleration, ... variables are set to zero (only static fields are generated)"""
+    STATIC[0]=True
+    for n in range(NLEV):
+        for i in range(3): VJ[n][i]=ZERO
 def Dt_poly(p):
-    if p==0: return ZERO
+    if p==0 or STATIC[0]: return ZERO
     assert all(p.diff(x)==0 for x in VJ[NLEV-1]), 'raise NLEV'
     out=ZERO
     for n in range(NLEV-1):
@@ -172,7 +178,9 @@ def linear_field(cx):
                 ck=L1
                 for j in range(1,k+1): ck=l_mul(ck,l_scal(l_invlin(2*j-1,-1),sp.Rational(1,2*j)))
                 for jg in range((cx.WMAX-w0-2*k)//2+1):
-                    S={(2*k-1,-1,cx.Z):{0:gam[jg]*pref*(-4)}}
+                    coef=gam[jg]*pref*(-4)
+                    if coef==0: continue
+                    S={(2*k-1,-1,cx.Z):{0:coef}}
                     for _ in range(2*k): S=s_dt(S)
                     S=s_scal(S,ck); key=(1,w0+2*k+2*jg)
                     F[key]=s_add(F.get(key,{}),S)

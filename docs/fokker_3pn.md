@@ -827,7 +827,77 @@ $$
 
 となり，(9.6) の極 $+\frac{11}{3\varepsilon}G^3m_a^3m_b(n_{ab}a_a)/r_{ab}^2$ とちょうど打ち消す．$G^2$ の計算（§8）で決まったずらしが，独立に計算した $G^3$ の $m_a^3m_b$ の部分の極を消している．残る極は，$G^2$ の $-\frac{11}{3\varepsilon}G^2M(\sum_am_a\boldsymbol a_a)^2$（加速度の和の 2 次）と，まだ計算していない部分（$G^3$ の $m_a^2m_b^2$，$G^4$）のものである．
 
-## 10. 次の手順
+## 10. 準備：2 ループ型の積分
+
+$G^3$ の $m_a^2m_b^2$ の部分のうち，$V_3'(h_a,h_b)K^{-1}V_3'(h_a,h_b)$（2 つの頂点のそれぞれに $a$ と $b$ のポテンシャルが 1 本ずつ付き，頂点どうしが伝播関数で結ばれる項）は，位置空間で
+
+$$
+\int\!\!\int d^dx\,d^dx'\;r_a^{\alpha_1}(x)\,r_b^{\alpha_2}(x)\,|\boldsymbol x-\boldsymbol x'|^{\alpha_5}\,r_a^{\alpha_3}(x')\,r_b^{\alpha_4}(x')\quad(\text{と，その微分})
+$$
+
+の形で，§8 の 2 中心積分にも §9 の 1 中心の代数にも落ちない．ここではその計算の道具だけを用意する（まだ $m_a^2m_b^2$ の計算には使っていない）．
+
+**運動量空間**．$\int d^dx\,e^{-ik\cdot x}r^\alpha=f(\alpha)k^{-\alpha-d}$（§8.5）なので，指数 $\alpha$ の線は運動量空間で $k^{-2\lambda}$，$\lambda=\frac{\alpha+d}2$ になる．ポテンシャル $r^{2k-1-\varepsilon}$ では $\lambda=k+1$，伝播関数 $r^{2j+2-d}$ では $\lambda=j+1$ で，**指数はすべて整数**になる．2 粒子の位置の差に共役な運動量を $p$ として，必要なのは
+
+$$
+K(a_1,\dots,a_5)=\int\!\!\int\frac{d^dk\,d^dq}{\pi^d}\frac1{(k^2)^{a_1}(q^2)^{a_2}((k-p)^2)^{a_3}((q-p)^2)^{a_4}((k-q)^2)^{a_5}}=C(a;d)\,(p^2)^{d-\sum a} \tag{10.1}
+$$
+
+（微分は分子の運動量の多項式になり，$k^2,q^2,k\cdot p,q\cdot p,k\cdot q$ は 5 個の分母で書けるので，負の指数を許した同じ形に帰着する）．
+
+**1 ループ**．$\int\frac{d^dk}{\pi^{d/2}}\frac1{(k^2)^\alpha((k-p)^2)^\beta}=G(\alpha,\beta)(p^2)^{d/2-\alpha-\beta}$，
+
+$$
+G(\alpha,\beta)=\frac{\Gamma(\frac d2-\alpha)\Gamma(\frac d2-\beta)\Gamma(\alpha+\beta-\frac d2)}{\Gamma(\alpha)\Gamma(\beta)\Gamma(d-\alpha-\beta)} .
+$$
+
+これは (8.12) を運動量空間で読んだものである．$\alpha$ か $\beta$ が 0 以下の整数なら 0（尺度のない積分）．
+
+**指数が 0 の場合**．線が 1 本欠けると 1 ループの入れ子になる：
+
+$$
+\begin{aligned}
+&a_5=0:\ K=G(a_1,a_3)G(a_2,a_4),\qquad a_1=0:\ K=G(a_3,a_5)\,G(a_2,a_3+a_4+a_5-\tfrac d2),\\
+&a_3=0:\ K=G(a_1,a_5)\,G(a_1+a_2+a_5-\tfrac d2,a_4),\qquad a_2=0,\ a_4=0:\ \text{上の 2 式で }k\leftrightarrow q .
+\end{aligned}
+$$
+
+（たとえば $a_1=0$：$k$ 積分 $\int\frac{d^dk}{((k-p)^2)^{a_3}((k-q)^2)^{a_5}}=G(a_3,a_5)((p-q)^2)^{d/2-a_3-a_5}$ を先に行うと，$q$ 積分の第 4 の線の指数が $a_3+a_4+a_5-\frac d2$ に変わる．）
+
+**三角則**．$\int d^dk\,\partial_{k^\mu}[(k-q)^\mu f]=0$（$f$ は被積分関数）．$\partial_\mu(k-q)^\mu=d$，また
+
+$$
+(k-q)\cdot\partial_k\frac1{(k^2)^{a_1}}=-a_1\frac{2k\cdot(k-q)}{(k^2)^{a_1+1}},\qquad2k\cdot(k-q)=k^2+(k-q)^2-q^2,
+$$
+
+$$
+2(k-p)\cdot(k-q)=(k-p)^2+(k-q)^2-(q-p)^2,\qquad(k-q)\cdot\partial_k\frac1{((k-q)^2)^{a_5}}=-\frac{2a_5}{((k-q)^2)^{a_5}}
+$$
+
+から，指数を 1 上げる・下げる操作を $\boldsymbol i^\pm$ と書いて
+
+$$
+(d-a_1-a_3-2a_5)\,K=a_1\,\boldsymbol1^+(\boldsymbol5^--\boldsymbol2^-)K+a_3\,\boldsymbol3^+(\boldsymbol5^--\boldsymbol4^-)K . \tag{10.2}
+$$
+
+右辺では $a_5$，$a_2$，$a_4$ のどれかが 1 下がるので，繰り返すと「指数が 0 の場合」に行き着く．$q$ のループについても同じ式（$1\leftrightarrow2$，$3\leftrightarrow4$）が成り立つ．
+
+**中央の線が分子の場合**（$a_5<0$）．$((k-q)^2)^n=(k^2+q^2-2k\cdot q)^n$ と展開し，$k$ 積分にテンソル型の 1 ループ公式
+
+$$
+\int\frac{d^dk}{\pi^{d/2}}\frac{k^{\mu_1}\cdots k^{\mu_s}}{(k^2)^\alpha((k-p)^2)^\beta}=(p^2)^{\frac d2-\alpha-\beta}\sum_{r}G(\alpha,\beta;s,r)\,(p^2)^r\big\{[\delta]^r[p]^{s-2r}\big\}^{\mu_1\cdots\mu_s},\quad
+G(\alpha,\beta;s,r)=\frac{\Gamma(\alpha+\beta-r-\frac d2)\Gamma(\frac d2-\alpha+s-r)\Gamma(\frac d2-\beta+r)}{2^r\,\Gamma(\alpha)\Gamma(\beta)\Gamma(d-\alpha-\beta+s)}
+$$
+
+を使う（$\{\cdots\}$ は対称化した和）．$q^{\mu_1}\cdots q^{\mu_s}$ と縮約すると $\{[\delta]^r[p]^{s-2r}\}\to\frac{s!}{2^rr!(s-2r)!}(q^2)^r(q\cdot p)^{s-2r}$ で，残りは $q$ のスカラー積分になる．
+
+**確認**（[`kite.py`](pn3_scripts/kite.py)，$d=3.7$ で数値評価）：
+
+- テンソル公式：$s=1$ は $\frac12[G(\alpha-1,\beta)+G(\alpha,\beta)-G(\alpha,\beta-1)]$，$s=2$ はトレース $=G(\alpha-1,\beta)$ と $p_\mu p_\nu$ との縮約，の 3 つの関係を満たす（差 $<10^{-120}$）．
+- (10.2) を $k$ のループで使った値と $q$ のループで使った値，および対称性 $(1\leftrightarrow2,3\leftrightarrow4)$，$(1\leftrightarrow3,2\leftrightarrow4)$ で移した値が一致する（$K(1,1,1,1,1)$，$K(2,1,1,1,1)$，$K(1,2,1,1,2)$，$K(2,1,1,2,1)$ など）．
+- $a_5=0$ で (10.2) を使うと $a_5=-1$ の積分が現れる．分子の公式で計算した値が (10.2) を満たす．
+
+## 11. 次の手順
 
 1. $G^4$ の $m_a^4m_b$（§9 の方法で $h_4$ の静的な部分まで．$K$ の次数が上がるので計算の工夫が要る）．
 2. $G^3$ の $m_a^2m_b^2$．$V_4(h_a,h_a,h_b,h_b)$，$h_2^{aa}$ を入れた 3 点頂点，粒子位置の値の積は §8 の 2 中心積分（両方の中心にテンソルが付く形に拡張）で計算できる．残るのは $V_3'(h_a,h_b)K^{-1}V_3'(h_a,h_b)$ の 2 ループ型の積分．

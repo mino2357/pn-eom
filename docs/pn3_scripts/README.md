@@ -15,6 +15,8 @@
 | `g2_check.py out.pkl` | 2PN の Fokker ラグランジアンの $G^2$ の部分との照合 | §8.6 |
 | `g2_testmass.py out.pkl` | 試験粒子極限（ブーストした調和座標 Schwarzschild の測地線）との照合 | §8.10 |
 | `g2_eom_check.py [cache.npz]` | Living Review 式 (339) の $G^1$，$G^2$ の項との照合（既知の加速度を Euler–Lagrange 式に代入） | §8.11 |
+| `onebody_static.py NG Kmax` | 静的な $G^nm_a^nm_b$ の項（$K$ を大きく取れる軽い計算） | §9.9 |
+| `kite.py` | 2 ループの質量 0 の 2 点積分（整数の指数）の $\Gamma$ 関数への還元 | §10 |
 | `onebody_data.py` | `onebody_eval.py 3 8` の出力（$G^2m_a^2m_b$，$G^3m_a^3m_b$ の係数） | §9.7 |
 | `g2_pair_data.py` | `g2d.py 10` の出力（$G^2m_a^2m_b$ の係数，$c^{-2},c^{-4},c^{-6}$） | §8.9 |
 | `onebody.py` | 任意に動く 1 個の質点の計量を $G$ のべきで反復（$d=3+\varepsilon$，1 中心の関数の代数） | §9.2–9.3 |
