@@ -12,7 +12,7 @@
 | `geodesic.py` | 質点ラグランジアンの 2PN 展開 | §4.2 |
 | `dalg.py` | 2 粒子場の微分代数と Hadamard 正則化 | §5 |
 | `pf_bipolar.py` | 双極座標による Hadamard 有限部分積分 | §5.2, §7.3 |
-| `check_sol.py` | 閉形式 Poisson 解と有限部分積分の独立照合 | §5.3 |
+| `check_sol.py` | 初等関数表示の Poisson 解と有限部分積分の独立照合 | §5.3 |
 | `eih_check.py` | N 体 1PN と論文式 (4) の数値照合 | §6 |
 | `xg3.py` | X̂ の G³ 項の有限部分積分 | §7.3 |
 | `eom2pn.py` → `xhat.py` → `assemble.py` | 正則化値の計算，運動方程式の組立，文献式との照合 | §7 |

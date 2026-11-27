@@ -426,7 +426,7 @@ $$
 (\partial_kP)_1 = -\frac{1}{4\pi}\,\mathrm{Pf}\!\int d^3x\;S(\boldsymbol{x})\,\frac{n_1^k}{r_1^2}. \tag{5.6}
 $$
 
-（§7.3 で使う．閉形式が分かっている $P$ について (5.6) の両辺を独立に計算し一致を確認した：[`check_sol.py`](pn2_scripts/check_sol.py)．）
+（§7.3 で使う．初等関数表示が分かっている $P$ について (5.6) の両辺を独立に計算し一致を確認した：[`check_sol.py`](pn2_scripts/check_sol.py)．）
 
 ### 5.3 基本的な Poisson 積分
 
@@ -552,7 +552,7 @@ $$
 \end{aligned}\tag{7.2}
 $$
 
-$\hat W^\mathrm{C}$，$\hat W^\mathrm{NC}$ は (7.1) の第 1 項（コンパクト），第 2 項（非コンパクト，$G^2$）．$X_1$–$X_6^\mathrm{C}$ は (5.8)・(5.10) で閉形式に積分できる（$X_1\to\sum_aGm_av_a^2(V)_a/r_a$，$X_2,X_3,X_6^\mathrm{C}\to E,F$，$X_4,X_5\to D$）．
+$\hat W^\mathrm{C}$，$\hat W^\mathrm{NC}$ は (7.1) の第 1 項（コンパクト），第 2 項（非コンパクト，$G^2$）．$X_1$–$X_6^\mathrm{C}$ は (5.8)・(5.10) で初等関数表示に積分できる（$X_1\to\sum_aGm_av_a^2(V)_a/r_a$，$X_2,X_3,X_6^\mathrm{C}\to E,F$，$X_4,X_5\to D$）．
 
 粒子 2 での値（(5.3) の $\tilde\mu_2$ に必要．粒子 1 の値の $1\leftrightarrow2$，$\boldsymbol{n}_{12}\to-\boldsymbol{n}_{12}$）：
 
@@ -656,7 +656,7 @@ $(\partial_i\hat X)_1$ の内訳（(7.2) の各項，$c^0$ の係数として）
 | $\hat W^\mathrm{C}_{ij}\partial_{ij}V$ | $\Big[\frac{4 G^{2} {(n_{12}v_1)}^{2} m_{1} m_{2}}{r_{12}^{3}} + \frac{G^{2} {(n_{12}v_2)}^{2} m_{1} m_{2}}{2 r_{12}^{3}} + \frac{3 G^{2} {(n_{12}v_2)}^{2} m_{2}^{2}}{r_{12}^{3}} - \frac{G^{2} {v_2^2} m_{2}^{2}}{2 r_{12}^{3}}\Big]n_{12}^i + \Big[- \frac{2 G^{2} {(n_{12}v_1)} m_{1} m_{2}}{r_{12}^{3}}\Big]v_1^i + \Big[- \frac{G^{2} {(n_{12}v_2)} m_{1} m_{2}}{2 r_{12}^{3}} - \frac{3 G^{2} {(n_{12}v_2)} m_{2}^{2}}{2 r_{12}^{3}}\Big]v_2^i$ |
 | $\hat W^\mathrm{NC}_{ij}\partial_{ij}V$ | $\Big[- \frac{2 G^{3} m_{1} m_{2}^{2}}{r_{12}^{4}} - \frac{G^{3} m_{2}^{3}}{4 r_{12}^{4}}\Big]n_{12}^i$ |
 
-$X_6^\mathrm{NC}$ 以外は (5.8)・(5.10) の閉形式解を局所展開して得た．$X_6^\mathrm{NC}$（$G^3$）は §7.3 で求める．
+$X_6^\mathrm{NC}$ 以外は (5.8)・(5.10) の初等関数表示の解を局所展開して得た．$X_6^\mathrm{NC}$（$G^3$）は §7.3 で求める．
 
 ### 7.3 $\hat X$ の 3 次非線形項 $\hat W^\mathrm{NC}_{ij}\partial_{ij}V$
 
@@ -742,10 +742,10 @@ $\boldsymbol a_2$ は $1\leftrightarrow2$ の入れ替え（$\boldsymbol n_{12}\
 
 (7.3) をペアごとに足し合わせる「pairwise 2PN」は $N\ge3$ では厳密でない．本稿の枠組み（§3–§5）は $N$ によらないので，$N$ 体 2PN に必要なのは §7 の点質量計算の一般化で，追加で現れるのは次の項である．
 
-1. **$G^2$ の 3 体項**：$\hat W^\mathrm{NC}_{ij}$，$\hat R_i$ の非コンパクト部分，$\hat X$ の 2 次ソース（$X_2$–$X_5$）は $D,E,F$（(5.8)）の $a,b$ が粒子 $a$ 以外の 2 粒子 $b\neq c$ の組を走る．$g_{bc}=\ln(r_b+r_c+r_{bc})$ を $\boldsymbol x=\boldsymbol y_a$ で評価するので，$\ln(r_{ab}+r_{ac}+r_{bc})$ とその微分（分母に $r_{ab}+r_{ac}+r_{bc}$）を含む閉形式になる．
-2. **$V$，$V_i$ の 1PN・2PN 部分**：(5.3) の $(V)_b$，$(V_i)_b$，$(\hat W_{kk})_b$ に他の全粒子からの寄与が入る（積の形で閉形式）．
+1. **$G^2$ の 3 体項**：$\hat W^\mathrm{NC}_{ij}$，$\hat R_i$ の非コンパクト部分，$\hat X$ の 2 次ソース（$X_2$–$X_5$）は $D,E,F$（(5.8)）の $a,b$ が粒子 $a$ 以外の 2 粒子 $b\neq c$ の組を走る．$g_{bc}=\ln(r_b+r_c+r_{bc})$ を $\boldsymbol x=\boldsymbol y_a$ で評価するので，$\ln(r_{ab}+r_{ac}+r_{bc})$ とその微分（分母に $r_{ab}+r_{ac}+r_{bc}$）を含む初等関数表示になる．
+2. **$V$，$V_i$ の 1PN・2PN 部分**：(5.3) の $(V)_b$，$(V_i)_b$，$(\hat W_{kk})_b$ に他の全粒子からの寄与が入る（積の形で初等関数表示）．
 3. **$G^3$ 項**：$\hat X$ の $\hat W^\mathrm{NC}_{ij}\partial_{ij}V$ で，$\hat W^\mathrm{NC}$ を作る 2 粒子 $(b,c)$ と $\partial_{ij}V$ の粒子 $d$，評価点 $a$ が最大 4 つの異なる点になる．$N=3$ では最大 3 点で，§7.3 と同種の有限部分積分（軸対称でなくなる）を解く必要がある．
-   3 体の 2PN ハミルトニアンは ADM ゲージで閉形式が知られている（Schäfer 1987；Lousto & Nakano 2008, Class. Quantum Grav. 25, 195019）ので，調和座標でも閉形式に帰着すると期待される．Fokker 作用の方法（Bernard et al. 2016）を使うと $G^3$ の静的項は $\int V^3\Delta V$ 型に積分でき，見通しがよい．
+   3 体の 2PN ハミルトニアンは ADM ゲージで初等関数表示が知られている（Schäfer 1987；Lousto & Nakano 2008, Class. Quantum Grav. 25, 195019）ので，調和座標でも初等関数表示に帰着すると期待される．Fokker 作用の方法（Bernard et al. 2016）を使うと $G^3$ の静的項は $\int V^3\Delta V$ 型に積分でき，見通しがよい．
 
 ---
 
