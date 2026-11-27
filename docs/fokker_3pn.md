@@ -13,8 +13,9 @@
 | $G^1$ の部分（§7） | 済（全 PN 次数の式） |
 | $G^2$ の 2 体型の部分（§8） | 済（次元正則化．試験粒子極限と Living Review 式 (339) で検証） |
 | $G^n$ の $m_a^nm_b$ の部分の一般的な方法（§9），$G^3$ の $m_a^3m_b$，$G^4$ の $m_a^4m_b$ | 済（試験粒子極限で検証．$G^3$ の極は $G^2$ で決まるずらしと相殺） |
-| 2 ループ型の積分の道具（§10） | 済（2PN の静的な積分で検証） |
-| $G^2$ の 3 体項，$G^3$ の $m_a^2m_b^2$，$G^4$ の $m_a^3m_b^2$，全体の検証 | 未 |
+| 2 ループ型の積分の道具（§10），運動量空間の計算系（§11） | 済（2PN の静的な積分，$G^2$ の 2PN までで検証） |
+| $G^3$ の $m_a^2m_b^2$ の静的な項（§12） | 済（2PN の Fokker ラグランジアンの値 3 を再現） |
+| $G^2$ の 3 体項，$G^3$ の $m_a^2m_b^2$ の 3PN の項，$G^4$ の $m_a^3m_b^2$，全体の検証 | 未 |
 
 記号は [`fokker_2pn.md`](fokker_2pn.md)，[`2pn_derivation.md`](2pn_derivation.md) と同じ．$h^{\alpha\beta}=\mathfrak g^{\alpha\beta}-\eta^{\alpha\beta}$，$\hat W=\hat W_{kk}$．
 
@@ -994,7 +995,75 @@ $G^2$ は，2 中心の位置空間積分（§8），1 体の計量（§9），�
 
 （途中の誤り：時間微分の PN の重みを，速度の重みと $\partial_t$ の明示的な重みの両方で数えていた．部分ごとに位置空間の値と比べて特定した．）
 
-## 12. 次の手順
+## 12. $G^3$ の $m_a^2m_b^2$：図の分類と静的な項
+
+### 12.1 分類
+
+§8.1 と同じ展開を $G^3$ まで行う．$S=-\frac12hKh+J_1h+\frac12J_2hh+\frac16J_3hhh+V_3(h)+V_4(h)$，$Kh_2=J_2h_1+V_3'(h_1)=:S_2$ として，$G^3$ の項は
+
+$$
+-h_1Kh_3+J_1h_3=0,\qquad-\tfrac12h_2Kh_2+\big(J_2h_1+V_3'(h_1)\big)h_2=\tfrac12h_2Kh_2,
+$$
+
+$$
+S_F\big|_{G^3}=\tfrac16J_3h_1^3+V_4(h_1)+\tfrac12S_2K^{-1}S_2 . \tag{12.1}
+$$
+
+$S_2$ を，場の部分 $\frac1{32\pi G}\mathcal E$（$\mathcal E_{\kappa\lambda}=\delta\int\mathcal L_3/\delta h^{\kappa\lambda}$）と質点の部分 $M_{\kappa\lambda}=\sum_Pm_P\,\partial L_P^{(2)}/\partial h^{\kappa\lambda}\,\delta_P$ に分け，$\mathfrak S:=\mathcal E+32\pi GM$ と置く．(9.3) と同じ規格化で $h_2=-\Box^{-1}{\rm TR}\,\mathfrak S$（${\rm TR}X=X-\frac12\eta\,{\rm tr}X$）なので
+
+$$
+\tfrac12S_2K^{-1}S_2=-\frac1{64\pi G}\int\mathfrak S_{\kappa\lambda}\,\Box^{-1}\,{\rm TR}(\mathfrak S)^{\kappa\lambda}=:-\frac1{64\pi G}(\mathfrak S,\mathfrak S).
+$$
+
+$\mathcal E=\mathcal E^{aa}+\mathcal E^{ab}+\mathcal E^{bb}$，$M=M^a[h_b]+M^b[h_a]$（自分自身の場による項は 0）と分けると，$m_a^2m_b^2$ に比例するのは
+
+$$
+L\big|_{G^3m_a^2m_b^2}=V_4(h_a,h_a,h_b,h_b)-\frac1{64\pi G}\Big[2(\mathcal E^{aa},\mathcal E^{bb})+(\mathcal E^{ab},\mathcal E^{ab})+64\pi G\,(\mathcal E^{ab},M^a+M^b)+2(32\pi G)^2(M^a,M^b)\Big] \tag{12.2}
+$$
+
+である（$\frac16J_3h_1^3$ は $m_a^3m_b$ にしか効かない．$(M^a,M^a)$ は尺度のない積分）．運動量空間ではどの項も §10 の $K$ になる：$(\mathcal E^{ab},\mathcal E^{ab})$ が 5 本の線をもつ本来の 2 ループ，$(\mathcal E^{aa},\mathcal E^{bb})$ と $V_4$ は $a_5=0$（1 ループの積），$(\mathcal E^{ab},M)$ と $(M^a,M^b)$ は外側の線が 1 本または 2 本欠けた形．
+
+**4 点頂点**．(8.3) の 2 次までを $\mathcal L$ に入れる．$C_{\alpha\beta\mu\nu}$ の 2 次の部分は $h_{\alpha\mu}h_{\beta\nu}+(hh)_{\alpha\mu}\eta_{\beta\nu}+\eta_{\alpha\mu}(hh)_{\beta\nu}-c_d[h_{\alpha\beta}h_{\mu\nu}+(hh)_{\alpha\beta}\eta_{\mu\nu}+\eta_{\alpha\beta}(hh)_{\mu\nu}]$（$(hh)_{\alpha\beta}=h_{\alpha\gamma}h^\gamma{}_\beta$），1 次の部分は §8.3．まとめて
+
+$$
+\begin{aligned}
+\mathcal L_4=\ &-\tfrac12h_{\alpha\mu}h_{\beta\nu}\partial_\rho h^{\alpha\beta}\partial^\rho h^{\mu\nu}-(hh)_{\alpha\mu}\partial_\rho h^{\alpha\beta}\partial^\rho h^\mu{}_\beta+\tfrac{c_d}2\big(h_{\alpha\beta}\partial_\rho h^{\alpha\beta}\big)\big(h_{\mu\nu}\partial^\rho h^{\mu\nu}\big)+c_d(hh)_{\alpha\beta}\partial_\rho h^{\alpha\beta}\partial^\rho h\\
+&+h^{\rho\sigma}h_{\alpha\mu}\partial_\rho h^{\alpha\beta}\partial_\sigma h^\mu{}_\beta-c_dh^{\rho\sigma}h_{\alpha\beta}\partial_\rho h^{\alpha\beta}\partial_\sigma h+(hh)_{\alpha\beta}\big(\partial_\mu h^{\alpha\nu}\partial_\nu h^{\beta\mu}-\partial_\mu h^{\alpha\mu}\partial_\nu h^{\beta\nu}\big).
+\end{aligned}\tag{12.3}
+$$
+
+**源のテンソルの取り出し**．$\mathcal E^{ab}_{\kappa\lambda}$ は，3 点頂点の 3 本目に任意のテンソル $E^{\kappa\lambda}=E_1^\kappa E_2^\lambda$ を入れた $6\mathcal L_3(h_a,h_b,E)$（6 通りの並べ方の和）を $E_1,E_2$ の双線形式として読むことで得る．$E$ に付く微分は部分積分で他の 2 本に移す．$M^P_{\kappa\lambda}$ は §11 の $L_P^{(2)}$ の双線形式 $\mathcal B_P$（$L_P^{(2)}[h]=\mathcal B_P(h,h)$）から $M^P(E)=2\mathcal B_P(h,E)$．
+
+### 12.2 静的な項（2PN の次数）
+
+実装：[`feyn2.py`](pn3_scripts/feyn2.py)，[`feyn_g3.py`](pn3_scripts/feyn_g3.py)．$G^3m_a^2m_b^2/r^3$ の係数（$d\to3$）：
+
+| 項 | 値 |
+|---|---|
+| $-\frac1{64\pi G}(\mathcal E^{ab},\mathcal E^{ab})$ | $10$ |
+| $-\frac1{64\pi G}\,2(\mathcal E^{aa},\mathcal E^{bb})$ | $0$ |
+| $V_4$ | $0$ |
+| $-(\mathcal E^{ab},M^b)$，$-(\mathcal E^{ab},M^a)$ | $-10$，$-10$ |
+| $-32\pi G\cdot2(M^a,M^b)$ | $13$ |
+| 合計 | $3$ |
+
+[`fokker_2pn.md`](fokker_2pn.md) の 2PN ラグランジアンで両粒子を静止させた値は $G^3\big[\frac{m_a^3m_b}{2r^3}+\frac{3m_a^2m_b^2}{r^3}+\frac{m_am_b^3}{2r^3}\big]$ で，$m_a^2m_b^2$ の係数は同じ 3 である．（2 つのラグランジアンは全微分だけ違いうるが，全微分は静止配置で 0 なので，静的な係数は一致しなければならない．なお文献の 2PN ラグランジアンの $\frac{19}4$ は，加速度の 2 次の項を除く書き換えをした後の値で，この比較の対象ではない．）
+
+**手計算との照合**．静的な場合，§9.4 の $\mathcal E$ に粒子位置の接触項 $C:=h\Delta h$ を残すと $\mathcal E_{00}=\frac12A+C$，$\mathcal E_{ij}=-\frac14A_{ij}+\frac12\delta_{ij}(A+C)$（$A_{ij}=\partial_ih\partial_jh$，$A=A_{kk}$）．${\rm tr}\,\mathcal E=\frac34A+\frac12C$，${\rm TR}_{00}=\frac78A+\frac54C$，${\rm TR}_{ij}=-\frac14A_{ij}+\frac18\delta_{ij}A+\frac14\delta_{ij}C$ から
+
+$$
+\mathcal E:\Delta^{-1}{\rm TR}\,\mathcal E=\tfrac1{16}A_{ij}\Delta^{-1}A_{ij}+\tfrac{15}{32}A\Delta^{-1}A+\tfrac{15}8A\Delta^{-1}C+\tfrac{13}8C\Delta^{-1}C .
+$$
+
+$(ab)(ab)$ の部分：$\frac1{16}\cdot256\,[2\mathcal J(ab|ab)+2\mathcal J(ab|ba)]=-192\pi$，$\frac{15}{32}\cdot32^2\mathcal J_{\rm tr}=-960\pi$（$\mathcal J_{\rm tr}=\int\partial_ir_a^{-1}\partial_ir_b^{-1}\Delta^{-1}[\partial_jr_a^{-1}\partial_jr_b^{-1}]=-2\pi/r^3$，§10 の方法で計算），$\frac{15}8\cdot2048\pi=3840\pi$（$\Delta^{-1}C^{ab}=\frac{16G^2m_am_b}r(\frac1{r_a}+\frac1{r_b})$，$\int\partial r_a^{-1}\!\cdot\!\partial r_b^{-1}/r_b=2\pi/r^2$），$\frac{13}8\cdot(-2048\pi)=-3328\pi$．和は $-640\pi$ で，$-\frac1{64\pi}(-640\pi)=10$．同様に $M^b_{00}=\frac54\mu\delta_b$，$M^b_{ij}=\frac14\mu\delta_{ij}\delta_b$（$\mu=Gm_am_b/r$），${\rm TR}(M)_{00}=\mu$，${\rm TR}(M)_{ij}=\frac12\mu\delta_{ij}$ から $(M^a,M^b)=\frac{13}8\cdot(-\frac{\mu^2}{4\pi r})$，$-32\pi G\cdot2\cdot\frac12(\cdots)=13$．
+
+（途中の誤り：$E_1,E_2$ の空間成分の内積の係数を $\eta_{\kappa\lambda}$ の係数と同一視していた．$\boldsymbol E_1\cdot\boldsymbol E_2=\eta(E_1,E_2)+E_1^0E_2^0$ なので時間成分を補う必要がある．$(M^a,M^b)$ の手計算 13 と合わないことから特定した．）
+
+### 12.3 残り
+
+3PN（速度の 2 次，加速度の 1 次）への拡張には，(a) 伝播関数の $\partial_t^2\Delta^{-2}$ の項，(b) 質点の源 $M$ の時間依存，(c) ベクトル構造をもつ項の位置空間への変換と極の扱い，が残っている．
+
+## 13. 次の手順
 
 1. $G^3$ の $m_a^2m_b^2$．$V_4(h_a,h_a,h_b,h_b)$，$h_2^{aa}$ を入れた 3 点頂点，粒子位置の値の積は §8 の 2 中心積分（両方の中心にテンソルが付く形に拡張）で計算できる．残るのは $V_3'(h_a,h_b)K^{-1}V_3'(h_a,h_b)$ の 2 ループ型の積分で，§10 の道具を使う．
 2. $G^4$ の $m_a^3m_b^2$．
