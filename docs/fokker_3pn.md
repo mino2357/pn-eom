@@ -11,7 +11,8 @@
 | $\hat R_i$ を含む部分の還元（§5） | 済 |
 | 残りの積分の分類（§6） | 済 |
 | $G^1$ の部分（§7） | 済（全 PN 次数の式） |
-| $G^2$ 以上の積分の評価，正則化，2 体での検証，3 体項 | 未 |
+| $G^2$ の 2 体型の部分（§8） | 済（次元正則化．試験粒子極限で検証） |
+| $G^2$ の 3 体項，$G^3$，$G^4$，極の除去，2 体での検証 | 未 |
 
 記号は [`fokker_2pn.md`](fokker_2pn.md)，[`2pn_derivation.md`](2pn_derivation.md) と同じ．$h^{\alpha\beta}=\mathfrak g^{\alpha\beta}-\eta^{\alpha\beta}$，$\hat W=\hat W_{kk}$．
 
@@ -263,9 +264,110 @@ $$
 
 3PN の $G^1$ の部分は (7.3) で $n=3$ としたもので確定する．残るのは $G^2v^4$，$G^3v^2$，$G^4$ の部分である．
 
-## 8. 次の手順
+## 8. $G$ の 2 次の部分
 
-1. 2 体で $L^{(6)}$ の $G^2,G^3,G^4$ の部分を組み立てる：$V$，$V_i$ の 1PN 部分を入れた還元，2 点・3 点積分，$G^4$ の積分．$G^2$ の部分は (7.3) と同じ形の検算（§3 の還元で $G^1$ を再現する）を通してから進める．
-2. 検証：Lorentz ブースト不変性（残差 $\propto c^{-8}$），試験粒子極限（調和座標の Schwarzschild 測地線），円軌道のエネルギー（3PN 係数に $\pi^2$ が入る）．
-3. 次元正則化との差の評価．
-4. 3 体項．
+### 8.1 構成
+
+作用を場のべきで $S=-\frac12hKh+J_1h+\frac12J_2hh+V_3(h)+\cdots$ と書く（$K$：波動演算子，$J_n$：質点との $n$ 次の結合，$V_3$：場の 3 次の自己相互作用）．解を $h=h_1+h_2+\cdots$（$Kh_1=J_1$）と展開して代入すると，$G^2$ の次数では $h_2$ の項が $(-h_1K+J_1)h_2=0$ で落ち，
+
+$$
+S_F\big|_{G^2}=V_3(h_1)+\frac12J_2h_1h_1 \tag{8.1}
+$$
+
+となる．すなわち「線形場 3 本の 3 点頂点」と「質点ラグランジアンの場について 2 次の部分」である．線形場は厳密にわかっていて，
+
+$$
+h_1^{\mu\nu}=\sum_bh_b^{\mu\nu},\qquad h_b^{\mu\nu}=-\frac{4Gm_b}{c^4}\sum_{k\ge0}\frac1{(2k)!\,c^{2k}}\,\partial_t^{2k}\big[\gamma_bv_b^\mu v_b^\nu\,r_b^{2k-1}\big],\qquad v_b^\mu=(c,\boldsymbol v_b). \tag{8.2}
+$$
+
+§1 の切り詰めた場ではなく (8.2) を必要な次数まで使う（(8.1) は $h_1$ の誤差について 1 次なので，$n+2$ 法の数え方は使えない）．
+
+- 3 点頂点：[`fokker_2pn.md`](fokker_2pn.md) 式 (1.1) を一般の $h^{\mu\nu}$ について 3 次まで展開する（$c^{-10}$ までで 256 項）．
+- 2 体型の項 $G^2m_a^2m_b$ は「頂点の 2 本が粒子 $a$，1 本が $b$」と「$b$ の位置での $h_ah_a$」の和．3 本とも同じ粒子の項は尺度のない積分で 0．
+- 積分：$a$ の 2 本の積は $\rho_a^Mr_a^\gamma$（$\boldsymbol\rho_a=\boldsymbol x-\boldsymbol y_a$，$M$ は多重指数）の和，$b$ の 1 本は $\partial_{y_b}^Nr_b^s$ の和に書けるので，必要なのは
+
+$$
+I^M(\gamma,s)=\int d^3x\,\rho_a^M\,r_a^\gamma\,r_b^s,\qquad
+I^{M}(\gamma,s)=\frac1{\gamma+2}\Big[\partial_{y_b^i}I^{M-e_i}(\gamma+2,s)-(M_i-1)\,I^{M-2e_i}(\gamma+2,s)\Big] \tag{8.3}
+$$
+
+  と Riesz の公式（§6）だけである．漸化式は $\rho^ir^\gamma=\partial_i r^{\gamma+2}/(\gamma+2)$ と部分積分から出る．
+
+実装は [`g2.py`](pn3_scripts/g2.py)（3 次元）と [`g2d.py`](pn3_scripts/g2d.py)（次元正則化）．
+
+### 8.2 1PN，2PN の再現
+
+| 次数 | 結果 |
+|---|---|
+| 1PN | $G^2m_a^2m_b$ の係数は $-1/(2r_{ab}^2)$．$-\frac12\sum m_aU_a^2$ に一致 |
+| 2PN | [`fokker_2pn.md`](fokker_2pn.md) 式 (5.3)–(5.4) の $G^2$ の 2 体部分と，一般化された Euler–Lagrange 式が任意の $(y,v,a,\dot a,\ddot a)$ で一致（差 $1\times10^{-14}$，大きさ 7．[`g2_check.py`](pn3_scripts/g2_check.py)） |
+
+2PN の $G^2$ の部分は，[`fokker_2pn.md`](fokker_2pn.md) の還元（場の方程式を使って粒子位置の値に落とす方法）とはまったく別の経路で確かめられたことになる．
+
+### 8.3 3PN：極と次元正則化
+
+3 次元で (8.3) を解析接続（$r_a^\gamma\to r_a^{\gamma+\eta}$）で計算すると，3PN で $1/\eta$ の極が残る．原因は無限遠での対数発散である．(8.2) の $k\ge1$ の項は遠方で増大し（$\partial_t^4r^3\sim r^2$），PN 展開した被積分関数が $r^{-3}$ で落ちる項をもつ．極がある場合，有限部分は正則化の方法に依存するので，$d=3+\varepsilon$ 次元で計算し直した．3 次元との違いは次の通り．
+
+- ポテンシャル：$r_b^{2k-1}/(2k)!\to\tilde k\,c_k\,r_b^{2k-1-\varepsilon}$，$\tilde k=\Gamma(\frac{d-2}2)/\pi^{\frac{d-2}2}$，$c_k=\prod_{j=1}^k[2j(2j-1-\varepsilon)]^{-1}$（$\Delta r^\lambda=\lambda(\lambda+d-2)r^{\lambda-2}$ から）．
+- Riesz の公式：$\int d^dx\,r_a^\alpha r_b^\beta=\pi^{d/2}\dfrac{\Gamma(\frac{\alpha+d}2)\Gamma(\frac{\beta+d}2)\Gamma(-\frac{\alpha+\beta+d}2)}{\Gamma(-\frac\alpha2)\Gamma(-\frac\beta2)\Gamma(\frac{\alpha+\beta+2d}2)}\,r_{ab}^{\alpha+\beta+d}$．
+- 作用密度：(1.1) の $\frac12\mathfrak g_{\alpha\beta}\mathfrak g_{\mu\nu}$ の係数 $\frac12$ が $\frac1{d-1}$ になる．微分の添字どうしの縮約 $\partial_i\cdot\partial_i$ は余分な $d-3$ 次元にも走る（外から与えるベクトルは 3 次元部分空間に置き，余分な方向を代表する成分を 1 つ加えて重み $\varepsilon$ を付ける）．
+
+1PN，2PN では極がなく，$d$ 次元の結果の $\varepsilon\to0$ は 3 次元の結果と厳密に一致する（回帰確認）．
+
+**結果**．$\ell_0$ を $G=G_{\rm N}\ell_0^{\varepsilon}$ で入る長さ，$\bar q=4\pi e^{\gamma_{\rm E}}$ として
+
+$$
+L^{(6)}\big|_{G^2,\ 2\text{ 体型}}=\sum_{a\neq b}G_{\rm N}^2m_a^2m_b\Big\{F_{ab}+R_{ab}\Big[\frac1\varepsilon-2\ln\frac{r_{ab}\,\bar q^{1/2}}{\ell_0}\Big]\Big\}, \tag{8.4}
+$$
+
+$$
+\begin{aligned}
+R_{ab}=\ &\frac{13}3(\boldsymbol v_a\cdot\dot{\boldsymbol a}_a)+\frac53(\boldsymbol v_a\cdot\dot{\boldsymbol a}_b)+\frac53(\dot{\boldsymbol a}_a\cdot\boldsymbol v_b)+\frac43(\boldsymbol v_b\cdot\dot{\boldsymbol a}_b)
+-\frac13a_a^2-2(\boldsymbol a_a\cdot\boldsymbol a_b)+\frac13a_b^2+(\ddot{\boldsymbol a}_a-\ddot{\boldsymbol a}_b)\cdot(\boldsymbol y_a-\boldsymbol y_b)\\
+\simeq\ &-\frac{11}3\big(a_a^2+2\,\boldsymbol a_a\cdot\boldsymbol a_b\big)\quad(\text{全微分を除いて}).
+\end{aligned}\tag{8.5}
+$$
+
+- $\tilde k^2$ を括り出すと，$\gamma_{\rm E}$，$\ln\pi$，$\ln2$ はすべて $\bar q$ にまとまり，$F_{ab}$ は有理係数だけになる．
+- $F_{ab}$ は成分表示で 1689 項，位置の 4 階微分 $\ddot{\boldsymbol a}$ までを含む．[`g2_pair_data.py`](pn3_scripts/g2_pair_data.py) に収めた（回転不変な形への整理はまだ）．
+- 3 次元の解析接続で得た有限部分との差は，全微分を除いて $\frac{163}{18}a_a^2+\frac{209}{18}\boldsymbol a_a\cdot\boldsymbol a_b$ で，(8.5) に比例しない．3 次元の計算では 3PN は正しく求まらない．
+
+**極の構造**．(8.5) を 2 つの順序で足すと
+
+$$
+\sum_{a\neq b}G^2m_a^2m_bR_{ab}\simeq-\frac{11}3G^2\Big[M\Big(\sum_am_a\boldsymbol a_a\Big)^2-\sum_am_a^3a_a^2\Big],\qquad M=\sum_am_a .
+$$
+
+第 1 項は $\sum m_a\boldsymbol a_a$（Newton の運動方程式で 0）の 2 次なので，3PN の運動方程式には効かない．第 2 項は世界線のずらし $\boldsymbol y_a\to\boldsymbol y_a+\boldsymbol\xi_a$，$\boldsymbol\xi_a\propto\frac{11}3\frac{G^2m_a^2}{c^6}\frac1\varepsilon\boldsymbol a_a$ で吸収できる形である（$\delta L=\sum_a(\delta L/\delta\boldsymbol y_a)\cdot\boldsymbol\xi_a$，$\delta L/\delta\boldsymbol y_a=-m_a(\boldsymbol a_a-\boldsymbol a_a^{\rm N})+\cdots$）．係数 $\frac{11}3$ と組み合わせ $\frac1\varepsilon-2\ln(r\bar q^{1/2}/\ell_0)$ は，Blanchet, Damour & Esposito-Farèse (2004) が次元正則化の 3PN 運動方程式から極を除くのに使ったずらしと同じ形である（記憶に基づく照合）．ずらしは $G^3$ の極 $\frac{11}{3\varepsilon}G^2\sum m_a^3\boldsymbol a_a\cdot\boldsymbol a_a^{\rm N}$ も生むので，極が最終的に消えることの確認は $G^3$ の部分が揃ってからになる．
+
+### 8.4 検証：試験粒子極限
+
+$G^2m_a^2m_b$ の項は，$m_b\to0$ で「質量 $m_a$ の物体の場の中の試験粒子 $b$」のラグランジアンの $G^2$ の部分になる．$a$ が等速運動（速度 $\boldsymbol V$）のとき，これは調和座標の Schwarzschild 計量
+
+$$
+ds^2=-\frac{R-\mathcal M}{R+\mathcal M}c^2dT^2+\frac{R+\mathcal M}{R-\mathcal M}dR^2+(R+\mathcal M)^2d\Omega^2,\qquad\mathcal M=\frac{Gm_a}{c^2}
+$$
+
+を速度 $\boldsymbol V$ で Lorentz 変換したものの測地線である．(8.4) の $\{\cdots\}$ と測地線ラグランジアンの $\mathcal M^2$ の部分について，粒子 $b$ の Euler–Lagrange 式を乱数の配位で比べた（[`g2_testmass.py`](pn3_scripts/g2_testmass.py)）：
+
+| 次数 | $a$ が静止 | $a$ が等速運動 |
+|---|---|---|
+| 1PN | $1.5\times10^{-16}$（大きさ $2\times10^{-2}$） | $2.4\times10^{-15}$（$0.5$） |
+| 2PN | $1.0\times10^{-15}$（$1.2$） | $3.6\times10^{-15}$（$5.2$） |
+| 3PN | $7.4\times10^{-14}$（$3.4$） | $1.0\times10^{-13}$（$19$） |
+
+3PN では $\frac1\varepsilon$ を任意の定数に置き換えても結果は変わらない（$a$ が等速なら $R_{ab}$ は全微分で，$\ln r_{ab}$ の項も有限部分と合わせて全微分になる）．この確認が及ばないのは，重い側の物体の加速度・その時間微分を含む項である．それらは 2PN では §8.2 の一致で確かめられている．
+
+### 8.5 まだ無い部分
+
+- $G^2$ の 3 体項（頂点の 3 本が別々の粒子）：$\int d^dx\,r_a^pr_b^qr_c^s$ 型の 3 点積分が必要．
+- $G^3v^2$：$S_F|_{G^3}=\frac16J_3h_1^3+V_4(h_1)+\frac12S_2K^{-1}S_2$（$S_2=J_2h_1+V_3'(h_1)$ は $h_2$ のソース）．このうち $V_3'K^{-1}V_3'$ の「2 つの頂点のそれぞれに $a$ と $b$ が 1 本ずつ付く」項だけが (8.3) の型に落ちず，2 ループ型の積分になる．
+- $G^4$（静的）：$m_a^4m_b$ は試験粒子極限で決まる．$m_a^3m_b^2$ が本質的に新しい．
+
+## 9. 次の手順
+
+1. $G^3$ の部分のうち (8.3) の型で計算できる項（$\frac16J_3h_1^3$，$V_4(h_1)$，$S_2K^{-1}S_2$ の入れ子になる部分）．
+2. 2 ループ型の積分．運動量空間では整数べきの質量 0 の 2 点関数で，部分積分の関係式で $\Gamma$ 関数に帰着する．
+3. $G^4$ の $m_a^3m_b^2$．
+4. 極がずらしで消えることの確認，Lorentz 不変性（残差 $\propto c^{-8}$），円軌道のエネルギーによる検証．
+5. 3 体項．

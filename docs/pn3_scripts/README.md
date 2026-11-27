@@ -8,5 +8,10 @@
 | `matter_pn3.py` | 切り詰めた場の計量と質点ラグランジアン（$c^{-6}$ まで） | §2 |
 | `fieldeq_check.py out.pkl` | 変分による $\hat R_i$ の方程式の再現，恒等式 (4.2) | §4 |
 | `pm1.py` | $G^1$ の部分：1PM の作用の PN 展開と，2PN の Fokker ラグランジアンとの照合（`sims/three_body/eom_ad.py` を使う） | §7 |
+| `g2.py NMAX out.pkl` | $G^2$ の 2 体型の項（3 次元，解析接続） | §8.1–8.2 |
+| `g2d.py NMAX out.pkl` | 同（次元正則化）．`NMAX` = 6, 8, 10 が 1PN, 2PN, 3PN | §8.3 |
+| `g2_check.py out.pkl` | 2PN の Fokker ラグランジアンの $G^2$ の部分との照合 | §8.2 |
+| `g2_testmass.py out.pkl` | 試験粒子極限（ブーストした調和座標 Schwarzschild の測地線）との照合 | §8.4 |
+| `g2_pair_data.py` | `g2d.py 10` の出力（$G^2m_a^2m_b$ の係数，$c^{-2},c^{-4},c^{-6}$） | §8.3 |
 
 必要：`pip install sympy numpy jax`．実行時間は合計数分．
