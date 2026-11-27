@@ -12,7 +12,8 @@
 | 残りの積分の分類（§6） | 済 |
 | $G^1$ の部分（§7） | 済（全 PN 次数の式） |
 | $G^2$ の 2 体型の部分（§8） | 済（次元正則化．試験粒子極限と Living Review 式 (339) で検証） |
-| $G^2$ の 3 体項，$G^3$，$G^4$，極の除去，2 体での検証 | 未 |
+| $G^n$ の $m_a^nm_b$ の部分の一般的な方法（§9），$G^3$ の $m_a^3m_b$ | 済（試験粒子極限で検証．極は $G^2$ で決まるずらしと相殺） |
+| $G^2$ の 3 体項，$G^3$ の $m_a^2m_b^2$，$G^4$，全体の検証 | 未 |
 
 記号は [`fokker_2pn.md`](fokker_2pn.md)，[`2pn_derivation.md`](2pn_derivation.md) と同じ．$h^{\alpha\beta}=\mathfrak g^{\alpha\beta}-\eta^{\alpha\beta}$，$\hat W=\hat W_{kk}$．
 
@@ -783,10 +784,53 @@ $$
 
 §8 は「3 点頂点に線形場を 3 本入れて 2 中心の積分をする」計算，本節は「1 体の 2 次の場を作って $b$ の位置で評価する」計算で，共通なのは作用 (1.1) と線形場だけである．3PN の $G^2$ の部分（次元正則化の有限部分を含む）が 2 通りの導出で一致した．
 
+### 9.7 $G^3$：$m_a^3m_b$ の部分
+
+(9.2)–(9.4) を $G^3$ まで反復し，$K=0,\dots,5$ で (9.1) を評価して $K\to\varepsilon$ に接続した（$G^3$ では $K$ の 5 次多項式．§9.5）．$\boldsymbol n=\boldsymbol n_{ab}$，$r=r_{ab}$ として
+
+$$
+L^{(4)}\big|_{G^3m_a^3m_b}=\frac{G^3m_a^3m_b}{2r^3},
+$$
+
+$$
+L^{(6)}\big|_{G^3m_a^3m_b}=G_{\rm N}^3m_a^3m_b\Big\{F^{(3)}_{ab}+R^{(3)}_{ab}\Big[\frac1\varepsilon-3\ln\frac{r\,\bar q^{1/2}}{\ell_0}\Big]\Big\},\qquad R^{(3)}_{ab}=\frac{11}3\,\frac{(n a_a)}{r^2}, \tag{9.6}
+$$
+
+$$
+F^{(3)}_{ab}=\frac1{r^3}\Big[\frac32v_a^2-3(v_av_b)+\frac54v_b^2+\frac34(nv_a)^2-3(nv_a)(nv_b)+\frac32(nv_b)^2\Big]+\frac{347}{36}\,\frac{(na_a)}{r^2}. \tag{9.7}
+$$
+
+（係数 3 は $(G\tilde k\,r^{-\varepsilon})^3$ から．(8.14) と同じ変形．）成分表示の結果（[`onebody_data.py`](pn3_scripts/onebody_data.py)，204 項）を上の 7 個の不変量で表したもので，乱数点での残差は $5\times10^{-13}$．2PN の静的な項は極をもたない．3PN は粒子 $a$（質量の 3 乗で入る側）の加速度に比例する極をもつ．
+
+**検証：試験粒子極限**（[`onebody_testmass.py`](pn3_scripts/onebody_testmass.py)）．$a$ が等速運動のとき，(9.1) は調和座標の Schwarzschild 計量を Lorentz 変換したものの測地線ラグランジアンでなければならない．$\mathcal M^3$ の部分は $g_{00}\ni2\mathcal M^3/R^3$，$g_{ij}\ni2\mathcal M^3n_in_j/R^3$ から出る．粒子 $b$ の Euler–Lagrange 式の差：
+
+| 次数 | $a$ が静止 | $a$ が等速運動 |
+|---|---|---|
+| $G^3$，2PN | $6\times10^{-16}$（大きさ $6\times10^{-3}$） | $4\times10^{-15}$（$0.09$） |
+| $G^3$，3PN | $7\times10^{-15}$（$0.4$） | $6\times10^{-13}$（$9$） |
+
+$a$ が等速なら (9.6) の極は消えるので，この比較は (9.7) の速度依存の 6 項を確かめている．$(na_a)$ の項はこの比較では確かめられない．
+
+### 9.8 極の相殺
+
+§8.9 で，$G^2$ の極のうち $\frac{11}{3\varepsilon}G^2\sum_am_a^3a_a^2$ は世界線のずらしで消せる形だと述べた．ずらしを $\boldsymbol\xi_a=\kappa_a\boldsymbol a_a$ とすると，Newton のラグランジアンの変分 $\delta L/\delta\boldsymbol y_a=-m_a(\boldsymbol a_a-\boldsymbol a_a^{\rm N})$ から
+
+$$
+\delta L=\sum_a\frac{\delta L}{\delta\boldsymbol y_a}\cdot\boldsymbol\xi_a=-\sum_a\kappa_am_aa_a^2+\sum_a\kappa_am_a\,\boldsymbol a_a\cdot\boldsymbol a_a^{\rm N},\qquad\boldsymbol a_a^{\rm N}=-\sum_{b\neq a}\frac{Gm_b}{r_{ab}^2}\boldsymbol n_{ab}.
+$$
+
+第 1 項で $G^2$ の極を消すには $\kappa_a=\frac{11}{3\varepsilon}\frac{G^2m_a^2}{c^6}$．すると第 2 項は
+
+$$
+-\frac{11}{3\varepsilon}\sum_a\sum_{b\neq a}\frac{G^3m_a^3m_b}{c^6}\,\frac{(n_{ab}a_a)}{r_{ab}^2}
+$$
+
+となり，(9.6) の極 $+\frac{11}{3\varepsilon}G^3m_a^3m_b(n_{ab}a_a)/r_{ab}^2$ とちょうど打ち消す．$G^2$ の計算（§8）で決まったずらしが，独立に計算した $G^3$ の $m_a^3m_b$ の部分の極を消している．残る極は，$G^2$ の $-\frac{11}{3\varepsilon}G^2M(\sum_am_a\boldsymbol a_a)^2$（加速度の和の 2 次）と，まだ計算していない部分（$G^3$ の $m_a^2m_b^2$，$G^4$）のものである．
+
 ## 10. 次の手順
 
-1. $G^3$ の部分のうち (8.3) の型で計算できる項（$\frac16J_3h_1^3$，$V_4(h_1)$，$S_2K^{-1}S_2$ の入れ子になる部分）．
-2. 2 ループ型の積分．運動量空間では整数べきの質量 0 の 2 点関数で，部分積分の関係式で $\Gamma$ 関数に帰着する．
+1. $G^4$ の $m_a^4m_b$（§9 の方法で $h_4$ の静的な部分まで．$K$ の次数が上がるので計算の工夫が要る）．
+2. $G^3$ の $m_a^2m_b^2$．$V_4(h_a,h_a,h_b,h_b)$，$h_2^{aa}$ を入れた 3 点頂点，粒子位置の値の積は §8 の 2 中心積分（両方の中心にテンソルが付く形に拡張）で計算できる．残るのは $V_3'(h_a,h_b)K^{-1}V_3'(h_a,h_b)$ の 2 ループ型の積分．
 3. $G^4$ の $m_a^3m_b^2$．
-4. 極がずらしで消えることの確認，Lorentz 不変性（残差 $\propto c^{-8}$），円軌道のエネルギーによる検証．
+4. 対数の項を含めた全体の検証（Lorentz 不変性，円軌道のエネルギー）．
 5. 3 体項．
