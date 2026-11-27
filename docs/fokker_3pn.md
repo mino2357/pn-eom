@@ -266,58 +266,294 @@ $$
 
 ## 8. $G$ の 2 次の部分
 
-### 8.1 構成
+この節の式変形は手で追える形で書く．計算機代数に任せた部分は，何を入力し，どの規則を機械的に適用したかを書き，低次の場合を手計算で示す．
 
-作用を場のべきで $S=-\frac12hKh+J_1h+\frac12J_2hh+V_3(h)+\cdots$ と書く（$K$：波動演算子，$J_n$：質点との $n$ 次の結合，$V_3$：場の 3 次の自己相互作用）．解を $h=h_1+h_2+\cdots$（$Kh_1=J_1$）と展開して代入すると，$G^2$ の次数では $h_2$ の項が $(-h_1K+J_1)h_2=0$ で落ち，
+### 8.1 作用の $G$ 展開
 
-$$
-S_F\big|_{G^2}=V_3(h_1)+\frac12J_2h_1h_1 \tag{8.1}
-$$
-
-となる．すなわち「線形場 3 本の 3 点頂点」と「質点ラグランジアンの場について 2 次の部分」である．線形場は厳密にわかっていて，
+作用を場 $h$ のべきで分ける：
 
 $$
-h_1^{\mu\nu}=\sum_bh_b^{\mu\nu},\qquad h_b^{\mu\nu}=-\frac{4Gm_b}{c^4}\sum_{k\ge0}\frac1{(2k)!\,c^{2k}}\,\partial_t^{2k}\big[\gamma_bv_b^\mu v_b^\nu\,r_b^{2k-1}\big],\qquad v_b^\mu=(c,\boldsymbol v_b). \tag{8.2}
+S[h;y]=\underbrace{-\tfrac12\,h\!\cdot\!Kh}_{\text{場の 2 次}}+\underbrace{J_1\!\cdot\!h+\tfrac12J_2\!\cdot\!hh+\cdots}_{\text{質点の作用の }h\text{ 展開}}+\underbrace{V_3(h)+V_4(h)+\cdots}_{\text{場の自己相互作用}}+S_{\rm free}[y]. \tag{8.1}
 $$
 
-§1 の切り詰めた場ではなく (8.2) を必要な次数まで使う（(8.1) は $h_1$ の誤差について 1 次なので，$n+2$ 法の数え方は使えない）．
-
-- 3 点頂点：[`fokker_2pn.md`](fokker_2pn.md) 式 (1.1) を一般の $h^{\mu\nu}$ について 3 次まで展開する（$c^{-10}$ までで 256 項）．
-- 2 体型の項 $G^2m_a^2m_b$ は「頂点の 2 本が粒子 $a$，1 本が $b$」と「$b$ の位置での $h_ah_a$」の和．3 本とも同じ粒子の項は尺度のない積分で 0．
-- 積分：$a$ の 2 本の積は $\rho_a^Mr_a^\gamma$（$\boldsymbol\rho_a=\boldsymbol x-\boldsymbol y_a$，$M$ は多重指数）の和，$b$ の 1 本は $\partial_{y_b}^Nr_b^s$ の和に書けるので，必要なのは
+$K$ は 2 次形式の核（下で $\Box$ に比例することを示す），$J_n$ は粒子の軌道だけで決まる．$J_n\propto m$，$K,V_n\propto1/G$ である．場の方程式 $\delta S/\delta h=0$ は
 
 $$
-I^M(\gamma,s)=\int d^3x\,\rho_a^M\,r_a^\gamma\,r_b^s,\qquad
-I^{M}(\gamma,s)=\frac1{\gamma+2}\Big[\partial_{y_b^i}I^{M-e_i}(\gamma+2,s)-(M_i-1)\,I^{M-2e_i}(\gamma+2,s)\Big] \tag{8.3}
+Kh=J_1+J_2h+V_3'(h)+\cdots .
 $$
 
-  と Riesz の公式（§6）だけである．漸化式は $\rho^ir^\gamma=\partial_i r^{\gamma+2}/(\gamma+2)$ と部分積分から出る．
+これを $h=h_1+h_2+\cdots$（$h_n\propto G^n$）で解くと $Kh_1=J_1$，$Kh_2=J_2h_1+V_3'(h_1)$．(8.1) に代入して $G$ の次数で分ける．
 
-実装は [`g2.py`](pn3_scripts/g2.py)（3 次元）と [`g2d.py`](pn3_scripts/g2d.py)（次元正則化）．
+- $G^1$：$-\frac12h_1Kh_1+J_1h_1=\frac12J_1h_1$（$Kh_1=J_1$ を使った）．§7 の (7.1)．
+- $G^2$：$h_2$ を含む項は $-h_1Kh_2+J_1h_2=(J_1-Kh_1)h_2=0$．残りは
 
-### 8.2 1PN，2PN の再現
+$$
+S_F\big|_{G^2}=V_3(h_1)+\tfrac12J_2\,h_1h_1 . \tag{8.2}
+$$
+
+$h_2$ は不要で，線形場 $h_1$ だけで決まる．ただし (8.2) は $h_1$ について 3 次・2 次なので，$h_1$ の誤差は 1 次で効く．§1 の切り詰めた場ではなく，$h_1$ を必要な PN 次数まで正確に使う．
+
+### 8.2 2 次形式と線形場
+
+$\mathfrak g^{\alpha\beta}=\eta^{\alpha\beta}+h^{\alpha\beta}$ の逆行列は，添字を $\eta$ で上げ下げして
+
+$$
+\mathfrak g_{\alpha\beta}=\eta_{\alpha\beta}-h_{\alpha\beta}+h_{\alpha\gamma}h^\gamma{}_\beta-\cdots . \tag{8.3}
+$$
+
+作用密度（[`fokker_2pn.md`](fokker_2pn.md) 式 (1.1)，$d$ 次元では $\frac12\to c_d:=\frac1{d-1}$）
+
+$$
+\mathcal L=-\tfrac12\big(\mathfrak g_{\alpha\mu}\mathfrak g_{\beta\nu}-c_d\,\mathfrak g_{\alpha\beta}\mathfrak g_{\mu\nu}\big)\mathfrak g^{\rho\sigma}\partial_\rho h^{\alpha\beta}\partial_\sigma h^{\mu\nu}+\mathfrak g_{\alpha\beta}\big(\partial_\mu h^{\alpha\nu}\partial_\nu h^{\beta\mu}-\partial_\mu h^{\alpha\mu}\partial_\nu h^{\beta\nu}\big)
+$$
+
+に (8.3) を入れる．微分の付いた因子がすでに 2 個あるので，$h$ の 2 次の部分は係数をすべて $\eta$ に置いたもの：
+
+$$
+\mathcal L_2=-\tfrac12\big(\partial_\rho h_{\mu\nu}\partial^\rho h^{\mu\nu}-c_d\,\partial_\rho h\,\partial^\rho h\big)+\partial_\mu h^{\alpha\nu}\partial_\nu h_\alpha{}^\mu-\partial_\mu h^{\alpha\mu}\partial_\nu h_\alpha{}^\nu,\qquad h:=\eta_{\mu\nu}h^{\mu\nu}. \tag{8.4}
+$$
+
+最後の 2 項は部分積分で互いに打ち消す（$\partial_\mu h^{\alpha\nu}\partial_\nu h_\alpha{}^\mu\simeq-h^{\alpha\nu}\partial_\mu\partial_\nu h_\alpha{}^\mu\simeq\partial_\nu h^{\alpha\nu}\partial_\mu h_\alpha{}^\mu$）．したがって
+
+$$
+S_2=\frac{c^4}{32\pi G}\int d^{d+1}x\,\Big[-\tfrac12\partial_\rho h_{\mu\nu}\partial^\rho h^{\mu\nu}+\tfrac{c_d}2\partial_\rho h\,\partial^\rho h\Big],\qquad
+\frac{\delta S_2}{\delta h^{\mu\nu}}=\frac{c^4}{32\pi G}\Big[\Box h_{\mu\nu}-c_d\,\eta_{\mu\nu}\Box h\Big].
+$$
+
+質点側．計量は $g_{\mu\nu}=(-\det\mathfrak g^{\cdot\cdot})^{c_d}\,\mathfrak g_{\mu\nu}$（$\det\mathfrak g^{\mu\nu}=g$，$\sqrt{-g}=(-\det\mathfrak g^{\cdot\cdot})^{1/(d-1)}$ から）．$-\det(\eta+h)=1+h+\mathcal O(h^2)$ と (8.3) から
+
+$$
+g_{\mu\nu}=\eta_{\mu\nu}-h_{\mu\nu}+c_d\,\eta_{\mu\nu}h+\mathcal O(h^2),\qquad
+\delta S_m=\tfrac12\int T^{\mu\nu}\delta g_{\mu\nu}=-\tfrac12\int\big[T_{\mu\nu}-c_d\,\eta_{\mu\nu}T\big]\delta h^{\mu\nu}.
+$$
+
+$\delta S_2+\delta S_m=0$ は $X_{\mu\nu}-c_d\eta_{\mu\nu}X=0$（$X_{\mu\nu}=\frac{c^4}{32\pi G}\Box h_{\mu\nu}-\frac12T_{\mu\nu}$）の形で，トレースを取ると $(1-c_d(d+1))X=0$，よって $X_{\mu\nu}=0$：
+
+$$
+\Box h_1^{\mu\nu}=\frac{16\pi G}{c^4}T^{\mu\nu},\qquad T^{\mu\nu}=\sum_bm_b\gamma_bv_b^\mu v_b^\nu\,\delta(\boldsymbol x-\boldsymbol y_b),\quad v_b^\mu=(c,\boldsymbol v_b). \tag{8.5}
+$$
+
+**時間対称な解**．Fokker 作用は保存的な部分を与えるので，(8.5) を遅延解と先進解の平均で解く．$\Box=\Delta-c^{-2}\partial_t^2$ を形式的に逆に解くと $\Box^{-1}=\sum_{k\ge0}c^{-2k}\partial_t^{2k}\Delta^{-k-1}$．3 次元では $\Delta^{-1}\delta=-\frac1{4\pi r}$，$\Delta r^\lambda=\lambda(\lambda+1)r^{\lambda-2}$ から $\Delta^{-k-1}\delta=-\frac1{4\pi}\frac{r^{2k-1}}{(2k)!}$．時間微分は固定した場の点 $\boldsymbol x$ で取る．よって
+
+$$
+h_b^{\mu\nu}(\boldsymbol x,t)=-\frac{4Gm_b}{c^4}\sum_{k\ge0}\frac1{(2k)!\,c^{2k}}\,\partial_t^{2k}\Big[\gamma_bv_b^\mu v_b^\nu\,r_b^{2k-1}\Big],\qquad r_b=|\boldsymbol x-\boldsymbol y_b(t)|. \tag{8.6}
+$$
+
+成分の大きさは $h^{00}\sim c^{-2}$，$h^{0i}\sim c^{-3}$，$h^{ij}\sim c^{-4}$．時間微分の具体形（$\boldsymbol n=(\boldsymbol x-\boldsymbol y)/r$）：
+
+$$
+\partial_tr=-(nv),\qquad\partial_t\boldsymbol n=-\frac{\boldsymbol v-\boldsymbol n(nv)}r,\qquad\partial_t^2r=\frac{v^2-(nv)^2}r-(na).
+$$
+
+たとえば $h^{00}$ の最初の 2 項は，$\gamma=1+\frac{v^2}{2c^2}+\cdots$ を入れて
+
+$$
+h_b^{00}=-\frac{4Gm_b}{c^2}\Big\{\frac1{r_b}+\frac1{c^2}\Big[\frac{2v_b^2-(n_bv_b)^2}{2r_b}-\frac{(n_ba_b)}2\Big]+\mathcal O(c^{-4})\Big\}.
+$$
+
+$k=2$ の項 $\frac1{24c^4}\partial_t^4(\gamma r^3)$ は位置の 4 階微分 $\ddot{\boldsymbol a}$ まで含む．実装では各ポテンシャルを「$\boldsymbol y_b$ についての微分演算子 × $r_b$ のべき」の和
+
+$$
+h_b^{\mu\nu}=-4Gm_b\sum_{k,N}C^{\mu\nu}_{k,N}(\boldsymbol v_b,\boldsymbol a_b,\dots)\,\partial_{y_b}^N\,r_b^{2k-1} \tag{8.7}
+$$
+
+の形で持つ（$N$ は多重指数）．$\partial_t$ は係数 $C$ に作用する部分（$\boldsymbol v\to\boldsymbol a$ など）と，$r_b$ に $\boldsymbol v_b\cdot\partial_{y_b}$ として作用する部分に分かれる．場の点での微分は $\partial_{x^i}r_b^p=-\partial_{y_b^i}r_b^p$．
+
+### 8.3 3 点頂点
+
+(8.3) を $\mathcal L$ に入れて $h$ の 3 次を集める．係数 $\mathfrak g_{\alpha\mu}\mathfrak g_{\beta\nu}-c_d\mathfrak g_{\alpha\beta}\mathfrak g_{\mu\nu}$ の 1 次の部分は
+
+$$
+-h_{\alpha\mu}\eta_{\beta\nu}-\eta_{\alpha\mu}h_{\beta\nu}+c_d\,h_{\alpha\beta}\eta_{\mu\nu}+c_d\,\eta_{\alpha\beta}h_{\mu\nu},
+$$
+
+これを $\partial_\rho h^{\alpha\beta}\partial^\rho h^{\mu\nu}$ と縮約すると $-2h_{\alpha\mu}\partial_\rho h^{\alpha\beta}\partial^\rho h^\mu{}_\beta+2c_dh_{\alpha\beta}\partial_\rho h^{\alpha\beta}\partial^\rho h$．$\mathfrak g^{\rho\sigma}$ の 1 次は $h^{\rho\sigma}$，第 2 項の $\mathfrak g_{\alpha\beta}$ の 1 次は $-h_{\alpha\beta}$．まとめて
+
+$$
+\begin{aligned}
+\mathcal L_3=\ &-\tfrac12h^{\rho\sigma}\big(\partial_\rho h_{\mu\nu}\partial_\sigma h^{\mu\nu}-c_d\,\partial_\rho h\,\partial_\sigma h\big)
++h_{\alpha\mu}\,\partial_\rho h^{\alpha\beta}\partial^\rho h^\mu{}_\beta-c_d\,h_{\alpha\beta}\,\partial_\rho h^{\alpha\beta}\partial^\rho h\\
+&-h_{\alpha\beta}\big(\partial_\mu h^{\alpha\nu}\partial_\nu h^{\beta\mu}-\partial_\mu h^{\alpha\mu}\partial_\nu h^{\beta\nu}\big),\qquad V_3(h)=\frac{c^4}{32\pi G}\int d^{d}x\,\mathcal L_3 .
+\end{aligned}\tag{8.8}
+$$
+
+（$d=3$ で成分に展開すると 568 項．(8.4)，(8.8) が成分の直接展開と一致することは [`vertex_formula_check.py`](pn3_scripts/vertex_formula_check.py) で確認した．）
+
+### 8.4 例：1PN の $G^2$ の項を手で計算する
+
+最低次では $h^{00}=:h$ だけが効き（$h^{0i},h^{ij}$ と時間微分は $c$ のべきが高い），$h_{00}=h$，$h^0{}_0=-h$，トレース $\eta_{\mu\nu}h^{\mu\nu}=-h$．(8.8) の各項：
+
+- $h^{\rho\sigma}\partial_\rho\cdot\partial_\sigma\cdot$：$\rho=\sigma=0$ だけで，時間微分 2 個．高次．
+- $h_{\alpha\mu}\partial_\rho h^{\alpha\beta}\partial^\rho h^\mu{}_\beta$：$\alpha=\mu=\beta=0$ で $h\,\partial_kh\,\partial_k(-h)=-h(\partial_kh)^2$．
+- $-c_dh_{\alpha\beta}\partial_\rho h^{\alpha\beta}\partial^\rho h$：$-c_d\,h\,\partial_kh\,\partial_k(-h)=+c_dh(\partial_kh)^2$．
+- 第 2 行：微分の添字が場の添字 0 と縮約するので時間微分．高次．
+
+よって $\mathcal L_3\to-(1-c_d)\,h(\partial_kh)^2=-\frac12h(\partial_kh)^2$（$d=3$）．$h=-\frac4{c^2}(\phi_a+\phi_b)$，$\phi_a=Gm_a/r_a$ を入れると
+
+$$
+V_3=\frac{c^4}{32\pi G}\Big(-\frac12\Big)\Big(-\frac4{c^2}\Big)^3\int d^3x\,\phi(\partial_k\phi)^2=\frac1{\pi Gc^2}\int d^3x\,(\phi_a+\phi_b)\big(\partial_k\phi_a+\partial_k\phi_b\big)^2 .
+$$
+
+$m_a^2m_b$ に比例する部分は $2\phi_a\,\partial_k\phi_a\partial_k\phi_b+\phi_b(\partial_k\phi_a)^2$．積分は
+
+$$
+\int\frac1{r_a}\partial_k\frac1{r_a}\,\partial_k\frac1{r_b}\,d^3x=\frac12\int\partial_k\frac1{r_a^2}\,\partial_k\frac1{r_b}\,d^3x=-\frac12\int\frac1{r_a^2}\Delta\frac1{r_b}\,d^3x=\frac{2\pi}{r_{ab}^2},\qquad
+\int\frac1{r_b}\Big(\partial_k\frac1{r_a}\Big)^2d^3x=\int\frac{d^3x}{r_a^4r_b}=-\frac{2\pi}{r_{ab}^2}.
+$$
+
+2 つ目は Riesz の公式（§8.5）で $\alpha=-4,\beta=-1$：$\pi^{3/2}\frac{\Gamma(-\frac12)\Gamma(1)\Gamma(1)}{\Gamma(2)\Gamma(\frac12)\Gamma(\frac12)}=\pi^{3/2}\cdot\frac{-2\sqrt\pi}{\pi}=-2\pi$．（$r_a\to0$ でべき的に発散する積分の解析接続による値である．）したがって
+
+$$
+V_3\big|_{m_a^2m_b}=\frac{G^2m_a^2m_b}{\pi c^2}\Big[2\cdot\frac{2\pi}{r_{ab}^2}-\frac{2\pi}{r_{ab}^2}\Big]=\frac{2G^2m_a^2m_b}{c^2r_{ab}^2}.
+$$
+
+質点側．$h^{00}=h$ だけのとき $\det\mathfrak g^{\cdot\cdot}=-(1-h)$，$\mathfrak g_{00}=-1/(1-h)$ なので，$d=3$ で $g_{00}=-(1-h)^{-1/2}$．静止に近い粒子 $b$ のラグランジアンは $-m_bc^2\sqrt{-g_{00}}=-m_bc^2(1-h)^{-1/4}$．$h=-4\phi_a/c^2$ を入れて展開すると
+
+$$
+-m_bc^2\Big(1+\frac{4\phi_a}{c^2}\Big)^{-1/4}=-m_bc^2+m_b\phi_a-\frac5{2c^2}m_b\phi_a^2+\cdots,
+$$
+
+2 次の項が $\frac12J_2h_1h_1=-\frac52\frac{G^2m_a^2m_b}{c^2r_{ab}^2}$．(8.2) の和は
+
+$$
+\frac{G^2m_a^2m_b}{c^2r_{ab}^2}\Big(2-\frac52\Big)=-\frac{G^2m_a^2m_b}{2c^2r_{ab}^2},
+$$
+
+これは 1PN ラグランジアンの $-\frac12\sum_am_aU_a^2$ の $m_a^2m_b$ の部分（$-\frac12m_b(Gm_a/r_{ab})^2$）に等しい．
+
+### 8.5 一般の次数：積分の型と計算規則
+
+(8.2) の $m_a^2m_b$ の項は
+
+- 頂点 (8.8) の 3 本のうち 2 本が粒子 $a$，1 本が $b$ のもの（3 通りの割り当ての和），
+- 粒子 $b$ のラグランジアンの $h$ について 2 次の部分に $h_a$ を 2 つ入れたもの（$g_{\mu\nu}=(-\det\mathfrak g^{\cdot\cdot})^{c_d}\mathfrak g_{\mu\nu}$ を $h$ の 2 次まで展開し，$-m_bc^2\sqrt{-g_{\mu\nu}v_b^\mu v_b^\nu/c^2}$ を展開する．§8.4 の一般化）
+
+の和である．3 本とも同じ粒子の項は尺度のない積分で，次元正則化で 0．
+
+**頂点の積分**．$a$ の 2 本は (8.7) の形の式の積で，$\boldsymbol\rho=\boldsymbol x-\boldsymbol y_a$ の成分の単項式と $r_a$ のべきの和に書ける：
+
+$$
+\partial_{y_a}^{N}r_a^{p}\cdot\partial_{y_a}^{N'}r_a^{p'}=\sum_{M,\gamma}c_{M,\gamma}\,\rho^M\,r_a^\gamma,\qquad\partial_{y_a^i}\big(\rho^Mr_a^\gamma\big)=-M_i\,\rho^{M-e_i}r_a^\gamma-\gamma\,\rho^{M+e_i}r_a^{\gamma-2}. \tag{8.9}
+$$
+
+$b$ の 1 本は (8.7) のまま微分演算子を積分の外に出す．必要な積分は
+
+$$
+I^M(\gamma,s):=\int d^3x\,\rho^M\,r_a^\gamma\,r_b^s \tag{8.10}
+$$
+
+だけになる．$M=0$ は Riesz の公式で，一般の $M$ は次の漸化式で $M=0$ に落とす．$\rho^ir_a^\gamma=\frac1{\gamma+2}\partial_{x^i}r_a^{\gamma+2}$ を使って部分積分する（$\rho^{M}=\rho^i\rho^{M-e_i}$）：
+
+$$
+I^M(\gamma,s)=\frac1{\gamma+2}\int\partial_{x^i}\big(r_a^{\gamma+2}\big)\rho^{M-e_i}r_b^s
+=-\frac1{\gamma+2}\int r_a^{\gamma+2}\Big[(M_i-1)\rho^{M-2e_i}r_b^s+\rho^{M-e_i}\partial_{x^i}r_b^s\Big],
+$$
+
+$\partial_{x^i}r_b^s=-\partial_{y_b^i}r_b^s$ で $\partial_{y_b^i}$ を積分の外に出すと
+
+$$
+I^{M}(\gamma,s)=\frac1{\gamma+2}\Big[\partial_{y_b^i}I^{M-e_i}(\gamma+2,s)-(M_i-1)\,I^{M-2e_i}(\gamma+2,s)\Big]. \tag{8.11}
+$$
+
+**Riesz の公式の導出**．$d$ 次元で $r^\alpha$ の Fourier 変換は $\int d^dx\,e^{-ik\cdot x}r^\alpha=f(\alpha)\,k^{-\alpha-d}$，$f(\alpha)=2^{\alpha+d}\pi^{d/2}\Gamma(\frac{\alpha+d}2)/\Gamma(-\frac\alpha2)$．$\int d^dx\,r_a^\alpha r_b^\beta$ は $r^\alpha$ と $r^\beta$ のたたみ込みを $\boldsymbol y_a-\boldsymbol y_b$ で評価したものなので，Fourier 空間では積 $f(\alpha)f(\beta)k^{-\alpha-\beta-2d}$．逆変換は同じ公式を逆に読んで $k^{-\lambda}\mapsto r^{\lambda-d}/f(\lambda-d)$．$\lambda=\alpha+\beta+2d$ として
+
+$$
+\int d^dx\,r_a^\alpha r_b^\beta=\frac{f(\alpha)f(\beta)}{f(\alpha+\beta+d)}\,r_{ab}^{\alpha+\beta+d}
+=\pi^{d/2}\frac{\Gamma(\frac{\alpha+d}2)\Gamma(\frac{\beta+d}2)\Gamma(-\frac{\alpha+\beta+d}2)}{\Gamma(-\frac\alpha2)\Gamma(-\frac\beta2)\Gamma(\frac{\alpha+\beta+2d}2)}\,r_{ab}^{\alpha+\beta+d} \tag{8.12}
+$$
+
+（2 のべきは $2^{\alpha+d}2^{\beta+d}/2^{\alpha+\beta+2d}=1$）．積分が収束しない指数では解析接続で定義する．
+
+**PN 次数の勘定**．$\epsilon=1/c$ の重みを $h^{00}:2$，$h^{0i}:3$，$h^{ij}:4$，$\partial_t:1$ とし，(8.6) の $k$ 番目の項はさらに $2k$．$V_3$ の前の $c^4$ と合わせて，頂点の単項式の重みと 3 本の $k$ の和が $n$ のとき $c^{-(n-4)}$ に寄与する．1PN は $n=6$（§8.4 の 3 項），2PN は $n=8$，3PN は $n=10$（$d=3$ の頂点の単項式は重み 10 以下で 256 項）．
+
+実装：[`g2.py`](pn3_scripts/g2.py)．(8.7)，(8.9)，(8.11)，(8.12) を順に適用するだけである．
+
+### 8.6 2PN までの結果
 
 | 次数 | 結果 |
 |---|---|
-| 1PN | $G^2m_a^2m_b$ の係数は $-1/(2r_{ab}^2)$．$-\frac12\sum m_aU_a^2$ に一致 |
+| 1PN | $G^2m_a^2m_b$ の係数 $-1/(2r_{ab}^2)$（§8.4 の手計算と一致） |
 | 2PN | [`fokker_2pn.md`](fokker_2pn.md) 式 (5.3)–(5.4) の $G^2$ の 2 体部分と，一般化された Euler–Lagrange 式が任意の $(y,v,a,\dot a,\ddot a)$ で一致（差 $1\times10^{-14}$，大きさ 7．[`g2_check.py`](pn3_scripts/g2_check.py)） |
 
-2PN の $G^2$ の部分は，[`fokker_2pn.md`](fokker_2pn.md) の還元（場の方程式を使って粒子位置の値に落とす方法）とはまったく別の経路で確かめられたことになる．
+2PN の $G^2$ の部分は，[`fokker_2pn.md`](fokker_2pn.md) の還元（場の方程式で粒子位置の値に落とす方法）とは別の経路で確かめられた．2 つのラグランジアンは全微分だけ違いうるので，比べるのは Euler–Lagrange 式である．
 
-### 8.3 3PN：極と次元正則化
+### 8.7 3PN：無限遠の対数発散と次元正則化
 
-3 次元で (8.3) を解析接続（$r_a^\gamma\to r_a^{\gamma+\eta}$）で計算すると，3PN で $1/\eta$ の極が残る．原因は無限遠での対数発散である．(8.2) の $k\ge1$ の項は遠方で増大し（$\partial_t^4r^3\sim r^2$），PN 展開した被積分関数が $r^{-3}$ で落ちる項をもつ．極がある場合，有限部分は正則化の方法に依存するので，$d=3+\varepsilon$ 次元で計算し直した．3 次元との違いは次の通り．
-
-- ポテンシャル：$r_b^{2k-1}/(2k)!\to\tilde k\,c_k\,r_b^{2k-1-\varepsilon}$，$\tilde k=\Gamma(\frac{d-2}2)/\pi^{\frac{d-2}2}$，$c_k=\prod_{j=1}^k[2j(2j-1-\varepsilon)]^{-1}$（$\Delta r^\lambda=\lambda(\lambda+d-2)r^{\lambda-2}$ から）．
-- Riesz の公式：$\int d^dx\,r_a^\alpha r_b^\beta=\pi^{d/2}\dfrac{\Gamma(\frac{\alpha+d}2)\Gamma(\frac{\beta+d}2)\Gamma(-\frac{\alpha+\beta+d}2)}{\Gamma(-\frac\alpha2)\Gamma(-\frac\beta2)\Gamma(\frac{\alpha+\beta+2d}2)}\,r_{ab}^{\alpha+\beta+d}$．
-- 作用密度：(1.1) の $\frac12\mathfrak g_{\alpha\beta}\mathfrak g_{\mu\nu}$ の係数 $\frac12$ が $\frac1{d-1}$ になる．微分の添字どうしの縮約 $\partial_i\cdot\partial_i$ は余分な $d-3$ 次元にも走る（外から与えるベクトルは 3 次元部分空間に置き，余分な方向を代表する成分を 1 つ加えて重み $\varepsilon$ を付ける）．
-
-1PN，2PN では極がなく，$d$ 次元の結果の $\varepsilon\to0$ は 3 次元の結果と厳密に一致する（回帰確認）．
-
-**結果**．$\ell_0$ を $G=G_{\rm N}\ell_0^{\varepsilon}$ で入る長さ，$\bar q=4\pi e^{\gamma_{\rm E}}$ として
+**発散の出どころ**．(8.12) は $\Gamma(-\frac{\alpha+\beta+d}2)$ が極をもつとき，すなわち $\alpha+\beta+3=0,2,4,\dots$ のとき $d=3$ で発散する．これは $|\boldsymbol x|\to\infty$ で被積分関数が $r^{\alpha+\beta}$，体積要素が $r^2dr$ で，$r^{\alpha+\beta+2}$ の展開の途中に $r^{-1}$ が現れることに対応する（無限遠の対数発散）．1PN，2PN では現れない．3PN で現れる理由：(8.6) の $k=2$ の項は遠方で
 
 $$
-L^{(6)}\big|_{G^2,\ 2\text{ 体型}}=\sum_{a\neq b}G_{\rm N}^2m_a^2m_b\Big\{F_{ab}+R_{ab}\Big[\frac1\varepsilon-2\ln\frac{r_{ab}\,\bar q^{1/2}}{\ell_0}\Big]\Big\}, \tag{8.4}
+\partial_t^4r^3=-3r^2\,(n\ddot a)+\mathcal O(r),
+$$
+
+と増大し，これと $\partial r_a^{-1}\,\partial r_b^{-1}\sim r^{-4}$ の積が $r^{-2}$．先頭は奇関数で角度積分が消え，次の項が $r^{-3}$ になる．$k=1$ の項 2 個と $k=0$ の項 1 個の積（$r^0\cdot r^{-1}\cdot r^{-2}$）も同じ．時間微分の数から，係数は加速度の 2 次，または速度と $\dot{\boldsymbol a}$，位置と $\ddot{\boldsymbol a}$ の積になる．
+
+$d=3$ のまま $r_a^\gamma\to r_a^{\gamma+\eta}$ と解析接続すると $1/\eta$ の極が残る（留数は下の (8.16) の $-2$ 倍）．極があると有限部分は正則化の仕方に依存する．実際，粒子 $a$ のまわりの $r_a^\eta$ で正則化するか $b$ のまわりで正則化するかで，無限遠では $r_a^\eta=r^\eta(1-\eta\,\boldsymbol n\cdot\boldsymbol y_a/r+\cdots)$ の違いがあり，$r^{-2}$ の奇関数の項と組んで有限の差を生む．並進不変な正則化として次元正則化を使う．
+
+**$d=3+\varepsilon$ での変更点**．
+
+(i) ポテンシャル．$\Delta u=-4\pi\delta^{(d)}$ の解は $u=\tilde k\,r^{2-d}$，$\tilde k=\Gamma(\frac{d-2}2)/\pi^{\frac{d-2}2}$．$\Delta r^\lambda=\lambda(\lambda+d-2)r^{\lambda-2}$ を $\lambda=2k+2-d$ に使うと $\lambda+d-2=2k$ なので
+
+$$
+\Delta^{-k}r^{2-d}=c_k\,r^{2k+2-d},\qquad c_k=\prod_{j=1}^k\frac1{2j\,(2j+2-d)}=\prod_{j=1}^k\frac1{2j\,(2j-1-\varepsilon)} \tag{8.13}
+$$
+
+（$d=3$ で $c_k=1/(2k)!$）．(8.6) は $r_b^{2k-1}/(2k)!\to\tilde k\,c_k\,r_b^{2k-1-\varepsilon}$ となる．
+
+(ii) 積分．(8.12) を $d=3+\varepsilon$，$\alpha=\gamma-2\varepsilon$（$a$ の 2 本の積），$\beta=s-\varepsilon$ で使う．(8.9) は指数を $\gamma-2\varepsilon$ などに読み替え，(8.11) は分母が $\gamma+2-2\varepsilon$ になるだけで同じ形で成り立つ（成分ごとの恒等式）．結果は $r_{ab}^{\,q-2\varepsilon}$ に比例する．
+
+(iii) 頂点．(8.8) の $c_d=\frac1{2+\varepsilon}$．また，微分の添字どうしの縮約（(8.8) の $\partial_\rho\cdots\partial^\rho$ の空間部分）は余分な $d-3$ 次元にも走る．粒子の位置・速度などは 3 次元部分空間に置けるので，余分な方向の成分をもつのは $\boldsymbol\rho_\perp$ だけで，現れるのは $\sum_{i>3}\partial_iA\,\partial_iB$ の形だけである．(8.11) は余分な方向の 1 成分 $\rho_p$ についても成り立ち，等方性から $\int\rho_p^2(\cdots)=\frac1{d-3}\int|\boldsymbol\rho_\perp|^2(\cdots)$．したがって「余分な方向を代表する成分 $p$ を 1 つ加え，その縮約に重み $d-3=\varepsilon$ を付ける」ことで正しく数えられる．この項は極に掛かったときだけ有限部分に効く．
+
+(iv) 質点側の 2 次の項は極をもたないので $d=3$ の式でよい．
+
+(v) 定数のまとめ方．$G=G_{\rm N}\ell_0^\varepsilon$（$\ell_0$：長さの次元をもつ定数）．各ポテンシャルは $G\tilde k\,r^{-\varepsilon}$ の因子をもつので，$(G_{\rm N}\tilde k)^2(\ell_0/r_{ab})^{2\varepsilon}$ を括り出す．$\ln\tilde k=\ln\Gamma(\frac{1+\varepsilon}2)-\frac{1+\varepsilon}2\ln\pi$ を展開すると
+
+$$
+\tilde k=1+\frac\varepsilon2\big[\psi(\tfrac12)-\ln\pi\big]+\mathcal O(\varepsilon^2)=1-\frac\varepsilon2\ln\bar q+\mathcal O(\varepsilon^2),\qquad\bar q:=4\pi e^{\gamma_{\rm E}}
+$$
+
+（$\psi(\frac12)=-\gamma_{\rm E}-2\ln2$）．よって留数 $R$ の項は
+
+$$
+R\,\frac1\varepsilon\,\tilde k^2\Big(\frac{\ell_0}{r_{ab}}\Big)^{2\varepsilon}=R\Big[\frac1\varepsilon-2\ln\frac{r_{ab}\,\bar q^{1/2}}{\ell_0}\Big]+\mathcal O(\varepsilon). \tag{8.14}
+$$
+
+頂点の 3 本目の $\tilde k$ と (8.12) の $\Gamma$ 関数・$\pi^{d/2}$ の展開から出る $\gamma_{\rm E},\ln\pi,\ln2$ は，足し上げると有限部分から消える（計算結果として確認．個々の積分の値は §8.8 の表）．
+
+$\varepsilon$ への依存はすべて打ち切った Laurent 級数（$\varepsilon^{-2}$ から $\varepsilon^{1}$）で持ち，$\Gamma(z_0+c\varepsilon)$（$z_0$ は整数か半整数）は $\Gamma(1+x)=\exp(-\gamma_{\rm E}x+\frac{\pi^2}{12}x^2-\cdots)$，$\Gamma(\frac12+x)=\sqrt\pi\exp(\psi(\frac12)x+\frac{\pi^2}4x^2-\cdots)$ と漸化式 $\Gamma(z+1)=z\Gamma(z)$ から展開する．実装：[`g2d.py`](pn3_scripts/g2d.py)．1PN，2PN では極がなく，$\varepsilon\to0$ で $d=3$ の結果と厳密に一致する（回帰確認）．
+
+### 8.8 極の組み立て
+
+**極をもつ基本積分**．$\int d^dx\,r_a^{\gamma-2\varepsilon}r_b^{s-\varepsilon}=\mathcal R(\gamma,s)\,r_{ab}^{\gamma+s+3-2\varepsilon}$ は $\gamma+s+3\ge0$ が偶数のとき極をもつ．(8.12) を展開した値の例：
+
+| $\gamma$ | $s$ | $\mathcal R(\gamma,s)/\pi$ |
+|---|---|---|
+| $-2$ | $-1$ | $\frac2\varepsilon+2+\ln\bar q+\mathcal O(\varepsilon)$ |
+| $-2$ | $1$ | $\frac2{3\varepsilon}+\frac89+\frac13\ln\bar q$ |
+| $-2$ | $3$ | $\frac2{5\varepsilon}+\frac{17}{25}+\frac15\ln\bar q$ |
+| $-4$ | $1$ | $\frac2\varepsilon-4+\ln\bar q$ |
+| $-4$ | $3$ | $\frac4\varepsilon-4+2\ln\bar q$ |
+| $-6$ | $3$ | $\frac2\varepsilon-\frac{19}3+\ln\bar q$ |
+
+（$\ln\bar q=\gamma_{\rm E}+\ln\pi+2\ln2$．）$\mathcal R(-4,-1)=-2\pi$ など $\gamma+s+3<0$ のものは有限．(8.11) で $\gamma+2-2\varepsilon$ が 0 に近づく場合（$\gamma=-2$）は割り算が $-\frac1{2\varepsilon}$ になり，$1/\Gamma(-\frac{\gamma+2}2+\varepsilon)$ の零点と相殺するかどうかを Laurent 級数が自動的に処理する．
+
+**留数の内訳**．3PN（$n=10$）の極の係数を，頂点の単項式の重みと 3 本のポテンシャルの次数 $(k_a,k_a';k_b)$ ごとに集める．留数は $r_{ab}^0$ に比例する位置・速度・加速度…の 2 次式で，全微分を除くと $c_1a_a^2+c_2\,\boldsymbol a_a\cdot\boldsymbol a_b+c_3a_b^2$ の形に一意に書ける（規則：$\boldsymbol v\cdot\dot{\boldsymbol a}\simeq-a^2$，$\ddot{\boldsymbol a}_a\cdot(\boldsymbol y_a-\boldsymbol y_b)\simeq-\dot{\boldsymbol a}_a\cdot(\boldsymbol v_a-\boldsymbol v_b)\simeq a_a^2-\boldsymbol a_a\cdot\boldsymbol a_b$ など．実装では留数の Euler–Lagrange 式 $2c_1\ddot{\boldsymbol a}_a+c_2\ddot{\boldsymbol a}_b$ と $c_2\ddot{\boldsymbol a}_a+2c_3\ddot{\boldsymbol a}_b$ から読む）．[`g2_pole_breakdown.py`](pn3_scripts/g2_pole_breakdown.py) の出力：
+
+| 頂点の重み | $(k_a,k_a')$ | $k_b$ | $c_1$ | $c_2$ | $c_3$ |
+|---|---|---|---|---|---|
+| 6 | (0,0) | 2 | 0 | $\frac13$ | 0 |
+| 6 | (0,1) | 1 | 0 | $\frac23$ | 0 |
+| 6 | (0,2) | 0 | $\frac13$ | $\frac13$ | 0 |
+| 6 | (1,1) | 0 | $\frac13$ | 0 | 0 |
+| 8 | (0,0) | 1 | 0 | $-\frac{13}3$ | 0 |
+| 8 | (0,1) | 0 | $-\frac{13}3$ | $-\frac{13}3$ | 0 |
+| 合計 | | | $-\frac{11}3$ | $-\frac{22}3$ | 0 |
+
+重み 6 の行は $h^{00}$ 3 本の静的な頂点（§8.4 と同じ $-\frac12h(\partial h)^2$）に高次のポテンシャルを入れたもの，重み 8 の行は $h^{0i}$ や時間微分を 1 組含む頂点である．留数が 0 の組み合わせ（$(0,0;1)$ の重み 6 など）は省いた．
+
+### 8.9 3PN の結果
+
+$$
+L^{(6)}\big|_{G^2,\ 2\text{ 体型}}=\sum_{a\neq b}G_{\rm N}^2m_a^2m_b\Big\{F_{ab}+R_{ab}\Big[\frac1\varepsilon-2\ln\frac{r_{ab}\,\bar q^{1/2}}{\ell_0}\Big]\Big\}, \tag{8.15}
 $$
 
 $$
@@ -325,22 +561,23 @@ $$
 R_{ab}=\ &\frac{13}3(\boldsymbol v_a\cdot\dot{\boldsymbol a}_a)+\frac53(\boldsymbol v_a\cdot\dot{\boldsymbol a}_b)+\frac53(\dot{\boldsymbol a}_a\cdot\boldsymbol v_b)+\frac43(\boldsymbol v_b\cdot\dot{\boldsymbol a}_b)
 -\frac13a_a^2-2(\boldsymbol a_a\cdot\boldsymbol a_b)+\frac13a_b^2+(\ddot{\boldsymbol a}_a-\ddot{\boldsymbol a}_b)\cdot(\boldsymbol y_a-\boldsymbol y_b)\\
 \simeq\ &-\frac{11}3\big(a_a^2+2\,\boldsymbol a_a\cdot\boldsymbol a_b\big)\quad(\text{全微分を除いて}).
-\end{aligned}\tag{8.5}
+\end{aligned}\tag{8.16}
 $$
 
-- $\tilde k^2$ を括り出すと，$\gamma_{\rm E}$，$\ln\pi$，$\ln2$ はすべて $\bar q$ にまとまり，$F_{ab}$ は有理係数だけになる．
-- $F_{ab}$ は成分表示で 1689 項，位置の 4 階微分 $\ddot{\boldsymbol a}$ までを含む．[`g2_pair_data.py`](pn3_scripts/g2_pair_data.py) に収めた（回転不変な形への整理はまだ）．
-- 3 次元の解析接続で得た有限部分との差は，全微分を除いて $\frac{163}{18}a_a^2+\frac{209}{18}\boldsymbol a_a\cdot\boldsymbol a_b$ で，(8.5) に比例しない．3 次元の計算では 3PN は正しく求まらない．
+（$\simeq$ の確認：§8.8 の規則で $a_a^2$ の係数は $-\frac{13}3-\frac13+1=-\frac{11}3$，$\boldsymbol a_a\cdot\boldsymbol a_b$ は $-\frac53-\frac53-2-1-1=-\frac{22}3$，$a_b^2$ は $-\frac43+\frac13+1=0$．）
 
-**極の構造**．(8.5) を 2 つの順序で足すと
+- $F_{ab}$ は有理係数だけの式で，成分表示で 1689 項，$\ddot{\boldsymbol a}$ までを含む．[`g2_pair_data.py`](pn3_scripts/g2_pair_data.py) に収めた．回転不変な形への整理はまだである．
+- $d=3$ の解析接続で得た有限部分との差は，全微分を除いて $\frac{163}{18}a_a^2+\frac{209}{18}\boldsymbol a_a\cdot\boldsymbol a_b$ で，(8.16) に比例しない．
+
+**極の構造**．(8.16) を 2 つの順序で足すと，$m_a^2m_b(a_a^2+2\boldsymbol a_a\cdot\boldsymbol a_b)+m_b^2m_a(a_b^2+2\boldsymbol a_a\cdot\boldsymbol a_b)=M(m_a\boldsymbol a_a+m_b\boldsymbol a_b)^2-m_a^3a_a^2-m_b^3a_b^2$ なので
 
 $$
 \sum_{a\neq b}G^2m_a^2m_bR_{ab}\simeq-\frac{11}3G^2\Big[M\Big(\sum_am_a\boldsymbol a_a\Big)^2-\sum_am_a^3a_a^2\Big],\qquad M=\sum_am_a .
 $$
 
-第 1 項は $\sum m_a\boldsymbol a_a$（Newton の運動方程式で 0）の 2 次なので，$1/\varepsilon$ の係数としては 3PN の運動方程式に効かない（対数の項は別で，§8.5）．第 2 項は世界線のずらし $\boldsymbol y_a\to\boldsymbol y_a+\boldsymbol\xi_a$，$\boldsymbol\xi_a\propto\frac{11}3\frac{G^2m_a^2}{c^6}\frac1\varepsilon\boldsymbol a_a$ で吸収できる形である（$\delta L=\sum_a(\delta L/\delta\boldsymbol y_a)\cdot\boldsymbol\xi_a$，$\delta L/\delta\boldsymbol y_a=-m_a(\boldsymbol a_a-\boldsymbol a_a^{\rm N})+\cdots$）．係数 $\frac{11}3$ と組み合わせ $\frac1\varepsilon-2\ln(r\bar q^{1/2}/\ell_0)$ は，Blanchet, Damour & Esposito-Farèse (2004) が次元正則化の 3PN 運動方程式から極を除くのに使ったずらしと同じ形である（記憶に基づく照合）．ずらしは $G^3$ の極 $\frac{11}{3\varepsilon}G^2\sum m_a^3\boldsymbol a_a\cdot\boldsymbol a_a^{\rm N}$ も生むので，極が最終的に消えることの確認は $G^3$ の部分が揃ってからになる．
+第 1 項は $\sum m_a\boldsymbol a_a$（Newton の運動方程式で 0）の 2 次なので，$1/\varepsilon$ の係数としては 3PN の運動方程式に効かない（対数の項は別で，§8.11）．第 2 項は世界線のずらし $\boldsymbol y_a\to\boldsymbol y_a+\boldsymbol\xi_a$，$\boldsymbol\xi_a\propto\frac{11}3\frac{G^2m_a^2}{c^6}\frac1\varepsilon\boldsymbol a_a$ で吸収できる形である（$\delta L=\sum_a(\delta L/\delta\boldsymbol y_a)\cdot\boldsymbol\xi_a$，$\delta L/\delta\boldsymbol y_a=-m_a(\boldsymbol a_a-\boldsymbol a_a^{\rm N})+\cdots$）．ずらしは $G^3$ の極 $\frac{11}{3\varepsilon}G^2\sum m_a^3\boldsymbol a_a\cdot\boldsymbol a_a^{\rm N}$ も生むので，極が最終的に消えることの確認は $G^3$ の部分を導出してからになる．調和座標の 3PN で $1/\varepsilon$ の極が世界線のずらしで吸収されることは，Living Review（arXiv:1310.1528v6）§3.1.2 の Theorem 11 として述べられている．
 
-### 8.4 検証：試験粒子極限
+### 8.10 検証：試験粒子極限
 
 $G^2m_a^2m_b$ の項は，$m_b\to0$ で「質量 $m_a$ の物体の場の中の試験粒子 $b$」のラグランジアンの $G^2$ の部分になる．$a$ が等速運動（速度 $\boldsymbol V$）のとき，これは調和座標の Schwarzschild 計量
 
@@ -348,7 +585,7 @@ $$
 ds^2=-\frac{R-\mathcal M}{R+\mathcal M}c^2dT^2+\frac{R+\mathcal M}{R-\mathcal M}dR^2+(R+\mathcal M)^2d\Omega^2,\qquad\mathcal M=\frac{Gm_a}{c^2}
 $$
 
-を速度 $\boldsymbol V$ で Lorentz 変換したものの測地線である．(8.4) の $\{\cdots\}$ と測地線ラグランジアンの $\mathcal M^2$ の部分について，粒子 $b$ の Euler–Lagrange 式を乱数の配位で比べた（[`g2_testmass.py`](pn3_scripts/g2_testmass.py)）：
+を速度 $\boldsymbol V$ で Lorentz 変換したものの測地線である．(8.15) の $\{\cdots\}$ と測地線ラグランジアンの $\mathcal M^2$ の部分について，粒子 $b$ の Euler–Lagrange 式を乱数の配位で比べた（[`g2_testmass.py`](pn3_scripts/g2_testmass.py)）：
 
 | 次数 | $a$ が静止 | $a$ が等速運動 |
 |---|---|---|
@@ -356,17 +593,17 @@ $$
 | 2PN | $1.0\times10^{-15}$（$1.2$） | $3.6\times10^{-15}$（$5.2$） |
 | 3PN | $7.4\times10^{-14}$（$3.4$） | $1.0\times10^{-13}$（$19$） |
 
-3PN では $\frac1\varepsilon$ を任意の定数に置き換えても結果は変わらない（$a$ が等速なら $R_{ab}$ は全微分で，$\ln r_{ab}$ の項も有限部分と合わせて全微分になる）．この確認が及ばないのは，重い側の物体の加速度・その時間微分を含む項である．それらは 2PN では §8.2 の一致で確かめられている．
+3PN では $\frac1\varepsilon$ を任意の定数に置き換えても結果は変わらない（$a$ が等速なら $R_{ab}$ は全微分で，$\ln r_{ab}$ の項も有限部分と合わせて全微分になる）．この確認が及ばないのは，重い側の物体の加速度・その時間微分を含む項である．それらは 2PN では §8.6 の一致で確かめられている．
 
-### 8.5 検証：Living Review の運動方程式との照合
+### 8.11 照合：Living Review の運動方程式
 
-Blanchet の Living Review（[arXiv:1310.1528](https://arxiv.org/abs/1310.1528)v6）の式 (339) は，調和座標の 2 体の加速度を 3.5PN まで与える．その $G^1$ と $G^2$ の項（$c^{-6}$ まで）を，§7 と §8 のラグランジアンと突き合わせた（[`g2_eom_check.py`](pn3_scripts/g2_eom_check.py)）．
+Blanchet の Living Review（[arXiv:1310.1528](https://arxiv.org/abs/1310.1528)v6）の式 (339) は，調和座標の 2 体の加速度を 3.5PN まで与える．これは導出には使わず，§7 と §8 で導いたラグランジアンの検算にだけ使う．式 (339) の $G^1$ と $G^2$ の項（$c^{-6}$ まで）と突き合わせた（[`g2_eom_check.py`](pn3_scripts/g2_eom_check.py)）．
 
 **方法**．ラグランジアンから加速度を解く（オーダー縮約する）のではなく，式 (339) の加速度を一般化された Euler–Lagrange 式に代入して 0 になることを見る．$L=L_0+GL_1+G^2L_2$，$E=\sum_n(-\frac d{dt})^n\partial L/\partial y^{(n)}=E_0+GE_1+G^2E_2$ とし，$x=1/c^2$ と書く．$E_0=-M(v)\,a$（$M=\partial^2L_0/\partial v\partial v=\sum_jx^jM_j$），$E_k=\sum_nx^nE_{k,n}$（$E$ は $L$ について線形），参照の加速度を $a=Ga_1+G^2a_2$，$a_k=\sum_mx^ma_{k,m}$ とすると，$G$ と $x$ の各次数で
 
 $$
 E_{1,N}(y,v,0,\dots)=\sum_{j+m=N}M_ja_{1,m},\qquad
-\sum_{n+m=N}\frac{\partial E_{1,n}}{\partial J}\cdot\big(0,0,a_{1,m},Da_{1,m},D^2a_{1,m},\dots\big)+E_{2,N}(y,v,0,\dots)=\sum_{j+m=N}M_ja_{2,m} \tag{8.6}
+\sum_{n+m=N}\frac{\partial E_{1,n}}{\partial J}\cdot\big(0,0,a_{1,m},Da_{1,m},D^2a_{1,m},\dots\big)+E_{2,N}(y,v,0,\dots)=\sum_{j+m=N}M_ja_{2,m} \tag{8.17}
 $$
 
 が成り立てばよい（$J=(y,v,a,\dot a,\dots)$，$D=v\cdot\partial_y$ は自由運動に沿った微分で，$G^1$ の解の高階微分を与える）．必要な計算は $E_{1,n}$ の値と方向微分が合わせて 10 回，$E_{2,N}$ が 3 回だけで，多項式の当てはめも入れ子の縮約も要らない．
@@ -380,13 +617,13 @@ $$
 | 2PN | $1\times10^{-17}$（$4\times10^{-2}$） | $1\times10^{-15}$（$0.5$） |
 | 3PN | $4\times10^{-18}$（$1\times10^{-2}$） | $5\times10^{-16}$（$0.15$） |
 
-- 3PN の $G^1$ の部分（式 (7.3)，$\dot{\boldsymbol a}$ まで含む）と $G^2$ の部分（式 (8.4)）は，両方の物体が動く一般の場合に式 (339) を再現する．§8.4 の試験粒子極限では届かなかった「重い側の加速度を含む項」も，これで $G^2$ の運動方程式に効く範囲では確かめられた．
-- (8.4) の対数の項 $-2R_{ab}\ln r_{ab}$ は欠かせない．これを落とすと 3PN の $G^2$ の残差は $0.7$ になる．$R_{ab}$ は加速度について 1 次の項を含み，$\ln r_{ab}$ が掛かると全微分でなくなるので，$G^2$ の次数で運動方程式に有理式の項を与える．一方 $R_{ab}/\varepsilon$ の寄与は 0（全微分と加速度の 2 次の和だから）．式 (339) の $G^2$ の項に対数も $r_0'$ も現れないことと合う．
+- 3PN の $G^1$ の部分（式 (7.3)，$\dot{\boldsymbol a}$ まで含む）と $G^2$ の部分（式 (8.15)）は，両方の物体が動く一般の場合に式 (339) を再現する．§8.10 の試験粒子極限では届かなかった「重い側の加速度を含む項」も，これで $G^2$ の運動方程式に効く範囲では確かめられた．
+- (8.15) の対数の項 $-2R_{ab}\ln r_{ab}$ は欠かせない．これを落とすと 3PN の $G^2$ の残差は $0.7$ になる．$R_{ab}$ は加速度について 1 次の項を含み，$\ln r_{ab}$ が掛かると全微分でなくなるので，$G^2$ の次数で運動方程式に有理式の項を与える．一方 $R_{ab}/\varepsilon$ の寄与は 0（全微分と加速度の 2 次の和だから）．式 (339) の $G^2$ の項に対数も $r_0'$ も現れないことと合う．
 
-### 8.6 まだ無い部分
+### 8.12 まだ無い部分
 
 - $G^2$ の 3 体項（頂点の 3 本が別々の粒子）：$\int d^dx\,r_a^pr_b^qr_c^s$ 型の 3 点積分が必要．
-- $G^3v^2$：$S_F|_{G^3}=\frac16J_3h_1^3+V_4(h_1)+\frac12S_2K^{-1}S_2$（$S_2=J_2h_1+V_3'(h_1)$ は $h_2$ のソース）．このうち $V_3'K^{-1}V_3'$ の「2 つの頂点のそれぞれに $a$ と $b$ が 1 本ずつ付く」項だけが (8.3) の型に落ちず，2 ループ型の積分になる．
+- $G^3v^2$：$S_F|_{G^3}=\frac16J_3h_1^3+V_4(h_1)+\frac12S_2K^{-1}S_2$（$S_2=J_2h_1+V_3'(h_1)$ は $h_2$ のソース）．このうち $V_3'K^{-1}V_3'$ の「2 つの頂点のそれぞれに $a$ と $b$ が 1 本ずつ付く」項だけが (8.11) の型に落ちず，2 ループ型の積分になる．
 - $G^4$（静的）：$m_a^4m_b$ は試験粒子極限で決まる．$m_a^3m_b^2$ が本質的に新しい．
 
 ## 9. 次の手順
