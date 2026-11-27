@@ -14,8 +14,9 @@
 | $G^2$ の 2 体型の部分（§8） | 済（次元正則化．試験粒子極限と Living Review 式 (339) で検証） |
 | $G^n$ の $m_a^nm_b$ の部分の一般的な方法（§9），$G^3$ の $m_a^3m_b$，$G^4$ の $m_a^4m_b$ | 済（試験粒子極限で検証．$G^3$ の極は $G^2$ で決まるずらしと相殺） |
 | 2 ループ型の積分の道具（§10），運動量空間の計算系（§11） | 済（2PN の静的な積分，$G^2$ の 2PN までで検証） |
-| $G^3$ の $m_a^2m_b^2$ の静的な項（§12） | 済（2PN の Fokker ラグランジアンの値 3 を再現） |
-| $G^2$ の 3 体項，$G^3$ の $m_a^2m_b^2$ の 3PN の項，$G^4$ の $m_a^3m_b^2$，全体の検証 | 未 |
+| $G^3$ の $m_a^2m_b^2$（§12） | 済（静的な項は 2PN の値 3 を再現．3PN の項は式 (12.7)．極なし．Lorentz 不変性と部分どうしの重複で検査．Galilei 不変な係数の文献との照合は未） |
+| Lorentz 不変性による検査（§13），検査の仕組み（§14） | 済（$G^1$，$G^2$，$G^3$ の得られた部分すべてで合格） |
+| $G^2$ の 3 体項，$G^4$ の $m_a^3m_b^2$，$G^3$ 以上の運動方程式での全体の検証 | 未 |
 
 記号は [`fokker_2pn.md`](fokker_2pn.md)，[`2pn_derivation.md`](2pn_derivation.md) と同じ．$h^{\alpha\beta}=\mathfrak g^{\alpha\beta}-\eta^{\alpha\beta}$，$\hat W=\hat W_{kk}$．
 
@@ -1059,13 +1060,167 @@ $(ab)(ab)$ の部分：$\frac1{16}\cdot256\,[2\mathcal J(ab|ab)+2\mathcal J(ab|b
 
 （途中の誤り：$E_1,E_2$ の空間成分の内積の係数を $\eta_{\kappa\lambda}$ の係数と同一視していた．$\boldsymbol E_1\cdot\boldsymbol E_2=\eta(E_1,E_2)+E_1^0E_2^0$ なので時間成分を補う必要がある．$(M^a,M^b)$ の手計算 13 と合わないことから特定した．）
 
-### 12.3 残り
+### 12.3 3PN の項（速度の 2 次，加速度の 1 次）
 
-3PN（速度の 2 次，加速度の 1 次）への拡張には，(a) 伝播関数の $\partial_t^2\Delta^{-2}$ の項，(b) 質点の源 $M$ の時間依存，(c) ベクトル構造をもつ項の位置空間への変換と極の扱い，が残っている．
+静的な項からの拡張は次の 4 点である．
 
-## 13. 次の手順
+**(a) 伝播関数**．$\Box^{-1}=(\Delta-c^{-2}\partial_t^2)^{-1}=\Delta^{-1}+c^{-2}\partial_t^2\Delta^{-2}+\mathcal O(c^{-4})$．$(X,Y)=\int X_{\kappa\lambda}\Box^{-1}{\rm TR}(Y)^{\kappa\lambda}$ の第 2 項は時間について部分積分して
 
-1. $G^3$ の $m_a^2m_b^2$．$V_4(h_a,h_a,h_b,h_b)$，$h_2^{aa}$ を入れた 3 点頂点，粒子位置の値の積は §8 の 2 中心積分（両方の中心にテンソルが付く形に拡張）で計算できる．残るのは $V_3'(h_a,h_b)K^{-1}V_3'(h_a,h_b)$ の 2 ループ型の積分で，§10 の道具を使う．
-2. $G^4$ の $m_a^3m_b^2$．
-3. 対数の項を含めた全体の検証（Lorentz 不変性，円軌道のエネルギー）．
-4. 3 体項．
+$$
+\int X\,\partial_t^2\Delta^{-2}\,{\rm TR}\,Y=-\int(\partial_tX)\,\Delta^{-2}\,{\rm TR}(\partial_tY)
+$$
+
+とする（作用は時間積分なので端の項は全微分）．運動量空間では中間の線の運動量を $l$ として $\Delta^{-1}\to-1/l^2$，$\Delta^{-2}\to1/l^4$ だから，被積分関数は
+
+$$
+(X,Y)\ \longrightarrow\ -\frac{X:{\rm TR}\,Y}{l^2}-\frac{(\partial_tX):{\rm TR}(\partial_tY)}{c^2\,l^4}. \tag{12.4}
+$$
+
+第 2 項はすでに $c^{-2}$ をもつので，$\partial_tX$，$\partial_tY$ は最低次（速度の 1 次）で足りる．
+
+**(b) 源の時間微分**．場の源 $\mathcal E^{ab}$ は 2 本の線の積なので Leibniz 則で各線の時間微分に分ける（§11 の $D_t$）．質点の源は $M^P=C_P(t)\,h(\boldsymbol y_P(t),t)\,\delta(\boldsymbol x-\boldsymbol y_P(t))$ の形で，運動量表示ではデルタ関数が位相 $e^{-i\boldsymbol l\cdot\boldsymbol y_P(t)}$ をもつ 1 本の線として働く．したがって
+
+$$
+\partial_tM^P=C_P\,(\partial_th)\,\delta-i(\boldsymbol l\cdot\boldsymbol v_P)\,M^P+\dot C_P\,h\,\delta ,
+$$
+
+第 1 項は場の線の（位置を固定した）時間微分，第 2 項はデルタ関数の位相の微分である．第 3 項は $\dot C_P=\mathcal O(a_P/c^2)$ で，(12.4) の第 2 項の中では 3PN より高次になるので落とす．
+
+**(c) 2 ループ積分で新しく現れる型**．3PN では分子に $\boldsymbol k\cdot\boldsymbol v$，$\boldsymbol q\cdot\boldsymbol v$ が 2 個まで付く．テンソル積分は $\delta^{ij}$ と $p^ip^j$ に分解し（階数 2 まで），スカラー積 $\boldsymbol k\cdot\boldsymbol p$ などを線の逆べきで書くと，§10 の $K(a_1,\dots,a_5)$ で指数が負（分子）のものになる．$a_5>0$ で $a_1,\dots,a_4$ がどれも 0 でないとき，三角則
+
+$$
+\begin{aligned}
+(d-a_1-a_3-2a_5)K&=a_1\,\mathbf 1^+(\mathbf 5^--\mathbf 2^-)K+a_3\,\mathbf 3^+(\mathbf 5^--\mathbf 4^-)K\qquad(k\ \text{の輪}),\\
+(d-a_2-a_4-2a_5)K&=a_2\,\mathbf 2^+(\mathbf 5^--\mathbf 1^-)K+a_4\,\mathbf 4^+(\mathbf 5^--\mathbf 3^-)K\qquad(q\ \text{の輪})
+\end{aligned}
+$$
+
+のどちらを使うかで再帰が止まるかどうかが決まる．分子が線 1（$a_1<0$）にあるとき，$q$ の輪の規則は $\mathbf 1^-$ で $a_1$ をさらに下げるので止まらない．$k$ の輪の規則は $\mathbf 1^+$ で $a_1$ を 0 に近づけ，残りの項は $a_5$ か $a_4$ を 1 下げるので，$|a_1|+a_4+a_5$ が毎回 1 以上減り，$a_1=0$，$a_4=0$，$a_5=0$（いずれも $\Gamma$ 関数の積）で止まる．規則：
+
+| 負の指数の位置 | 使う規則 |
+|---|---|
+| なし，$\{1\}$，$\{3\}$，$\{1,2\}$，$\{3,4\}$ | $k$ の輪 |
+| $\{2\}$，$\{4\}$ | $q$ の輪 |
+| $\{1,4\}$，$\{2,3\}$（対角） | 下の (12.5) |
+
+（$\{1,3\}$，$\{2,4\}$ は一方の輪に線が 1 本しか残らず，尺度のない積分で 0．）対角の場合 $a_1=-n$，$a_4=-m$ はどちらの規則でも止まらないので，入れ子の 1 ループ積分として直接計算する．$((\boldsymbol q-\boldsymbol p)^2)^m=\sum_{i+j+s=m}\frac{m!}{i!j!s!}(q^2)^i(p^2)^j(-2\boldsymbol q\cdot\boldsymbol p)^s$ と展開し，$q$ 積分（線 2, 5，外線の運動量 $\boldsymbol k$）に§10 のテンソルの 1 ループ公式（係数 $G(\alpha,\beta;s,r)$）を使うと $(k^2)^{d/2-a_2+i-a_5+r}(p^2)^r(\boldsymbol k\cdot\boldsymbol p)^{s-2r}$ が出る（$\{[\delta]^r[k]^{s-2r}\}$ の項数は $s!/(2^rr!(s-2r)!)$）．$(\boldsymbol k\cdot\boldsymbol p)^M=2^{-M}(k^2+p^2-(\boldsymbol k-\boldsymbol p)^2)^M$ を展開して残りの $k$ 積分を行うと
+
+$$
+K(-n,a_2,a_3,-m,a_5)=\sum_{i+j+s=m}\frac{m!\,(-2)^s}{i!\,j!\,s!}\sum_{r=0}^{\lfloor s/2\rfloor}\frac{s!\;G(a_2-i,a_5;s,r)}{2^rr!(s-2r)!}\sum_{u+v+x=s-2r}\frac{(s-2r)!\,(-1)^x}{u!\,v!\,x!\,2^{s-2r}}\;G\big(a_2+a_5-i-r-u-n-\tfrac d2,\ a_3-x\big). \tag{12.5}
+$$
+
+これらの還元は，還元に使っていない 2 つの部分積分恒等式（$\partial_{\boldsymbol k}\cdot\boldsymbol k$ と $\partial_{\boldsymbol k}\cdot(\boldsymbol k-\boldsymbol p)$ から出るもの）
+
+$$
+\begin{aligned}
+(d-2a_1-a_3-a_5)K&=a_3\,\mathbf 3^+(\mathbf 1^--p^2)K+a_5\,\mathbf 5^+(\mathbf 1^--\mathbf 2^-)K,\\
+(d-a_1-2a_3-a_5)K&=a_1\,\mathbf 1^+(\mathbf 3^--p^2)K+a_5\,\mathbf 5^+(\mathbf 3^--\mathbf 4^-)K
+\end{aligned}\tag{12.6}
+$$
+
+を，正負の指数の組 432 通り（計 864 本）で数値的に確かめてある（§14 の単体検査 G）．
+
+（途中の誤り：はじめ「分子のある線を含まない輪の規則を使う」としていて，再帰が止まらなかった．上の停止性の議論のとおり，含む輪の規則でなければならない．）
+
+**(d) 部分ごとの計算**．外部ベクトルを $(\boldsymbol v_a,\boldsymbol a_a)$，$(\boldsymbol v_b,\boldsymbol a_b)$，$(\boldsymbol v_a,\boldsymbol v_b)$ だけ残した 3 通りに分けて計算する（残さないベクトルは最初から 0 と置く）．3PN の項は速度の 2 次か加速度の 1 次なので，この 3 通りで全部の項が尽くされ，しかも $v_a^2$ の項と $v_b^2$ の項は 2 通りずつに現れる．この重複を検査に使う．各図は $d=3+j\delta$（$j=1,2,3$，$\delta=10^{-30}$）で数値評価し，$x_j=P_2/(j\delta)^2+P_1/(j\delta)+F$ を解いて極 $P_2,P_1$ と有限部分 $F$ を分ける．
+
+**結果**．6 種類の図はどれも個別に有限であった（$|P_2|<10^{-86}$，$|P_1|<10^{-56}$）．合計は，$\boldsymbol v_{ab}=\boldsymbol v_a-\boldsymbol v_b$，$\boldsymbol a_{ab}=\boldsymbol a_a-\boldsymbol a_b$，$\boldsymbol n=(\boldsymbol y_a-\boldsymbol y_b)/r$ として
+
+$$
+\boxed{\;L\big|_{G^3m_a^2m_b^2c^{-6}}=\frac1{r^3}\Big[A\,v_{ab}^2+B\,(\boldsymbol n\cdot\boldsymbol v_{ab})^2-\tfrac32\,\boldsymbol v_a\cdot\boldsymbol v_b-\tfrac92(\boldsymbol n\cdot\boldsymbol v_a)(\boldsymbol n\cdot\boldsymbol v_b)\Big]+\frac C{r^2}\,\boldsymbol n\cdot\boldsymbol a_{ab}\;}\tag{12.7}
+$$
+
+$$
+A=\frac{197}{18}+\frac{189\pi^2}{32},\qquad B=-\frac{221}6-\frac{567\pi^2}{32},\qquad C=\frac{47}2+\frac{337\pi^2}{64}.
+$$
+
+係数は数値（約 28 桁）で得られ，$p+q\pi^2$（$p,q$ 有理数）の形は整数関係の探索（PSLQ）で同定した．これは表示のためで，計算に使う値は数値のままでよい．
+
+**$\pi^2$ の部分**．$\frac{d}{dt}\frac{\boldsymbol n\cdot\boldsymbol v_{ab}}{r^2}=\frac{v_{ab}^2-3(\boldsymbol n\cdot\boldsymbol v_{ab})^2}{r^3}+\frac{\boldsymbol n\cdot\boldsymbol a_{ab}}{r^2}$ だから，(12.7) の $\pi^2$ に比例する部分は
+
+$$
+\frac{189\pi^2}{32}\,\frac{d}{dt}\frac{\boldsymbol n\cdot\boldsymbol v_{ab}}{r^2}+\Big(\frac{337}{64}-\frac{189}{32}\Big)\pi^2\,\frac{\boldsymbol n\cdot\boldsymbol a_{ab}}{r^2}
+=\text{（全微分）}-\frac{41\pi^2}{64}\,\frac{\boldsymbol n\cdot\boldsymbol a_{ab}}{r^2}
+$$
+
+である．$41\pi^2/64$ は 3PN の 2 体の運動方程式とエネルギーに現れる数（Living Review [1310.1528v6](https://arxiv.org/abs/1310.1528) 式 (339)，(340) の $G^3m_1^2m_2$，$G^3m_1m_2^2$ の項）と同じで，独立に再現された．有理数の部分の文献との照合は，$G^3$ の全部の部分を合わせた運動方程式で行う（§15）．
+
+**検査**（[`g3_22.py`](pn3_scripts/g3_22.py)．1 つでも不合格なら結果を採用しない）：
+
+| 検査 | 結果 |
+|---|---|
+| 極の相殺（3 つの部分，$c^{0}$ と $c^{-2}$ の次数） | 極の係数 $<10^{-56}$ |
+| 有限部分が実数 | 虚部 $<10^{-20}$ |
+| 静的な項が $3/r^3$（3 つの部分それぞれ） | 一致 |
+| $v_a^2$ の項が $(\boldsymbol v_a,\boldsymbol a_a)$ と $(\boldsymbol v_a,\boldsymbol v_b)$ の部分で一致，$v_b^2$ も同様 | 一致（相対 $10^{-24}$ 以内） |
+| $a\leftrightarrow b$ の入れ替え対称性（$\boldsymbol n\to-\boldsymbol n$） | 一致 |
+| Lorentz 不変性（§13）：$\{3/r^3,\ (12.7)\}$ | $6\times10^{-13}$（Galilei 部分だけでは 45） |
+
+(12.7) のうち $-\frac32\boldsymbol v_a\cdot\boldsymbol v_b-\frac92(\boldsymbol n\cdot\boldsymbol v_a)(\boldsymbol n\cdot\boldsymbol v_b)$ は Galilei 不変でない部分で，Lorentz 不変性が静的な項 $3/r^3$ から決める．$A,B,C$ は Galilei 不変な構造の係数で，Lorentz 不変性では検査されない（全微分の自由度を除いて 2 個の独立な数）．これらを直接検査するのは $\pi^2$ の部分の一致と，§15 の運動方程式での照合である．
+
+## 13. Lorentz 不変性による検査
+
+調和ゲージの条件も次元正則化も Lorentz 共変なので，Fokker 作用は Lorentz 変換で不変である．無限小のブースト（速度 $\boldsymbol w$）$\boldsymbol x'=\boldsymbol x-\boldsymbol wt$，$t'=t-\boldsymbol w\cdot\boldsymbol x/c^2$ で，世界線 $\boldsymbol y_a(t)$ は $\boldsymbol y'_a(t')=\boldsymbol y_a(t)-\boldsymbol wt$，$t=t'+\boldsymbol w\cdot\boldsymbol y_a/c^2$ に移るから，同じ時刻で比べた変分は
+
+$$
+\delta\boldsymbol y_a=-\boldsymbol wt+\frac{(\boldsymbol w\cdot\boldsymbol y_a)\,\boldsymbol v_a}{c^2}\qquad(\boldsymbol w\ \text{の 1 次で厳密}) \tag{13.1}
+$$
+
+である．第 1 項（Galilei 変換，$\delta_{\rm Gal}$：$\boldsymbol v_a\to\boldsymbol v_a-\boldsymbol w$）は PN 次数を変えず，第 2 項（$\delta_1$）は 1 つ上げる．$G$ と質量のべきを固定した部分 $L=\sum_nc^{-2n}L_{2n}$ ごとに，作用の不変性は
+
+$$
+\delta_{\rm Gal}L_{2n}+\delta_1L_{2n-2}=\frac{dF_{2n}}{dt} \tag{13.2}
+$$
+
+を要求する（$\delta_1$ は高階微分にも $\delta\boldsymbol y_a^{(k)}=\frac{d^k}{dt^k}[(\boldsymbol w\cdot\boldsymbol y_a)\boldsymbol v_a]$ として作用する）．左辺が全微分であることは，その一般化された Euler–Lagrange 式 $\sum_k(-\frac d{dt})^k\partial/\partial\boldsymbol y_a^{(k)}$ が任意の世界線で 0 になることと同値なので，乱数のジェットで数値的に確かめる（[`boost_check.py`](pn3_scripts/boost_check.py)，自動微分）．運動方程式を使わない検査なので，各部分を単独で試せる．
+
+| 部分 | $\max|{\rm EL}(\delta L)|$ | Galilei 部分だけの大きさ |
+|---|---|---|
+| $G^1$，$c^{0},c^{-2},c^{-4}$ | $\le2.7\times10^{-15}$ | $1.3$，$7.4$ |
+| $G^2m_a^2m_b$（有限部分と対数），2PN，3PN | $4.4\times10^{-14}$，$4.3\times10^{-13}$ | $2.6$，$9.8$ |
+| $G^3m_a^3m_b$（有限部分と対数），3PN；極の部分 | $2.2\times10^{-12}$；不変 | $7.5$ |
+| $G^3m_a^2m_b^2$，3PN | $6.3\times10^{-13}$ | $45$ |
+
+検査できるのは (13.2) で下の次数と結びつく部分だけである．各次数の Galilei 不変な項（$\boldsymbol v_{ab}$，加速度だけで書ける項）は $\delta_{\rm Gal}$ で消えるので，この検査では見えない．たとえば (9.7) の $(347/36)(\boldsymbol n\cdot\boldsymbol a_a)/r^2$ と (12.7) の $A,B,C$ がそうである．
+
+## 14. 検査の仕組み
+
+計算の誤りを後から探すのではなく，誤った結果が通らない構造にする．現在あるのは次の 2 層である．
+
+**単体検査**（[`verify_units.py`](pn3_scripts/verify_units.py)）．各部品を，その部品とコードを共有しない総当たりの計算と突き合わせる．
+
+| | 対象 | 照合の相手 |
+|---|---|---|
+| A | 3 点・4 点頂点の添字表示 (8.8)，(12.3) | 厳密な作用密度（$(\eta+h)^{-1}$ を数値で作る）の $h\to\lambda h$ の展開係数．$\lambda$ 平面の円周上の Cauchy 積分で取り出す．時空 4 次元と 6 次元 |
+| B | 縮約ルーチン `F3`，`cubic`，`quartic`，源の取り出し `source` | 乱数のテンソルと運動量による numpy の直接縮約 |
+| C | 源どうしの縮約 $X:{\rm TR}\,Y$ | numpy |
+| D | 線の時間微分，PN の重みの勘定 | $\gamma U^\mu U^\nu e^{-i\boldsymbol k\cdot\boldsymbol y(t)}$ の記号微分；$\boldsymbol v\to\lambda\boldsymbol v$，$\boldsymbol a\to\lambda^2\boldsymbol a$ の斉次性 |
+| E | テンソル 1 ループ公式の組合せ因子 | 添字の置換の総当たり |
+| F | 位置空間への Fourier 変換 | 直接の微分 |
+| G | 2 ループの還元 | 2 つの三角則の一致，対称性，還元に使っていない恒等式 (12.6) の 864 本 |
+| H | 2 ループ積分ルーチン `loop2` | 1 ループ積分の積に分かれる場合の独立な計算 |
+
+**受入検査**．結果を組み立てるスクリプト（`g3_22.py` など）の中に，物理的な不変性（極の相殺，実数性，既知の静的な値，部分どうしの重複，入れ替え対称性，Lorentz 不変性）を検査として組み込み，全部通ったときだけ結果を保存する．
+
+**この仕組みが見つけた誤り**（3PN の $m_a^2m_b^2$ の計算中）：
+
+1. 2 ループの還元で三角則の選び方が誤っていて再帰が止まらなかった（§12.3 (c)）．
+2. `loop2` で，外部ベクトルの因子（$\boldsymbol p\cdot\boldsymbol v_a$，$v_a^2$ など）が数値係数の側に混ざり，数でない係数がそのまま保存されていた（3PN で初めて現れる項）．構造の側へ移し，「係数は数である」ことを 2 か所で assert する．
+3. 「有限部分は有理数」という検査は，許容誤差の範囲で必ず有理数近似が存在するので何も検査していなかった（実際の係数は $\pi^2$ を含む）．分母の上限を付けて意味のある検査にし，有理数でない係数は実数のまま持つ．
+4. 検査の側の誤り 3 件（多項式の当てはめの打ち切り誤差，$\Gamma(\delta)^2$ の定数項，試験用の被積分関数の指数）．
+
+3 と 4 は「検査そのものが正しく働いているか」を誰も検査していなかったことを示す．§15 の 1 はこれを機械的に測る仕組みである．
+
+**方針**．結果の基準は「計算できること」（検査を通った評価器があること）で，初等関数で書けるかどうかは問わない．係数を有理数や $\pi^2$ の組合せに直すこと，回転不変な形に書き直すことは，ただで得られるときか検査として役に立つときだけ行う．初等関数にならない積分は，積分で定義された関数のまま誤差評価つきの数値評価器として持つ．
+
+## 15. 次の手順
+
+仕組みを先に整える．
+
+1. **検査の検出力の測定**．結果の各係数を故意にずらし，どの検査が不合格になるかを表にする．どの検査にも検出されない係数を「未検証」として自動的に列挙する．あわせて $G^3$ の全部の部分（$m_a^3m_b$，$m_a^2m_b^2$，$m_am_b^3$）を合わせた運動方程式を Living Review 式 (339) と照合する検査を加える（(9.7) の $347/36$ と (12.7) の $A,B,C$ を直接検査する）．
+2. **結果の登録の一本化**．受入検査を通った結果だけを，コードの hash とともに保管し，文書の表と他のスクリプトが読む係数をそこから生成する（手で貼ったデータ `g2_pair_data.py`，`onebody_data.py` をなくす）．
+3. **係数の型**．係数を $\mathbb Q(d)$ 上の多項式環の元として持ち，数でない記号が係数に入ることを型として不可能にする．
+4. **頂点の自動生成**．(8.8)，(12.3) を手で導く代わりに，作用密度の定義から任意の次数の頂点を生成する（$G^4$ の 5 点頂点に必要）．
+5. **図の和の自動生成**．場の方程式の逐次解を質量のラベル付きで機械的に展開し，部分ごとの図と係数の手書きをなくす．
+
+そのあと：$G^4$ の $m_a^3m_b^2$，$G^2$ の 3 体項，3 体の高次の項（積分で定義された関数として）．

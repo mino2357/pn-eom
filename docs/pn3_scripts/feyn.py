@@ -166,8 +166,10 @@ def to_position(expr,ext,jets,dvec,Dn,delta=sp.Rational(1,10**40),prec=90,base=N
             assert all(x.is_number for x in nums), ('non-numeric coefficient',cf.free_symbols)
             out+=((nums if multi else nums[0]),rest*Dn**al0),
     return out
-def rationalize(terms,tol=sp.Float(10)**-25):
-    """sum numerically equal structures and convert the coefficients to rationals (imaginary parts must vanish)"""
+def rationalize(terms,tol=sp.Float(10)**-25,maxden=10**6):
+    """sum numerically equal structures and convert the coefficients to rationals (imaginary parts must vanish).
+       A rational approximation within `tol` always exists, so the claim "the coefficient is rational" is only meaningful with a bound on the
+       denominator: a denominator above maxden raises an error (use collect_real for coefficients that are not rational, e.g. containing pi^2)."""
     acc={}
     for num,rest in terms: acc[rest]=acc.get(rest,0)+num
     out=0
@@ -176,6 +178,16 @@ def rationalize(terms,tol=sp.Float(10)**-25):
         assert abs(im_)<1e-20*max(1,abs(re_)), ('imaginary part',num,rest)
         if abs(re_)<1e-22: continue
         q=sp.nsimplify(re_,rational=True,tolerance=tol)
-        assert abs(sp.N(q,40)-re_)<1e-18*max(1,abs(re_)), ('not rational?',re_,rest)
+        assert abs(sp.N(q,40)-re_)<1e-18*max(1,abs(re_)) and q.q<=maxden, ('not rational?',re_,rest)
         out+=q*rest
+    return out
+def collect_real(terms,digits=60):
+    """sum numerically equal structures; the coefficients are kept as real floating-point numbers (imaginary parts must vanish)"""
+    acc={}
+    for num,rest in terms: acc[rest]=acc.get(rest,0)+num
+    out=0
+    for rest,num in acc.items():
+        re_,im_=sp.re(num),sp.im(num)
+        assert abs(im_)<1e-20*max(1,abs(re_)), ('imaginary part',num,rest)
+        if abs(re_)>1e-22: out+=sp.Float(re_,digits)*rest
     return out

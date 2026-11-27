@@ -1,12 +1,12 @@
 """Assemble the 3PN terms of the O(G^3) sector m_a^2 m_b^2 from the sector files of feyn_g3.py and run the acceptance checks.
 A result is printed as accepted only if every check passes:
   1 Laurent expansion: the double and simple poles of the sum of all diagrams vanish (each sector, each order)
-  2 the finite coefficients are real rationals (asserted by feyn.rationalize)
+  2 the finite coefficients are real (asserted by feyn.collect_real; they are not rational: pi^2 occurs)
   3 static term = 3/r^3 in every sector (value known from the 2PN Lagrangian)
   4 overlap: the v_a^2 terms from the sectors (va,aa) and (va,vb) agree; the same for v_b^2
   5 exchange symmetry a <-> b: sector (vb,ab) = sector (va,aa) with the particles exchanged; the cross terms are symmetric
   6 Lorentz-boost invariance of {3/r^3, 3PN terms} (generalized Euler-Lagrange expression of the variation vanishes)
-Usage: python3 g3_22.py vaaa.pkl vbab.pkl vavb.pkl"""
+Usage: python3 g3_22.py vaaa.pkl vbab.pkl vavb.pkl [out.json]   (the result is written only if every check passes)"""
 import sys, pickle, sympy as sp, mpmath as mp
 import feyn as F, g2
 mp.mp.dps=140
@@ -34,7 +34,7 @@ def sector(fn):
             A,B,Fv=laurent([sp.N(v,135) for v in vals])
             pole=max(pole,abs(A)*delta**2,abs(B)*delta)             # pole coefficients P2, P1
             fin+=((sp.Float(str(mp.re(Fv)),100)+sp.I*sp.Float(str(mp.im(Fv)),100),load(rest)),)
-        out[order]=sp.expand(F.rationalize(fin))
+        out[order]=sp.expand(F.collect_real(fin))
         report(f'1  poles cancel, sector {dat["sector"]}, order w^{order}',pole<1e-20,f'(largest pole coefficient {float(pole):.1e})')
     return dat['sector'],out
 secs=dict()
@@ -42,30 +42,43 @@ for fn in sys.argv[1:4]:
     s,o=sector(fn); secs[tuple(s)]=o
 Sa,Sb,Sc=secs[('va','aa')],secs[('vb','ab')],secs[('va','vb')]
 Dexp=sp.sqrt(sum(x*x for x in dv))
+import random; random.seed(11)
+_syms=list(dv)+list(g2.A[1])+list(g2.B[1])+list(g2.A[2])+list(g2.B[2])
+def small(ex,ref=None,tol=sp.Float(10)**-24):          # the finite parts are accurate to O(delta) = O(1e-30) times constants
+    """the expression vanishes at 6 random points (relative to the size of ref)"""
+    for _ in range(6):
+        pt={s_:sp.Rational(random.randint(1,40),random.randint(7,23))*random.choice((-1,1)) for s_ in _syms}
+        val=abs(sp.N(ex.subs(Dn,Dexp).subs(pt),50)); sc=abs(sp.N((ref if ref is not None else sp.Integer(1)).subs(Dn,Dexp).subs(pt),50))+1
+        if val>tol*sc: return False
+    return True
 for k,S in secs.items():
-    report(f'3  static term of sector {list(k)} is 3/r^3',sp.simplify(S[0]-3/Dn**3)==0,str(sp.factor(S[0])))
+    report(f'3  static term of sector {list(k)} is 3/r^3',small(S[0]-3/Dn**3),str(sp.N(S[0],12)))
 zero=lambda vs: {x:0 for v in vs for x in v}
 swap={**{va[i]:vb[i] for i in range(3)},**{vb[i]:va[i] for i in range(3)},**{aa[i]:ab[i] for i in range(3)},**{ab[i]:aa[i] for i in range(3)},**{dv[i]:-dv[i] for i in range(3)}}
-report('4  overlap of the v_a^2 terms (sectors va,aa and va,vb)',sp.expand(Sa[2].subs(zero([aa]))-Sc[2].subs(zero([vb])))==0)
-report('4  overlap of the v_b^2 terms (sectors vb,ab and va,vb)',sp.expand(Sb[2].subs(zero([ab]))-Sc[2].subs(zero([va])))==0)
-report('5  exchange symmetry: sector (vb,ab) = exchanged sector (va,aa)',sp.expand(Sb[2]-Sa[2].subs(swap,simultaneous=True))==0)
+report('4  overlap of the v_a^2 terms (sectors va,aa and va,vb)',small(Sa[2].subs(zero([aa]))-Sc[2].subs(zero([vb])),Sa[2]))
+report('4  overlap of the v_b^2 terms (sectors vb,ab and va,vb)',small(Sb[2].subs(zero([ab]))-Sc[2].subs(zero([va])),Sb[2]))
+report('5  exchange symmetry: sector (vb,ab) = exchanged sector (va,aa)',small(Sb[2]-Sa[2].subs(swap,simultaneous=True),Sb[2]))
 cross=sp.expand(Sc[2]-Sc[2].subs(zero([vb]))-Sc[2].subs(zero([va])))
-report('5  exchange symmetry of the v_a v_b terms',sp.expand(cross-cross.subs(swap,simultaneous=True))==0)
+report('5  exchange symmetry of the v_a v_b terms',small(cross-cross.subs(swap,simultaneous=True),cross))
 L6=sp.expand(Sa[2]+Sb[2]+cross); L4=3/Dn**3
 # invariant form
 n=[x/Dn for x in dv]; dot=lambda x,y: sum(p*q for p,q in zip(x,y))
 basis={'va2/r3':dot(va,va)/Dn**3,'va.vb/r3':dot(va,vb)/Dn**3,'vb2/r3':dot(vb,vb)/Dn**3,'(n.va)^2/r3':dot(n,va)**2/Dn**3,'(n.va)(n.vb)/r3':dot(n,va)*dot(n,vb)/Dn**3,
        '(n.vb)^2/r3':dot(n,vb)**2/Dn**3,'(n.aa)/r2':dot(n,aa)/Dn**2,'(n.ab)/r2':dot(n,ab)/Dn**2}
-cs=sp.symbols('c0:%d'%len(basis)); ans=sum(c*b for c,b in zip(cs,basis.values()))
-allsyms=list(dv)+list(va)+list(vb)+list(aa)+list(ab)
-import random; random.seed(5); eqs=[]
-for _ in range(14):
-    pt={s_:sp.Rational(random.randint(-9,9),random.randint(1,7)) for s_ in allsyms}; pt[Dn]=Dexp.subs(pt)
-    eqs.append((L6-ans).subs(pt))
-sol=sp.solve(eqs[:10],cs,dict=True)
-okfit=bool(sol) and all(sp.simplify(e.subs(sol[0]))==0 for e in eqs)
-report('   invariant form: the result is a combination of the 8 rotation-invariant structures',okfit)
-coef={k:sol[0][c] for k,c in zip(basis,cs)} if okfit else {}
+# coefficients of the rotation-invariant structures, for display only (not an acceptance criterion): exact linear solve on points with
+# rational |d|, then an integer relation x = p + q pi^2 by PSLQ
+trip=[(1,2,2),(2,3,6),(4,4,7),(1,4,8),(2,6,9),(6,6,7),(3,4,12),(2,10,11),(8,9,12),(1,12,12),(2,5,14),(4,13,16)]
+rows=[]; rhs=[]
+for tr in trip:
+    pt={s_:sp.Rational(random.randint(1,40),random.randint(7,23))*random.choice((-1,1)) for s_ in _syms}
+    pt.update({dv[i]:sp.Integer(tr[i])*random.choice((-1,1)) for i in range(3)}); pt[Dn]=sp.sqrt(sum(t*t for t in tr))
+    rows.append([b.subs(pt) for b in basis.values()]); rhs.append(sp.N(L6.subs(pt),60))
+Mx=sp.Matrix(rows[:8]); cf=Mx.LUsolve(sp.Matrix(rhs[:8])); fit_err=max(abs(sp.N((sp.Matrix(rows[8:])*cf-sp.Matrix(rhs[8:]))[i],30)) for i in range(len(trip)-8))
+print(f'      representation by the 8 rotation-invariant structures: residual on extra points {float(fit_err):.1e}')
+coef={}
+for k,c in zip(basis,cf):
+    rel=mp.pslq([mp.mpf(str(sp.N(c,45))),mp.mpf(1),mp.pi**2],maxcoeff=10**5,maxsteps=10**5,tol=mp.mpf(10)**-22)
+    coef[k]=(-sp.Rational(rel[1],rel[0])-sp.Rational(rel[2],rel[0])*sp.pi**2) if rel else sp.N(c,30)
 # boost invariance
 import boost_check as bc
 import io, contextlib
@@ -77,5 +90,9 @@ report('6  Lorentz-boost invariance through 3PN',all(v<1e-9*max(g,1) for v,g in 
 print()
 if all(OK):
     print('ACCEPTED.  Coefficient of G^3 m_a^2 m_b^2 / c^6:'); [print(f'   {str(v):>8s}  {k}') for k,v in coef.items()]
-    if len(sys.argv)>4: pickle.dump({'L4':str(L4),'L6':str(L6),'coef':{k:str(v) for k,v in coef.items()}},open(sys.argv[4],'wb'))
+    if len(sys.argv)>4:
+        import json
+        mono={str(k):str(sp.N(v,40)) for k,v in L6.as_coefficients_dict().items()}
+        json.dump({'sector':'G^3 m_a^2 m_b^2','checks_passed':len(OK),'L4':str(L4),'L6_monomials':mono,'L6_invariant_form':{k:str(v) for k,v in coef.items()},
+                   'symbols':'a1_i, b1_i: velocities; a2_i, b2_i: accelerations; d_i = y_a - y_b; D = |d|'},open(sys.argv[4],'w'),indent=1,sort_keys=True)
 else: print('REJECTED: %d check(s) failed'%OK.count(False)); sys.exit(1)
