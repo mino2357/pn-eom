@@ -20,3 +20,5 @@ result*/
 *.mlx
 *.png
 __pycache__/
+# figures produced by the scripts under sims/ are tracked
+!sims/**/fig/*.png

@@ -201,7 +201,9 @@ $c$ を 2 倍にしたときの比は，$\boldsymbol P$ で 123，63，64，$\bo
 
 ### 5.2 ピタゴラス 3 体問題（$G=1$，$t\le4$）
 
-図：`sims/three_body/fig/pyth_2pn_noether.png`（[`pyth_noether_2pn.py`](../sims/three_body/pyth_noether_2pn.py) と [`plot_noether_2pn.py`](../sims/three_body/plot_noether_2pn.py) で生成．このリポジトリの `.gitignore` は `*.png` を除外しているので，画像ファイル自体は含まれない）．
+![ピタゴラス問題の 2PN 軌道と保存量のずれ](../sims/three_body/fig/pyth_2pn_noether.png)
+
+（[`pyth_noether_2pn.py`](../sims/three_body/pyth_noether_2pn.py)，[`plot_noether_2pn.py`](../sims/three_body/plot_noether_2pn.py)）
 
 | $c$ | 最初の近接遭遇の最小距離 | $E$ | $\boldsymbol P$ | $\boldsymbol J$ | $\boldsymbol K$ |
 |---|---|---|---|---|---|
