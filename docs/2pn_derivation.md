@@ -9,7 +9,7 @@
 | §3 | 2PN 計量（一般の物質） | $g_{00}$ を $\mathcal{O}(c^{-6})$，$g_{0i}$ を $\mathcal{O}(c^{-5})$，$g_{ij}$ を $\mathcal{O}(c^{-4})$ まで | $\Lambda^{\alpha\beta}$ の展開を計算機代数で項ごとに確認 |
 | §4 | ポテンシャルで書いた運動方程式 | 任意の $N$ で成立 | 計算機代数 |
 | §6 | $N$ 体 1PN | Portegies Zwart et al. (2022) 式 (4)（EIH 方程式）を再現 | $N=4$ のランダム配置で差 $10^{-16}$ |
-| §7 | 2 体 2PN | 調和座標の 2PN 運動方程式 | Blanchet (2014) Living Rev. 式 (203) と記号的に完全一致 |
+| §7 | 2 体 2PN | 調和座標の 2PN 運動方程式 | Blanchet の Living Review の式 (203)（arXiv:1310.1528v6 では式 (339)）と記号的に完全一致．v6 の原文と照合済み |
 
 $N\ge 3$ の 2PN（3 体以上の交差項）は §9 で必要な追加計算を整理する．
 検証に用いたスクリプトは [`docs/pn2_scripts/`](pn2_scripts/) にある．
@@ -754,7 +754,7 @@ $\boldsymbol a_2$ は $1\leftrightarrow2$ の入れ替え（$\boldsymbol n_{12}\
 - L. D. Landau & E. M. Lifshitz, *The Classical Theory of Fields*, §96.
 - E. Poisson & C. M. Will, *Gravity: Newtonian, Post-Newtonian, Relativistic*, Cambridge UP (2014), Ch. 6–9.
 - L. Blanchet, G. Faye & B. Ponsot, "Gravitational field and equations of motion of compact binaries to 5/2 post-Newtonian order", Phys. Rev. D 58, 124002 (1998), [arXiv:gr-qc/9804079](https://arxiv.org/abs/gr-qc/9804079).
-- L. Blanchet, "Gravitational Radiation from Post-Newtonian Sources and Inspiralling Compact Binaries", Living Rev. Relativ. 17, 2 (2014), [arXiv:1310.1528](https://arxiv.org/abs/1310.1528)，式 (203)．
+- L. Blanchet, "Gravitational Radiation from Post-Newtonian Sources and Inspiralling Compact Binaries", Living Rev. Relativ. 17, 2 (2014), [arXiv:1310.1528](https://arxiv.org/abs/1310.1528)，式 (203)（v6 では式 (339)．エネルギーは式 (340)，3PN までのラグランジアンは式 (343)）．
 - L. Blanchet & G. Faye, "Hadamard regularization", J. Math. Phys. 41, 7675 (2000), [arXiv:gr-qc/0004008](https://arxiv.org/abs/gr-qc/0004008).
 - T. Damour & N. Deruelle, Phys. Lett. A 87, 81 (1981).
 - V. A. Fock, *The Theory of Space, Time and Gravitation* (1959)（関数 $\ln(r_1+r_2+r_{12})$）．

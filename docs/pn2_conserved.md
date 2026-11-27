@@ -90,7 +90,7 @@ $$
 
 ここで $b$ は $a$ でない方の粒子，$r=r_{12}$，$\boldsymbol n=\boldsymbol n_{ab}$．
 
-これは Blanchet, *Living Rev. Relativ.* **17**, 2 (2014)（[arXiv:1310.1528](https://arxiv.org/abs/1310.1528)）の式 (205) の 2PN 部分と全係数が一致する．ただし，この作業環境から論文を直接開けないため，照合は記憶している式に対するものである．
+これは Blanchet, *Living Rev. Relativ.*（[arXiv:1310.1528](https://arxiv.org/abs/1310.1528)v6）の式 (340) の 2PN までの部分と全係数が一致する（原文と照合）．
 
 $N=3$ では (1.6) を自動微分でそのまま評価する（[`noether_2pn.py`](../sims/three_body/noether_2pn.py)）．
 
