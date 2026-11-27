@@ -11,7 +11,7 @@
 | $\hat R_i$ を含む部分の還元（§5） | 済 |
 | 残りの積分の分類（§6） | 済 |
 | $G^1$ の部分（§7） | 済（全 PN 次数の式） |
-| $G^2$ の 2 体型の部分（§8） | 済（次元正則化．試験粒子極限で検証） |
+| $G^2$ の 2 体型の部分（§8） | 済（次元正則化．試験粒子極限と Living Review 式 (339) で検証） |
 | $G^2$ の 3 体項，$G^3$，$G^4$，極の除去，2 体での検証 | 未 |
 
 記号は [`fokker_2pn.md`](fokker_2pn.md)，[`2pn_derivation.md`](2pn_derivation.md) と同じ．$h^{\alpha\beta}=\mathfrak g^{\alpha\beta}-\eta^{\alpha\beta}$，$\hat W=\hat W_{kk}$．
@@ -338,7 +338,7 @@ $$
 \sum_{a\neq b}G^2m_a^2m_bR_{ab}\simeq-\frac{11}3G^2\Big[M\Big(\sum_am_a\boldsymbol a_a\Big)^2-\sum_am_a^3a_a^2\Big],\qquad M=\sum_am_a .
 $$
 
-第 1 項は $\sum m_a\boldsymbol a_a$（Newton の運動方程式で 0）の 2 次なので，3PN の運動方程式には効かない．第 2 項は世界線のずらし $\boldsymbol y_a\to\boldsymbol y_a+\boldsymbol\xi_a$，$\boldsymbol\xi_a\propto\frac{11}3\frac{G^2m_a^2}{c^6}\frac1\varepsilon\boldsymbol a_a$ で吸収できる形である（$\delta L=\sum_a(\delta L/\delta\boldsymbol y_a)\cdot\boldsymbol\xi_a$，$\delta L/\delta\boldsymbol y_a=-m_a(\boldsymbol a_a-\boldsymbol a_a^{\rm N})+\cdots$）．係数 $\frac{11}3$ と組み合わせ $\frac1\varepsilon-2\ln(r\bar q^{1/2}/\ell_0)$ は，Blanchet, Damour & Esposito-Farèse (2004) が次元正則化の 3PN 運動方程式から極を除くのに使ったずらしと同じ形である（記憶に基づく照合）．ずらしは $G^3$ の極 $\frac{11}{3\varepsilon}G^2\sum m_a^3\boldsymbol a_a\cdot\boldsymbol a_a^{\rm N}$ も生むので，極が最終的に消えることの確認は $G^3$ の部分が揃ってからになる．
+第 1 項は $\sum m_a\boldsymbol a_a$（Newton の運動方程式で 0）の 2 次なので，$1/\varepsilon$ の係数としては 3PN の運動方程式に効かない（対数の項は別で，§8.5）．第 2 項は世界線のずらし $\boldsymbol y_a\to\boldsymbol y_a+\boldsymbol\xi_a$，$\boldsymbol\xi_a\propto\frac{11}3\frac{G^2m_a^2}{c^6}\frac1\varepsilon\boldsymbol a_a$ で吸収できる形である（$\delta L=\sum_a(\delta L/\delta\boldsymbol y_a)\cdot\boldsymbol\xi_a$，$\delta L/\delta\boldsymbol y_a=-m_a(\boldsymbol a_a-\boldsymbol a_a^{\rm N})+\cdots$）．係数 $\frac{11}3$ と組み合わせ $\frac1\varepsilon-2\ln(r\bar q^{1/2}/\ell_0)$ は，Blanchet, Damour & Esposito-Farèse (2004) が次元正則化の 3PN 運動方程式から極を除くのに使ったずらしと同じ形である（記憶に基づく照合）．ずらしは $G^3$ の極 $\frac{11}{3\varepsilon}G^2\sum m_a^3\boldsymbol a_a\cdot\boldsymbol a_a^{\rm N}$ も生むので，極が最終的に消えることの確認は $G^3$ の部分が揃ってからになる．
 
 ### 8.4 検証：試験粒子極限
 
@@ -358,7 +358,32 @@ $$
 
 3PN では $\frac1\varepsilon$ を任意の定数に置き換えても結果は変わらない（$a$ が等速なら $R_{ab}$ は全微分で，$\ln r_{ab}$ の項も有限部分と合わせて全微分になる）．この確認が及ばないのは，重い側の物体の加速度・その時間微分を含む項である．それらは 2PN では §8.2 の一致で確かめられている．
 
-### 8.5 まだ無い部分
+### 8.5 検証：Living Review の運動方程式との照合
+
+Blanchet の Living Review（[arXiv:1310.1528](https://arxiv.org/abs/1310.1528)v6）の式 (339) は，調和座標の 2 体の加速度を 3.5PN まで与える．その $G^1$ と $G^2$ の項（$c^{-6}$ まで）を，§7 と §8 のラグランジアンと突き合わせた（[`g2_eom_check.py`](pn3_scripts/g2_eom_check.py)）．
+
+**方法**．ラグランジアンから加速度を解く（オーダー縮約する）のではなく，式 (339) の加速度を一般化された Euler–Lagrange 式に代入して 0 になることを見る．$L=L_0+GL_1+G^2L_2$，$E=\sum_n(-\frac d{dt})^n\partial L/\partial y^{(n)}=E_0+GE_1+G^2E_2$ とし，$x=1/c^2$ と書く．$E_0=-M(v)\,a$（$M=\partial^2L_0/\partial v\partial v=\sum_jx^jM_j$），$E_k=\sum_nx^nE_{k,n}$（$E$ は $L$ について線形），参照の加速度を $a=Ga_1+G^2a_2$，$a_k=\sum_mx^ma_{k,m}$ とすると，$G$ と $x$ の各次数で
+
+$$
+E_{1,N}(y,v,0,\dots)=\sum_{j+m=N}M_ja_{1,m},\qquad
+\sum_{n+m=N}\frac{\partial E_{1,n}}{\partial J}\cdot\big(0,0,a_{1,m},Da_{1,m},D^2a_{1,m},\dots\big)+E_{2,N}(y,v,0,\dots)=\sum_{j+m=N}M_ja_{2,m} \tag{8.6}
+$$
+
+が成り立てばよい（$J=(y,v,a,\dot a,\dots)$，$D=v\cdot\partial_y$ は自由運動に沿った微分で，$G^1$ の解の高階微分を与える）．必要な計算は $E_{1,n}$ の値と方向微分が合わせて 10 回，$E_{2,N}$ が 3 回だけで，多項式の当てはめも入れ子の縮約も要らない．
+
+**結果**（質量 1.3，0.7，乱数の配位）：
+
+| 次数 | $G^1$ の残差（大きさ） | $G^2$ の残差（大きさ） |
+|---|---|---|
+| Newton | $6\times10^{-17}$（$0.3$） | – |
+| 1PN | $4\times10^{-17}$（$0.2$） | $9\times10^{-16}$（$2$） |
+| 2PN | $1\times10^{-17}$（$4\times10^{-2}$） | $1\times10^{-15}$（$0.5$） |
+| 3PN | $4\times10^{-18}$（$1\times10^{-2}$） | $5\times10^{-16}$（$0.15$） |
+
+- 3PN の $G^1$ の部分（式 (7.3)，$\dot{\boldsymbol a}$ まで含む）と $G^2$ の部分（式 (8.4)）は，両方の物体が動く一般の場合に式 (339) を再現する．§8.4 の試験粒子極限では届かなかった「重い側の加速度を含む項」も，これで $G^2$ の運動方程式に効く範囲では確かめられた．
+- (8.4) の対数の項 $-2R_{ab}\ln r_{ab}$ は欠かせない．これを落とすと 3PN の $G^2$ の残差は $0.7$ になる．$R_{ab}$ は加速度について 1 次の項を含み，$\ln r_{ab}$ が掛かると全微分でなくなるので，$G^2$ の次数で運動方程式に有理式の項を与える．一方 $R_{ab}/\varepsilon$ の寄与は 0（全微分と加速度の 2 次の和だから）．式 (339) の $G^2$ の項に対数も $r_0'$ も現れないことと合う．
+
+### 8.6 まだ無い部分
 
 - $G^2$ の 3 体項（頂点の 3 本が別々の粒子）：$\int d^dx\,r_a^pr_b^qr_c^s$ 型の 3 点積分が必要．
 - $G^3v^2$：$S_F|_{G^3}=\frac16J_3h_1^3+V_4(h_1)+\frac12S_2K^{-1}S_2$（$S_2=J_2h_1+V_3'(h_1)$ は $h_2$ のソース）．このうち $V_3'K^{-1}V_3'$ の「2 つの頂点のそれぞれに $a$ と $b$ が 1 本ずつ付く」項だけが (8.3) の型に落ちず，2 ループ型の積分になる．

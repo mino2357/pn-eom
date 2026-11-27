@@ -1,9 +1,12 @@
-"""Order-reduced acceleration at O(G) and O(G^2) through 3PN from the Lagrangian sectors
-   L0 (free), L1 (pm1.py, O(G)), L2 (g2d.py, O(G^2), finite part), compared with Blanchet, Living Rev. Relativ. (arXiv:1310.1528v6) eq. (339).
-With  a = G a1 + G^2 a2 + ...  and the generalized Euler-Lagrange expression E = E0 + G E1 + G^2 E2,  E0 = -M(v) a:
-   a1 = M^-1 E1(y,v,0,...),      a2 = M^-1 [ dE1/dJ . (0,0,a1,D a1,D^2 a1,...) + E2(y,v,0,...) ],   D = v.d/dy  (free motion).
-The pole part of L2 multiplies jets of order >= 2 and contributes only from O(G^3).
-The dependence on x = 1/c^2 is extracted by a polynomial fit."""
+"""Check of the O(G) and O(G^2) sectors through 3PN against Blanchet, Living Rev. Relativ. (arXiv:1310.1528v6) eq. (339):
+the accelerations of eq. (339) are substituted into the generalized Euler-Lagrange expression E = E0 + G E1 + G^2 E2 of
+   L0 (free), L1 (pm1.py, O(G)), L2 (g2d.py, O(G^2), finite part),
+and E must vanish order by order in G and x = 1/c^2.  With a_ref = G a1 + G^2 a2, a_k = sum_m x^m a_{k,m}, and E0 = -M(v) a,
+M = sum_j x^j M_j, E_k = sum_n x^n E_{k,n} (linear in the Lagrangian):
+   O(G   x^N):  E_{1,N}(y,v,0,...)                                         = sum_{j+m=N} M_j a_{1,m}
+   O(G^2 x^N):  sum_{n+m=N} dE_{1,n}/dJ . (0,0,a_{1,m},D a_{1,m},...) + E_{2,N}(y,v,0,...) = sum_{j+m=N} M_j a_{2,m}
+(D = v.d/dy: the higher jets of the O(G) solution; the pole part of L2 multiplies jets of order >= 2 and enters only at O(G^3)).
+Usage: python3 g2_eom_check.py [cache.npz]"""
 import sys, pickle, numpy as np, sympy as sp, jax, jax.numpy as jnp
 jax.config.update('jax_enable_x64', True)
 import g2, pm1
@@ -16,11 +19,11 @@ def lam2(expr,K):
     f=sp.lambdify(args,ex,modules='jax',cse=True)
     return lambda Ja,Jb: f(Ja[:K+1].reshape(-1),Jb[:K+1].reshape(-1))
 # ---------------- reference: eq. (339), terms of order G and G^2 (accelerations of both bodies)
-def ref(y,v,m,order):
-    """returns (a_G1, a_G2), arrays (2,3): coefficients of G and G^2 at c^-order"""
-    out1=np.zeros((2,3)); out2=np.zeros((2,3))
+def ref(y,v,m,order,xp=np):
+    """returns (a_G1, a_G2), flattened (6,): coefficients of G and G^2 at c^-order of eq. (339); y, v of shape (2,3)"""
+    out1=[None,None]; out2=[None,None]
     for a,b in ((0,1),(1,0)):
-        d=y[a]-y[b]; r=np.linalg.norm(d); n=d/r; v1,v2=v[a],v[b]; v12=v1-v2
+        d=y[a]-y[b]; r=xp.sqrt(d@d); n=d/r; v1,v2=v[a],v[b]; v12=v1-v2
         n1=n@v1; n2=n@v2; s11=v1@v1; s22=v2@v2; s12=v1@v2; m1,m2=m[a],m[b]
         if order==0: N1=-1.0; V1=0; Na=Nb=Va=Vb=0
         if order==2:
@@ -44,54 +47,59 @@ def ref(y,v,m,order):
             Va=(-243/4*n1**3+565/4*n1**2*n2-269/4*n1*n2**2-95/12*n2**3+207/8*n1*s11-137/8*n2*s11-36*n1*s12+27/4*n2*s12+81/8*n1*s22+83/8*n2*s22)
         out1[a]=m2/r**2*(N1*n+V1*v12)
         out2[a]=(m1*m2*Na+m2**2*Nb)/r**3*n+(m1*m2*Va+m2**2*Vb)/r**3*v12
-    return out1,out2
+    return xp.concatenate(out1),xp.concatenate(out2)
 if __name__=='__main__':
     m=np.array([1.3,0.7]); mj=jnp.asarray(m); rng=np.random.default_rng(7)
     y0=rng.normal(size=6); v0=rng.normal(size=6)*0.35
     mm=jnp.repeat(mj,3)
     L1n=[lam2(pm1.L1PM(n),3) for n in range(4)]
-    fin={k:sp.sympify(s,locals={'D':g2.Dn}) for k,s in data.FINITE.items()}
-    K2={k:highest(fin[k]) for k in fin}; L2n={k:lam2(fin[k],K2[k]) for k in fin}
-    def L0(J,x):
-        v2=jnp.stack([jnp.sum(J[1,:3]**2),jnp.sum(J[1,3:]**2)])
-        return jnp.sum(mj*(v2/2+x*v2**2/8+x**2*v2**3/16+5*x**3*v2**4/128))
-    def L1(J,x): return mj[0]*mj[1]*sum(x**n*L1n[n](J[:,:3],J[:,3:]) for n in range(4))
+    import os, time
     T=9
     def jets(y,v,rows=()):
         J=jnp.zeros((T,6)); J=J.at[0].set(y).at[1].set(v)
         for i,r in enumerate(rows): J=J.at[2+i].set(r)
         return J
-    def a1_fun(y,v,x):
-        M=jax.hessian(lambda vv: L0(jets(y,vv),x))(v)
-        return jnp.linalg.solve(M,ELgen(lambda J: L1(J,x),3)(jets(y,v)))
-    def free_derivs(y,v,x,nmax):          # d^n/dtau^n a1(y + v tau, v)
-        f=lambda tau: a1_fun(y+v*tau,v,x); out=[f(0.0)]; g=f
-        for _ in range(nmax):
+    y=jnp.asarray(y0); v=jnp.asarray(v0); J0=jets(y,v)
+    # mass matrix M = sum_j x^j M_j
+    L0j=[lambda vv: jnp.sum(mm*vv**2)/2]+[(lambda k,c: lambda vv: jnp.sum(mj*c*jnp.stack([jnp.sum(vv[:3]**2),jnp.sum(vv[3:]**2)])**k))(k,c) for k,c in ((2,1/8),(3,1/16),(4,5/128))]
+    Mj=[np.asarray(jax.hessian(f)(v)) for f in L0j]
+    # reference accelerations and the free-motion jets of the O(G) part
+    a1r=[(lambda o: lambda yy,vv: ref(yy.reshape(2,3),vv.reshape(2,3),mj,o,jnp)[0])(o) for o in (0,2,4,6)]
+    a2r=[np.zeros(6)]+[np.asarray(ref(y.reshape(2,3),v.reshape(2,3),mj,o,jnp)[1]) for o in (2,4,6)]
+    def free_jets(f):
+        g=lambda tau: f(y+v*tau,v); out=[g(0.0)]
+        for _ in range(4):
             g=(lambda g_: lambda tau: jax.jvp(g_,(tau,),(1.0,))[1])(g); out.append(g(0.0))
-        return out
-    def a12(y,v,x):
-        M=jax.hessian(lambda vv: L0(jets(y,vv),x))(v)
-        rows=free_derivs(y,v,x,4)
-        E1=ELgen(lambda J: L1(J,x),3)
-        dE1=jax.jvp(E1,(jets(y,v),),(jets(0*y,0*v,rows),))[1]
-        return rows[0],M,dE1
-    y=jnp.asarray(y0); v=jnp.asarray(v0)
-    print('computing E2_n ...',flush=True)
-    E2={}
-    for k in sorted(L2n):
-        Lk=(lambda k: lambda J: mj[0]**2*mj[1]*L2n[k](J[:,:3],J[:,3:])+mj[1]**2*mj[0]*L2n[k](J[:,3:],J[:,:3]))(k)
-        E2[k]=np.asarray(ELgen(Lk,K2[k])(jets(y,v))); print('  E2 at eps^%d done'%k,flush=True)
-    deg=12; xs=np.cos(np.pi*(np.arange(21)+0.5)/21)
-    a12j=jax.jit(a12)
-    A1=[]; A2=[]
-    for ix,x in enumerate(xs):
-        a1,M,dE1=a12j(y,v,float(x))
-        if ix==0: print('  first node done (compiled)',flush=True)
-        rhs=np.asarray(dE1)+sum(x**(k//2)*E2[k] for k in E2)
-        A1.append(np.asarray(a1)); A2.append(np.linalg.solve(np.asarray(M),rhs))
-    c1=np.polynomial.polynomial.polyfit(xs,np.array(A1),deg); c2=np.polynomial.polynomial.polyfit(xs,np.array(A2),deg)
-    Y=y0.reshape(2,3); V=v0.reshape(2,3)
-    for order in (0,2,4,6):
-        r1,r2=ref(Y,V,m,order); n=order//2
-        print(f'c^-{order}:  O(G):  max |a - (339)| = {np.abs(c1[n]-r1.ravel()).max():.1e} (scale {np.abs(r1).max():.1e})'
-              +(f'    O(G^2): max |a - (339)| = {np.abs(c2[n]-r2.ravel()).max():.1e} (scale {np.abs(r2).max():.1e})' if order else ''),flush=True)
+        return jets(0*y,0*v,out)
+    W=[free_jets(f) for f in a1r]; a1v=[np.asarray(w[2]) for w in W]
+    # O(G) Euler-Lagrange expressions and their linear response to the jets
+    t0=time.time(); E1=[]; dE1={}
+    for n in range(4):
+        En=ELgen((lambda n: lambda J: mj[0]*mj[1]*L1n[n](J[:,:3],J[:,3:]))(n),3)
+        F=lambda J,Wd: jax.jvp(En,(J,),(Wd,))        # only a few evaluations are needed: no compilation
+        for m_ in range(4-n):
+            val,tan=F(J0,W[m_]); dE1[(n,m_)]=np.asarray(tan)
+        E1.append(np.asarray(val)); print('  E1 and its response at x^%d done %.0fs'%(n,time.time()-t0),flush=True)
+    cache=sys.argv[1] if len(sys.argv)>1 else None
+    if cache and os.path.exists(cache):
+        z=np.load(cache); E2={int(k):z[k] for k in z.files}
+    else:
+        fin={k:sp.sympify(s_,locals={'D':g2.Dn}) for k,s_ in data.FINITE.items()}; E2={}
+        for k in sorted(fin):
+            K=highest(fin[k]); P=lam2(fin[k],K)
+            E2[k]=np.asarray(ELgen(lambda J: mj[0]**2*mj[1]*P(J[:,:3],J[:,3:])+mj[1]**2*mj[0]*P(J[:,3:],J[:,:3]),K)(J0)); print('  E2 at eps^%d done'%k,flush=True)
+        if cache: np.savez(cache,**{str(k):val for k,val in E2.items()})
+    # logarithmic part of L2:  -2 POLE ln D.  (POLE/ep itself is a total derivative plus terms quadratic in the accelerations,
+    # so it does not contribute at O(G^2); the logarithm multiplies terms linear in the accelerations, which do.)
+    pole=sp.sympify(data.POLE[6],locals={'D':g2.Dn}); Plog=lam2(-2*pole*sp.log(g2.Dn),highest(pole))
+    Elog=np.asarray(ELgen(lambda J: mj[0]**2*mj[1]*Plog(J[:,:3],J[:,3:])+mj[1]**2*mj[0]*Plog(J[:,3:],J[:,:3]),highest(pole))(J0))
+    Epole=np.asarray(ELgen((lambda Pp: lambda J: mj[0]**2*mj[1]*Pp(J[:,:3],J[:,3:])+mj[1]**2*mj[0]*Pp(J[:,3:],J[:,:3]))(lam2(pole,highest(pole))),highest(pole))(J0))
+    print('  Euler-Lagrange expression of the pole part alone at zero accelerations: %.1e;  of the logarithmic part: %.1e'%(np.abs(Epole).max(),np.abs(Elog).max()),flush=True)
+    E2={k:val.copy() for k,val in E2.items()}; E2[6]=E2[6]+Elog
+    for N in range(4):
+        r1=E1[N]-sum(Mj[j]@a1v[N-j] for j in range(N+1))
+        line=f'c^-{2*N}:  O(G) residual {np.abs(r1).max():.1e} (scale {np.abs(E1[N]).max():.1e})'
+        if N:
+            lhs=sum(dE1[(n,N-n)] for n in range(N+1))+E2[2*N]; r2=lhs-sum(Mj[j]@a2r[N-j] for j in range(N+1))
+            line+=f'     O(G^2) residual {np.abs(r2).max():.1e} (scale {np.abs(Mj[0]@a2r[N]).max():.1e})'
+        print(line,flush=True)

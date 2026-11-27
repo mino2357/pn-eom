@@ -12,6 +12,7 @@
 | `g2d.py NMAX out.pkl` | 同（次元正則化）．`NMAX` = 6, 8, 10 が 1PN, 2PN, 3PN | §8.3 |
 | `g2_check.py out.pkl` | 2PN の Fokker ラグランジアンの $G^2$ の部分との照合 | §8.2 |
 | `g2_testmass.py out.pkl` | 試験粒子極限（ブーストした調和座標 Schwarzschild の測地線）との照合 | §8.4 |
+| `g2_eom_check.py [cache.npz]` | Living Review 式 (339) の $G^1$，$G^2$ の項との照合（既知の加速度を Euler–Lagrange 式に代入） | §8.5 |
 | `g2_pair_data.py` | `g2d.py 10` の出力（$G^2m_a^2m_b$ の係数，$c^{-2},c^{-4},c^{-6}$） | §8.3 |
 
 必要：`pip install sympy numpy jax`．実行時間は合計数分．
