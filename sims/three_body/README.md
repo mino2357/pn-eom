@@ -6,3 +6,9 @@
 - `plot_pyth.py out.npz fig.png c1 c2 ...`：軌道と次数間の位置の差の図．
 
 必要：`pip install numpy scipy sympy jax matplotlib`．
+
+## 1PN の 3 つの力学系（`docs/pn1_dynamics.md`）
+
+- `pn1_systems.py`：(A) 縮約した運動方程式，(B) ラグランジアンを厳密に解く系，(C) ハミルトニアン，および保存量．
+- `pyth_1pn.py T out.npz c1 c2 ...`，`plot_1pn.py`：ピタゴラス問題での比較と図（`fig/pyth_1pn_systems.png`）．
+- `check_noether_1pn.py`：E, P, J, G − Pt の保存の確認．
