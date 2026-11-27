@@ -626,7 +626,164 @@ $$
 - $G^3v^2$：$S_F|_{G^3}=\frac16J_3h_1^3+V_4(h_1)+\frac12S_2K^{-1}S_2$（$S_2=J_2h_1+V_3'(h_1)$ は $h_2$ のソース）．このうち $V_3'K^{-1}V_3'$ の「2 つの頂点のそれぞれに $a$ と $b$ が 1 本ずつ付く」項だけが (8.11) の型に落ちず，2 ループ型の積分になる．
 - $G^4$（静的）：$m_a^4m_b$ は試験粒子極限で決まる．$m_a^3m_b^2$ が本質的に新しい．
 
-## 9. 次の手順
+## 9. 粒子 $b$ について 1 次の部分：1 体の計量の中の測地線
+
+§8 は $G^2$ に限った計算だった．ここでは $G$ の全次数について，$m_b$ の 1 次の部分（$G^nm_a^nm_b$ の項）をまとめて導く．2 中心の積分は使わない．
+
+### 9.1 命題
+
+作用を $S[h;y_a,y_b]=S_g[h]+S_{m,a}[h]+S_{m,b}[h]$ と書く．$m_b=0$ のときの場の方程式の解（粒子 $a$ だけが作る場）を $h^{(a)}$ とすると，$\delta(S_g+S_{m,a})/\delta h=0$ が $h=h^{(a)}$ で成り立つ．$m_b\neq0$ のときの解は $h=h^{(a)}+\delta h$，$\delta h=\mathcal O(m_b)$ で，
+
+$$
+S_F=\underbrace{(S_g+S_{m,a})[h^{(a)}]}_{a\text{ だけの Fokker 作用}}+\underbrace{\frac{\delta(S_g+S_{m,a})}{\delta h}\Big|_{h^{(a)}}}_{=0}\delta h+S_{m,b}[h^{(a)}]+\mathcal O(m_b^2).
+$$
+
+したがって
+
+$$
+L\big|_{m_b\text{ の 1 次}}=-m_bc^2\sqrt{-g^{(a)}_{\mu\nu}(\boldsymbol y_b)\,v_b^\mu v_b^\nu/c^2},\qquad g^{(a)}_{\mu\nu}=\big(-\det\mathfrak g^{\cdot\cdot}\big)^{\frac1{d-1}}\mathfrak g_{\mu\nu}\Big|_{h=h^{(a)}}. \tag{9.1}
+$$
+
+$a$ の世界線は任意（運動方程式を満たさなくてよい）である．$h^{(a)}$ の中で粒子 $a$ 自身の位置での場の値が必要になる項（$S_{m,a}$ の非線形部分）は，次元正則化で 0 になる．必要なのは，任意に動く 1 個の質点の計量を $G$ のべきで求めることだけである．
+
+### 9.2 場の方程式：作用の厳密な変分
+
+$N_{\alpha\beta}:=\mathfrak g_{\alpha\beta}$（$\mathfrak g^{\alpha\beta}=\eta^{\alpha\beta}+h^{\alpha\beta}$ の逆行列），$c_d=\frac1{d-1}$ として
+
+$$
+\mathcal L=-\tfrac12C_{\alpha\beta\mu\nu}\,\mathfrak g^{\rho\sigma}\partial_\rho h^{\alpha\beta}\partial_\sigma h^{\mu\nu}+N_{\alpha\beta}\big(\partial_\mu h^{\alpha\nu}\partial_\nu h^{\beta\mu}-\partial_\mu h^{\alpha\mu}\partial_\nu h^{\beta\nu}\big),\qquad C_{\alpha\beta\mu\nu}=N_{\alpha\mu}N_{\beta\nu}-c_dN_{\alpha\beta}N_{\mu\nu}.
+$$
+
+$h^{\kappa\lambda}$ で変分する．使うのは $\delta\mathfrak g^{\rho\sigma}=\delta h^{\rho\sigma}$ と逆行列の変分 $\delta N_{\alpha\beta}=-N_{\alpha\kappa}N_{\lambda\beta}\delta h^{\kappa\lambda}$ である．記号を
+
+$$
+A_{\rho,\kappa}{}^{\beta}:=N_{\kappa\alpha}\partial_\rho h^{\alpha\beta},\qquad B_{\rho,\kappa\lambda}:=N_{\kappa\alpha}N_{\lambda\beta}\partial_\rho h^{\alpha\beta},\qquad t_\rho:=N_{\mu\nu}\partial_\rho h^{\mu\nu},\qquad Z_{\rho,\kappa\lambda}:=B_{\rho,\kappa\lambda}-c_dN_{\kappa\lambda}t_\rho
+$$
+
+と置く（$Z_{\sigma,\alpha\beta}=C_{\alpha\beta\mu\nu}\partial_\sigma h^{\mu\nu}$）．
+
+- (a) $\mathfrak g^{\rho\sigma}$ の変分：$-\frac12Z_{\lambda,\alpha\beta}\,\partial_\kappa h^{\alpha\beta}$．
+- (b) 第 1 項の $\partial h$ の変分（$C$ は $(\alpha\beta)\leftrightarrow(\mu\nu)$ で対称なので 2 倍）：$-C_{\alpha\beta\mu\nu}\mathfrak g^{\rho\sigma}\partial_\sigma h^{\mu\nu}\partial_\rho\delta h^{\alpha\beta}\to+\partial_\rho\big(\mathfrak g^{\rho\sigma}Z_{\sigma,\kappa\lambda}\big)$．
+- (c) $C$ の変分：$\delta C=\delta N_{\alpha\mu}N_{\beta\nu}+N_{\alpha\mu}\delta N_{\beta\nu}-c_d(\delta N_{\alpha\beta}N_{\mu\nu}+N_{\alpha\beta}\delta N_{\mu\nu})$．前の 2 つ，後の 2 つはそれぞれ縮約後に等しく，$\mathfrak g^{\rho\sigma}\big[A_{\rho,\kappa}{}^{\beta}B_{\sigma,\lambda\beta}-c_dB_{\rho,\kappa\lambda}t_\sigma\big]$．
+- (d) 第 2 項の $N$ の変分：$-\big(A_{\mu,\kappa}{}^{\nu}A_{\nu,\lambda}{}^{\mu}-A_{\mu,\kappa}{}^{\mu}A_{\nu,\lambda}{}^{\nu}\big)$．
+- (e) 第 2 項の $\partial h$ の変分：$-2\partial_\mu A_{\lambda,\kappa}{}^{\mu}+2\partial_\lambda A_{\nu,\kappa}{}^{\nu}$．
+
+和を $(\kappa\lambda)$ で対称化したものが
+
+$$
+\mathcal E_{\kappa\lambda}:=\frac{\delta}{\delta h^{\kappa\lambda}}\int\mathcal L
+=\Big[-\tfrac12Z_{\lambda,\alpha\beta}\partial_\kappa h^{\alpha\beta}+\partial_\rho\big(\mathfrak g^{\rho\sigma}Z_{\sigma,\kappa\lambda}\big)+\mathfrak g^{\rho\sigma}\big(A_{\rho,\kappa}{}^{\beta}B_{\sigma,\lambda\beta}-c_dB_{\rho,\kappa\lambda}t_\sigma\big)
+-A_{\mu,\kappa}{}^{\nu}A_{\nu,\lambda}{}^{\mu}+A_{\mu,\kappa}{}^{\mu}A_{\nu,\lambda}{}^{\nu}-2\partial_\mu A_{\lambda,\kappa}{}^{\mu}+2\partial_\lambda A_{\nu,\kappa}{}^{\nu}\Big]_{(\kappa\lambda)}. \tag{9.2}
+$$
+
+これは $h$ の全次数で厳密である．$h$ の 1 次では $Z_{\sigma,\kappa\lambda}\to\partial_\sigma h_{\kappa\lambda}-c_d\eta_{\kappa\lambda}\partial_\sigma h$，最後の 2 項は相殺して $\mathcal E^{(1)}_{\kappa\lambda}=\Box h_{\kappa\lambda}-c_d\eta_{\kappa\lambda}\Box h$（§8.2 と一致）．
+
+**反復**．粒子の外では $\mathcal E_{\kappa\lambda}=0$．$h=h_1+h_2+\cdots$ とし，$\mathcal E$ の $G^n$ の部分から $h_n$ の線形項を除いたものを $\mathcal E^{{\rm NL}(n)}$（$h_1,\dots,h_{n-1}$ だけで書ける）とすると $\Box h_{n,\kappa\lambda}-c_d\eta_{\kappa\lambda}\Box h_n=-\mathcal E^{{\rm NL}(n)}_{\kappa\lambda}$．左辺の演算 $X_{\kappa\lambda}\mapsto X_{\kappa\lambda}-c_d\eta_{\kappa\lambda}X$ の逆は，トレース $X(1-c_d(d+1))=-\frac2{d-1}X$ から，次元によらず $Y_{\kappa\lambda}\mapsto Y_{\kappa\lambda}-\frac12\eta_{\kappa\lambda}Y$ である．よって
+
+$$
+h_{n,\kappa\lambda}=-\Box^{-1}_{\rm sym}\Big[\mathcal E^{{\rm NL}(n)}_{\kappa\lambda}-\tfrac12\eta_{\kappa\lambda}\,\eta^{\alpha\beta}\mathcal E^{{\rm NL}(n)}_{\alpha\beta}\Big],\qquad\Box^{-1}_{\rm sym}=\sum_{k\ge0}\frac1{c^{2k}}\partial_t^{2k}\Delta^{-k-1}. \tag{9.3}
+$$
+
+$N_{\alpha\beta}=\eta_{\alpha\beta}-h_{\alpha\beta}+h_{\alpha\gamma}h^\gamma{}_\beta-\cdots$ も $G$ のべきで展開しておけば，(9.2) を次数ごとに評価するだけで 3 点・4 点…の頂点がすべて自動的に入る．
+
+### 9.3 1 中心の関数の代数
+
+$h_1$ は (8.6)（$d$ 次元では (8.13)）で，$\boldsymbol\rho=\boldsymbol x-\boldsymbol y_a$ として $\rho^Mr^{\gamma}$ の和である．(9.2)，(9.3) に必要な演算はこの形を保つ：
+
+$$
+\partial_{x^i}\big(\rho^Mr^\gamma\big)=M_i\rho^{M-e_i}r^\gamma+\gamma\rho^{M+e_i}r^{\gamma-2},\qquad
+\partial_t\big(c(t)\,\rho^Mr^\gamma\big)=\dot c\,\rho^Mr^\gamma-c\,v_a^i\partial_{x^i}\big(\rho^Mr^\gamma\big),
+$$
+
+積は指数の和．Poisson 方程式の解は次のように求める．$\Delta r^\lambda=\lambda(\lambda+d-2)r^{\lambda-2}$，$\nabla\rho^M\cdot\nabla r^\lambda=\lambda|M|\rho^Mr^{\lambda-2}$，$\Delta\rho^M=\sum_iM_i(M_i-1)\rho^{M-2e_i}$ から
+
+$$
+\Delta\big(\rho^Mr^\lambda\big)=\lambda\big(\lambda+d-2+2|M|\big)\rho^Mr^{\lambda-2}+\sum_iM_i(M_i-1)\rho^{M-2e_i}r^\lambda,
+$$
+
+$$
+\Delta^{-1}\big(\rho^Mr^{\lambda-2}\big)=\frac{\rho^Mr^\lambda-\sum_iM_i(M_i-1)\,\Delta^{-1}\big(\rho^{M-2e_i}r^\lambda\big)}{\lambda\,(\lambda+d-2+2|M|)}. \tag{9.4}
+$$
+
+右辺の $\Delta^{-1}$ は $|M|$ が 2 小さいので漸化式は有限回で終わる．斉次解は加えない（べき関数の解は，$d$ 次元の Poisson 積分の解析接続と一致する）．分母が $\varepsilon\to0$ で 0 になるのは，右辺が Laplace 方程式の斉次解（$r^0\rho^{L}$ 型，または $r^{2-d-2\ell}\rho^{L}$ 型）と共鳴する場合で，これが極の出どころである．係数は粒子 $a$ の速度・加速度・…の多項式で，$\varepsilon$ については打ち切った Laurent 級数で持つ．ここには $\Gamma$ 関数は現れず，すべて有理数の計算である．
+
+実装：[`onebody.py`](pn3_scripts/onebody.py)（計量），[`onebody_eval.py`](pn3_scripts/onebody_eval.py)（(9.1) の評価）．
+
+### 9.4 例：静的な 2 次の場を手で計算する
+
+$d=3$，$Gm_a=c=1$．$h_1$ は $h^{00}=h=-4/r$ だけ（$h_{00}=h$，トレース $-h$）．$N_{00}=-(1+h)$，$N_{ij}=\delta_{ij}$ で，0 でない量は
+
+$$
+A_{k,0}{}^0=-(1+h)\partial_kh,\quad B_{k,00}=(1+h)^2\partial_kh,\quad t_k=-(1+h)\partial_kh,\quad Z_{k,00}=(1-c_d)(1+h)^2\partial_kh,\quad Z_{k,ij}=c_d\delta_{ij}(1+h)\partial_kh .
+$$
+
+(9.2) に入れる（静的なので微分の添字は空間だけ，$A_{0,\cdot}{}^{\cdot}=0$）：
+
+$$
+\mathcal E_{00}=(1-c_d)\big[\partial_k\big((1+h)^2\partial_kh\big)-(1+h)^3(\partial h)^2\big],\qquad
+\mathcal E_{ij}=-\tfrac12(1-c_d)(1+h)^2\partial_ih\partial_jh+c_d\delta_{ij}\partial_k\big((1+h)\partial_kh\big).
+$$
+
+$h$ の 2 次を取り，粒子の外で $\Delta h=0$，$c_d=\frac12$ を使うと
+
+$$
+\mathcal E^{(2)}_{00}=\tfrac12(\partial h)^2,\qquad\mathcal E^{(2)}_{ij}=-\tfrac14\partial_ih\partial_jh+\tfrac12\delta_{ij}(\partial h)^2,\qquad\eta^{\alpha\beta}\mathcal E^{(2)}_{\alpha\beta}=-\tfrac12(\partial h)^2+\big(-\tfrac14+\tfrac32\big)(\partial h)^2=\tfrac34(\partial h)^2 .
+$$
+
+(9.3) の括弧は $\frac78(\partial h)^2$（00 成分），$-\frac14\partial_ih\partial_jh+\frac18\delta_{ij}(\partial h)^2$（$ij$ 成分）．$\partial_ih=4n_i/r^2$ を入れると
+
+$$
+\Delta h_{2,00}=-\frac{14}{r^4},\qquad\Delta h_{2,ij}=\frac{4n_in_j}{r^4}-\frac{2\delta_{ij}}{r^4}.
+$$
+
+(9.4) で $\Delta^{-1}r^{-4}=\frac{r^{-2}}{(-2)(-1)}=\frac1{2r^2}$，$\Delta^{-1}(\rho_i\rho_jr^{-6})=\frac{\rho_i\rho_jr^{-4}-2\delta_{ij}\Delta^{-1}r^{-4}}{(-4)(-4+1+4)}=-\frac{n_in_j-\delta_{ij}}{4r^2}$．したがって
+
+$$
+h_2^{00}=-\frac7{r^2},\qquad h_2^{ij}=-\frac{n_in_j-\delta_{ij}}{r^2}-\frac{\delta_{ij}}{r^2}=-\frac{n_in_j}{r^2}.
+$$
+
+これは [`2pn_derivation.md`](2pn_derivation.md) のポテンシャルで書いた $h^{00}+h^{ii}=-4V-8V^2$，$h^{ij}=-4(\hat W_{ij}-\frac12\delta_{ij}\hat W)$ に $V=1/r$，$\hat W_{ij}=(n_in_j-\delta_{ij})/(4r^2)$ を入れたものと一致する（$h_2^{00}+h_2^{ii}=-8/r^2$）．
+
+### 9.5 余分な次元の成分
+
+$h_1$ は余分な $d-3$ 次元の方向に成分をもたないが，$h_2$ 以降はもつ（たとえば $\mathcal E_{ij}\ni\partial_ih\partial_jh$ の $i,j$ が余分な方向）．§8.7 (iii) のように 1 成分で代表させることはできない．そこで次のようにする．
+
+- 余分な方向を $K$ 個だけ陽に成分として持つ（空間の添字は $3+K$ 個を走る）．粒子の位置・速度などはこれらの方向に成分をもたない．
+- 解析的な式（(8.13) の $c_k$，(9.4) の分母の $d$，$c_d$，$r$ の指数）では $d=3+\varepsilon$ のままにする．$r$ は $d$ 次元の動径で，$\sum_{i\le3+K}\rho_i^2=r^2$ は使わない．
+- 最後に $\boldsymbol x=\boldsymbol y_b$（余分な方向の座標は 0）で評価する．結果は $K$ の多項式になるので，$K=0,1,2,\dots$ の値から Newton の前進差分 $f(K)=\sum_j\binom Kj\Delta^jf(0)$ で多項式を決め，$K=d-3=\varepsilon$ に接続する．
+
+理由：真の $d$ 次元の計算で余分な方向が効くのは，余分な添字についての和（トレース）を通してだけで，$O(d-3)$ 不変性から，その和は余分な次元の数の多項式になる．陽に $K$ 成分を持った計算は同じ多項式の $K$ での値を与える．簡単な例：$\sum_{i\le3+K}\partial_i^2r^\lambda=\lambda(3+K)r^{\lambda-2}+\lambda(\lambda-2)\big(\sum_i\rho_i^2\big)r^{\lambda-4}$ は，評価点で $\lambda(\lambda+1+K)r^{\lambda-2}$ となり，$K\to\varepsilon$ で正しい $\lambda(\lambda+d-2)r^{\lambda-2}$ になる．
+
+$\binom\varepsilon j=\frac{(-1)^{j-1}}j\varepsilon+\mathcal O(\varepsilon^2)$（$j\ge1$）なので，$\varepsilon^{-1}$ の係数 $f_{-1}(K)$ と $\varepsilon^0$ の係数 $f_0(K)$ から，接続後の有限部分は
+
+$$
+f_0(0)+\sum_{j\ge1}\frac{(-1)^{j-1}}j\,\Delta^jf_{-1}(0) \tag{9.5}
+$$
+
+（2 重極がない場合）．多項式の次数は $G^2$ で 3，$G^3$ で 5 だった．
+
+**例：$G^3$ の静的な項**（2PN の次数，$\boldsymbol x=\boldsymbol y_b$ での $L_b/m_b$ の $G^3m_a^3/r^3$ の係数）．$K=0,\dots,8$ で計算すると
+
+$$
+f_0(0)=\frac{114}{35},\qquad\Delta^jf_{-1}(0)=0,\ -\frac{365}{168},\ \frac{10729}{420},\ \frac{1955}{28},\ 56,\ \frac{102}7,\ 0,\ 0,\ 0\quad(j=0,\dots,8),
+$$
+
+(9.5) は $\frac{114}{35}-\frac{365}{168}-\frac{10729}{840}+\frac{1955}{84}-14+\frac{102}{35}=\frac12$．調和座標の Schwarzschild 解 $g_{00}=-\frac{r-\mathcal M}{r+\mathcal M}$ から出る値（$-\sqrt{(1-u)/(1+u)}$ の $u^3$ の係数 $+\frac12$）と一致する．$K=0$ のままでは $\frac{114}{35}$ で，余分な次元の寄与が有限部分に効いている．静的な $h_3$ の源が Laplace 方程式の $\ell=2$ の減衰解 $\partial_{ij}r^{2-d}$ と共鳴し（(9.4) の分母が $\mathcal O(\varepsilon)$），その係数が $d=3$ でちょうど 0 になるという構造のためである．
+
+### 9.6 $G^1$，$G^2$ での確認
+
+(9.1) を $K=0,\dots,3$ で計算して接続し，既に得ている部分と比べた（[`onebody_check.py`](pn3_scripts/onebody_check.py)．比べるのは 2 粒子それぞれについての一般化された Euler–Lagrange 式，乱数の配位）．
+
+| 部分 | 比べる相手 | 差（大きさ） |
+|---|---|---|
+| $G^1$，Newton・1PN・2PN | (7.3) | $0$，$2\times10^{-15}$（8），$1\times10^{-14}$（41） |
+| $G^2$，1PN・2PN | §8 | $0$，$8\times10^{-16}$（0.6） |
+| $G^2$，3PN（有限部分と $-2R\ln r$） | (8.15) | $2\times10^{-14}$（35） |
+| $G^2$，3PN の極の留数（全微分を除いた $c_1,c_2,c_3$） | (8.16) | ともに $-\frac{11}3,-\frac{22}3,0$ |
+
+§8 は「3 点頂点に線形場を 3 本入れて 2 中心の積分をする」計算，本節は「1 体の 2 次の場を作って $b$ の位置で評価する」計算で，共通なのは作用 (1.1) と線形場だけである．3PN の $G^2$ の部分（次元正則化の有限部分を含む）が 2 通りの導出で一致した．
+
+## 10. 次の手順
 
 1. $G^3$ の部分のうち (8.3) の型で計算できる項（$\frac16J_3h_1^3$，$V_4(h_1)$，$S_2K^{-1}S_2$ の入れ子になる部分）．
 2. 2 ループ型の積分．運動量空間では整数べきの質量 0 の 2 点関数で，部分積分の関係式で $\Gamma$ 関数に帰着する．
