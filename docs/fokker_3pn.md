@@ -952,7 +952,49 @@ $d\to3$ で $[\cdots]$ は $1/\varepsilon$ の極をもち，$1/f(6-3d)\propto1/
 
 （差は $\varepsilon$ の 1 次の項．）2PN の $G^3m_a^2m_b^2$ の静的な項に入る 2 ループ積分が，Fock 関数を使わない別の経路で再現された．
 
-## 11. 次の手順
+## 11. 運動量空間での計算系と，$G^2$ の 3 つ目の導出
+
+$G^3$ の $m_a^2m_b^2$ の部分は，2 個の $a$ のポテンシャルと 2 個の $b$ のポテンシャルが 3 点・4 点頂点と伝播関数でつながる図の和で，§10 の $K$ に帰着する．その被積分関数を作るために，添字を成分で持たず，ベクトルの内積だけで式を持つ計算系を作った（[`feyn.py`](pn3_scripts/feyn.py)）．成分を使わないので，余分な次元の扱い（§8.7 (iii)，§9.5）は不要で，$d$ への依存は $c_d$ と $\Gamma$ 関数だけに現れる．
+
+**規則**（$c=1$）．
+
+- ポテンシャル：(8.6) を $u_j:=\Delta^{-j}u_0$，$u_0=\tilde k\,r^{2-d}$ で書くと $h_P^{\mu\nu}=-4Gm_P\sum_j\partial_t^{2j}[S^{\mu\nu}u_j(\boldsymbol x-\boldsymbol y_P)]$，$S^{\mu\nu}=\gamma U^\mu U^\nu$，$U=(1,\boldsymbol v)$．Fourier 変換は $u_0\leftrightarrow4\pi/k^2$（$\tilde k$ はちょうどこの規格化を与える），したがって $u_j\leftrightarrow4\pi(-1)^j/k^{2j+2}$．$d$ に依存する係数は現れない．
+- 微分：$\partial_i\to ik_i$．時間微分は固定した $\boldsymbol x$ で取るので，$S(t)e^{-i\boldsymbol k\cdot\boldsymbol y(t)}$ に作用する微分 $D_t$ として $D_te^{-i\boldsymbol k\cdot\boldsymbol y}=-i(\boldsymbol k\cdot\boldsymbol v)e^{-i\boldsymbol k\cdot\boldsymbol y}$，$D_t\boldsymbol v=\boldsymbol a$．たとえば $D_t^2\big[e^{-i\boldsymbol k\cdot\boldsymbol y}\big]=\big[-(\boldsymbol k\cdot\boldsymbol v)^2-i(\boldsymbol k\cdot\boldsymbol a)\big]e^{-i\boldsymbol k\cdot\boldsymbol y}$．
+- テンソル：場は $X^\mu Y^\nu$（$X,Y$ は $U=(1,\boldsymbol v)$，$\dot U=(0,\boldsymbol a)$ など）の和で持ち，縮約は Minkowski 内積 $X\cdot Y=-X^0Y^0+\boldsymbol X\cdot\boldsymbol Y$ になる．微分との縮約は $X^\rho\partial_\rho=X^0D_t+i\boldsymbol k\cdot\boldsymbol X$，$\partial_\rho\cdots\partial^\rho=-D_tD_t'-\boldsymbol k\cdot\boldsymbol k'$．
+- 3 点頂点 (8.8)：微分の付かない因子 $A=X_AY_A$，微分の付く因子 $B=X_BY_B$，$C=X_CY_C$ に対して，6 つの項は
+
+$$
+\begin{aligned}
+&-\tfrac12(X_A\!\cdot\!\partial_B)(Y_A\!\cdot\!\partial_C)(X_B\!\cdot\!X_C)(Y_B\!\cdot\!Y_C)+\tfrac{c_d}2(X_A\!\cdot\!\partial_B)(Y_A\!\cdot\!\partial_C)(X_B\!\cdot\!Y_B)(X_C\!\cdot\!Y_C)\\
+&+(\partial_B\!\cdot\!\partial_C)\big[(X_A\!\cdot\!X_B)(Y_A\!\cdot\!X_C)(Y_B\!\cdot\!Y_C)-c_d(X_A\!\cdot\!X_B)(Y_A\!\cdot\!Y_B)(X_C\!\cdot\!Y_C)\big]\\
+&-(X_A\!\cdot\!X_B)(Y_A\!\cdot\!X_C)\big[(Y_C\!\cdot\!\partial_B)(Y_B\!\cdot\!\partial_C)-(Y_B\!\cdot\!\partial_B)(Y_C\!\cdot\!\partial_C)\big]
+\end{aligned}
+$$
+
+  （各テンソルの $X\leftrightarrow Y$ について対称化する）．
+- PN の次数は速度の数で数える（$\boldsymbol v$ が 1，$\boldsymbol a$ が 2．時間微分 1 回は $D_t$ の規則から自動的に 1 だけ上がる）．
+- 1 ループの積分は §10 のテンソル公式，位置空間への戻しは $\int\frac{d^dp}{(2\pi)^d}e^{-ip\cdot d}(p^2)^{-\mu}=r^{2\mu-d}/f(2\mu-d)$ と $p_j\to i\partial/\partial d_j$．
+
+**$G^2$ での確認**（[`feyn_g2.py`](pn3_scripts/feyn_g2.py)）．2 個の $a$ のポテンシャル（運動量 $k$，$k'$）と 1 個の $b$ のポテンシャル（$q$）を 3 点頂点に入れると，$x$ 積分から $k+k'+q=0$．$p:=k+k'$ が $\boldsymbol y_a-\boldsymbol y_b$ に共役で，$k$ についての 1 ループ積分になる．質点側の 2 次の項は
+
+$$
+L_b^{(2)}=-m_b\Big[\frac{\gamma_b}2Q_2-\frac{\gamma_b^3}8Q_1^2\Big],\quad Q_1=h_{UU}-c_d\,u\,t_1,\quad Q_2=-\Big[(hh)_{UU}-c_dt_1h_{UU}+u\Big(-\frac{c_d}2t_2+\frac{c_d^2}2t_1^2\Big)\Big]
+$$
+
+（$u=U_b\cdot U_b=-1/\gamma_b^2$，$h_{UU}=h_{\mu\nu}U_b^\mu U_b^\nu$，$t_1=\eta_{\mu\nu}h^{\mu\nu}$，$t_2=h_{\mu\nu}h^{\mu\nu}$．$g_{\mu\nu}=(-\det)^{c_d}N_{\mu\nu}$，$(-\det)^{c_d}=1+c_dt_1-\frac{c_d}2t_2+\frac{c_d^2}2t_1^2$，$N=\eta-h+hh$ から）．
+
+| | 結果 |
+|---|---|
+| 1PN | $-1/(2r^2)$ |
+| 2PN，質点側の部分（乱数点での値） | 位置空間の計算（`g2.py`）と 15 桁一致 |
+| 2PN，3 点頂点の部分（同） | 同上 |
+| 2PN，合計の Euler–Lagrange 式 | §8 との差 $1\times10^{-13}$（大きさ 77） |
+
+$G^2$ は，2 中心の位置空間積分（§8），1 体の計量（§9），運動量空間（本節）の 3 通りで一致した．
+
+（途中の誤り：時間微分の PN の重みを，速度の重みと $\partial_t$ の明示的な重みの両方で数えていた．部分ごとに位置空間の値と比べて特定した．）
+
+## 12. 次の手順
 
 1. $G^3$ の $m_a^2m_b^2$．$V_4(h_a,h_a,h_b,h_b)$，$h_2^{aa}$ を入れた 3 点頂点，粒子位置の値の積は §8 の 2 中心積分（両方の中心にテンソルが付く形に拡張）で計算できる．残るのは $V_3'(h_a,h_b)K^{-1}V_3'(h_a,h_b)$ の 2 ループ型の積分で，§10 の道具を使う．
 2. $G^4$ の $m_a^3m_b^2$．

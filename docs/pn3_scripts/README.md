@@ -18,6 +18,8 @@
 | `onebody_static.py NG Kmax` | 静的な $G^nm_a^nm_b$ の項（$K$ を大きく取れる軽い計算） | §9.9 |
 | `kite.py` | 2 ループの質量 0 の 2 点積分（整数の指数）の $\Gamma$ 関数への還元 | §10 |
 | `kite_check_2pn.py` | 2PN の静的な 2 ループ積分 $\mathcal J(ab|ab)$，$\mathcal J(ab|ba)$ を運動量空間の還元で再現 | §10 |
+| `feyn.py` | 運動量空間での木構造の図の計算系（ベクトルの内積で式を持つ．$d$ 次元で厳密） | §11 |
+| `feyn_g2.py W [parts]` | その計算系による $G^2$ の再導出と，`g2.py`・`g2d.py` との照合（`W` = 0, 2 が 1PN, 2PN） | §11 |
 | `onebody_data.py` | `onebody_eval.py 3 8` の出力（$G^2m_a^2m_b$，$G^3m_a^3m_b$ の係数） | §9.7 |
 | `g2_pair_data.py` | `g2d.py 10` の出力（$G^2m_a^2m_b$ の係数，$c^{-2},c^{-4},c^{-6}$） | §8.9 |
 | `onebody.py` | 任意に動く 1 個の質点の計量を $G$ のべきで反復（$d=3+\varepsilon$，1 中心の関数の代数） | §9.2–9.3 |
