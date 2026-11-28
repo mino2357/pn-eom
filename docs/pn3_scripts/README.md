@@ -27,6 +27,10 @@
 | `boost_check.py [G1 G2 G3]` | Lorentz 不変性の検査（ブーストによる変分の一般化 Euler–Lagrange 式が 0） | §13 |
 | `g3_eom_check.py [rp0 [seed [m1 m2]]]` | $G^3$ の全部の部分を Living Review 式 (339) と照合（既知の解を Euler–Lagrange 式に代入．約 9 分） | §14 |
 | `detect.py [transverse]` | 検査の検出力：候補の構造の空間で各検査の核を求め，どの検査にも見えない方向を数える（約 20 分） | §15 |
+| `registry.py` | 受入検査を通った結果の保管庫（`accepted/`）．`python3 registry.py` で一覧と，生成コードが変わった項目の表示 | §15 |
+| `auto.py Na Nb [kmax]` | 自動生成の計算系：任意次数の頂点・質点の頂点・高次の場・図の和を定義から生成（静的な部分） | §16 |
+| `verify_auto.py` | `auto.py` の単体検査（厳密な作用密度・$-\sqrt{-g_{00}}$ の数値展開との照合） | §16 |
+| `auto_check.py` | `auto.py` の受入検査：静的な値を保管庫の結果と照合して登録 | §16 |
 | `verify_units.py` | 単体検査：各部品を，コードを共有しない総当たりの計算と照合（A–H） | §15 |
 | `onebody_data.py` | `onebody_eval.py 3 8` の出力（$G^2m_a^2m_b$，$G^3m_a^3m_b$ の係数） | §9.7 |
 | `g2_pair_data.py` | `g2d.py 10` の出力（$G^2m_a^2m_b$ の係数，$c^{-2},c^{-4},c^{-6}$） | §8.9 |

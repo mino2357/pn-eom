@@ -1,0 +1,48 @@
+{
+ "checks": [
+  {
+   "name": "G^1 m_a^1 m_b^1, fields up to h_1: 1.0 (accepted value 1)",
+   "passed": true,
+   "value": "poles 1.16e-59, -6.32e-90"
+  },
+  {
+   "name": "G^2 m_a^2 m_b^1, fields up to h_1: -0.5 (accepted value -1/2)",
+   "passed": true,
+   "value": "poles -1.16e-59, 6.32e-90"
+  },
+  {
+   "name": "G^2 m_a^2 m_b^1, fields up to h_2: -0.5 (accepted value -1/2)",
+   "passed": true,
+   "value": "poles -1.16e-59, 6.32e-90"
+  },
+  {
+   "name": "G^3 m_a^3 m_b^1, fields up to h_2: 0.5 (accepted value 1/2)",
+   "passed": true,
+   "value": "poles 1.19e-59, -6.49e-90"
+  },
+  {
+   "name": "G^3 m_a^2 m_b^2, fields up to h_2: 3.0 (accepted value 3)",
+   "passed": true,
+   "value": "poles 3.42e-59, -1.87e-89"
+  }
+ ],
+ "command": "auto_check.py",
+ "data": {
+  "1,1,kmax=1": "1.0",
+  "2,1,kmax=1": "-0.5",
+  "2,1,kmax=2": "-0.5",
+  "2,2,kmax=2": "3.0",
+  "3,1,kmax=2": "0.5"
+ },
+ "data_sha256": "4ca1bb94ff28b62e356f92cef569ea7f04583551b848ea0104f8f5e13cc5227b",
+ "name": "auto_static",
+ "note": "static sectors from the automatic engine (generated vertices, generated diagrams)",
+ "sources": {
+  "accepted/g2_m2m1.json": "418d3d728b575711ce1f20bddd364686a9b3df5209a4df5b99691c074cf02743",
+  "accepted/g3_m2m2.json": "37e1524f76b3830657c16a3bb6e4bd383a0e6e6bf797f744f5de4705368e2906",
+  "accepted/onebody.json": "657d2db05cac4db2fab9eee9eedb5350f2057c658f45eaea9db027b978963eec",
+  "auto.py": "af3ce29bee1bb549ddae25deb6fcf28a0ac3780d7f08e0b9919c43480ea45f1d",
+  "auto_check.py": "6d47eda96ccb00d3501be4adc2b4c2390709464969f6f0c476d0d3e12baa23fa",
+  "kite.py": "32ccdcfb48198d7be873e1fc3297b4d3b08c7c06aa00130c391756b200e25395"
+ }
+}
