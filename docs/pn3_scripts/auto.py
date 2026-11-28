@@ -235,10 +235,90 @@ def integrate(E,ex,emis,absorb,c0,deltas,dps=120):
             pw=2*(-(L*sp.Rational(3,2)-sum(idx)+pe))-3
             assert power in (None,pw), 'terms with different powers of r'; power=pw
     return vals,power
+def integrate_ibp(E,ex,emis,absorb,c0,deltas,dps=120,verbose=False):
+    """the same as integrate(), for any number of loops: the propagators of the term itself (completed by auxiliary forms) are used as the
+       family, the integrals are reduced by integration by parts and the masters evaluated by nested one-loop integrals (ibp.py)"""
+    import ibp; from fractions import Fraction as Fr
+    nb=E.nb; mp.mp.dps=dps
+    if ex==0: return [mp.mpf(0)]*len(deltas),None
+    Pa=[0]*nb
+    for i,P in emis.items():
+        if P=='a': Pa[i]+=1
+    for P,kv in absorb:
+        if P=='a': Pa=[x-y for x,y in zip(Pa,kv)]
+    # base momenta in terms of p and of L of the base momenta (the loop momenta): solve  c0.m = 0,  Pa.m = p
+    eqs=([list(map(Fr,c0))+[Fr(0)]] if c0 is not None else [])+[list(map(Fr,Pa))+[Fr(1)]]; piv=[]
+    for r in range(len(eqs)):
+        c=next(c for c in range(nb) if eqs[r][c]!=0 and c not in piv); pv=eqs[r][c]; eqs[r]=[x/pv for x in eqs[r]]
+        for r2 in range(len(eqs)):
+            if r2!=r and eqs[r2][c]!=0:
+                f=eqs[r2][c]; eqs[r2]=[x-f*y for x,y in zip(eqs[r2],eqs[r])]
+        piv.append(c)
+    loops=[i for i in range(nb) if i not in piv]; L=len(loops); X={}
+    for i in loops: X[i]=tuple([Fr(0)]+[Fr(int(i==l)) for l in loops])
+    for r,c in enumerate(piv): X[c]=tuple([eqs[r][nb]]+[-eqs[r][l] for l in loops])
+    assert all(x.denominator==1 for v in X.values() for x in v); X={i:tuple(int(x) for x in v) for i,v in X.items()}
+    iI=[j for j,nm in enumerate(E.names) if nm.startswith('I')]; iD=[j for j,nm in enumerate(E.names) if '.' in nm and 'e' not in nm]
+    masks=sorted({int(E.names[j][1:]) for mon,_ in ex.terms() for j in iI if mon[j]})
+    norm=lambda v: v if next(x for x in v if x!=0)>0 else tuple(-x for x in v)
+    fvec={m:norm(tuple(sum(X[i][k] for i in range(nb) if (m>>i)&1) for k in range(L+1))) for m in masks}
+    lines=[]
+    for m in masks:
+        v=fvec[m]; assert any(v), 'propagator with zero momentum'
+        if any(v[1:]) and v not in lines: lines.append(v)
+        elif not any(v[1:]): assert abs(v[0])==1
+    forms=list(lines); N=L*(L+1)//2+L
+    quad=lambda c: [c[u]*c[v]*(1 if u==v else 2) for u in range(L+1) for v in range(u,L+1) if (u,v)!=(0,0)]
+    assert ibp._rank([quad(c) for c in forms])==len(forms) if forms else True, 'linearly dependent propagators'
+    cands=sorted((v for v in itertools.product((-1,0,1),repeat=L+1) if any(v[1:]) and norm(v)==v),key=lambda v: (sum(map(abs,v)),v))
+    for v in cands:                                             # auxiliary forms (numerators only) completing the family
+        if len(forms)==N: break
+        if ibp._rank([quad(c) for c in forms+[v]])==len(forms)+1: forms.append(v)
+    fam=ibp.Family(forms,L) if L>0 else None
+    # integrand -> {index vector: [coefficient at each delta]}
+    names3=['D%d'%j for j in range(N)]+['J%d'%j for j in range(len(lines))]+['cd','dd','pi']
+    R3,*g3=ring([sp.Symbol(n) for n in names3],QQ) ; G=dict(zip(names3,g3)); img={}
+    for j,nm in enumerate(E.names):
+        if nm in ('cd','dd','pi'): img[j]=G[nm]
+        elif j in iI:
+            m=int(nm[1:]); img[j]=(G['J%d'%lines.index(fvec[m])] if (m in fvec and any(fvec[m][1:])) else R3.one) if m in fvec else None
+        elif j in iD:
+            a_,b_=[int(x[1:]) for x in nm.split('.')]
+            if L>0:
+                w,w0=fam.dot(X[a_],X[b_]); v=R3.ground_new(QQ(w0.numerator,w0.denominator))
+                for k in range(N):
+                    if w[k]!=0: v+=R3.ground_new(QQ(w[k].numerator,w[k].denominator))*G['D%d'%k]
+            else: v=R3.ground_new(QQ(X[a_][0]*X[b_][0]))
+            img[j]=v
+        else: img[j]=None
+    tot=R3.zero; dim=None
+    for mon,cf in ex.terms():
+        t=R3.ground_new(cf); dm_=2*sum(mon[j] for j in iD)-2*sum(mon[j] for j in iI)
+        assert dim in (None,dm_), 'terms of different dimension'; dim=dm_
+        for j,e_ in enumerate(mon):
+            if e_:
+                assert img[j] is not None, 'unexpected generator '+E.names[j]
+                t=t*img[j]**e_
+        tot+=t
+    terms={}
+    for mon,cf in tot.terms():
+        a=tuple((mon[N+lines.index(f)] if f in lines else 0)-mon[j] for j,f in enumerate(forms)); terms.setdefault(a,[]).append((cf,mon[-3],mon[-2],mon[-1]))
+    vals=[]; nl=len(lines)
+    for dl in deltas:
+        d=Fr(3)+Fr(dl.p,dl.q); dm=mp.mpf(d.numerator)/mp.mpf(d.denominator)
+        iv=ibp.reduce(fam,list(terms),d,tuple(range(nl)),dps,verbose=verbose and dl==deltas[0]) if L>0 else {(): mp.mpf(1)}
+        mu=-(L*dm/2+mp.mpf(dim)/2); acc=mp.mpf(0)
+        if not (abs(mu-mp.nint(mu))<mp.mpf(10)**(-dps//2) and mu<=0.5):                     # otherwise polynomial in p: no term at r != 0
+            ft=mp.gamma(dm/2-mu)/(mp.mpf(4)**mu*mp.pi**(dm/2)*mp.gamma(mu)); meas=(mp.pi**(dm/2)/(2*mp.pi)**dm)**L
+            for a,cs in terms.items():
+                if a not in iv: continue
+                acc+=sum(mp.mpf(cf.numerator)/mp.mpf(cf.denominator)*(1/(dm-1))**e1*dm**e2*mp.pi**e3 for cf,e1,e2,e3 in cs)*iv[a]*meas*ft
+        vals.append(acc)
+    return vals,sp.Integer(-(L*3+dim)-3)
 # ---------------------------------------------------------------------- sectors
 def content_of(sp_): return {'a':(1,0),'b':(0,1),'aa':(2,0),'ab':(1,1),'bb':(0,2)}[sp_]
 SPECIES=[('a',1),('b',1),('aa',2),('ab',2),('bb',2)]
-def static_sector(Na,Nb,kmax=None,deltas=(sp.Rational(1,10**30),sp.Rational(2,10**30),sp.Rational(3,10**30)),verbose=False):
+def static_sector(Na,Nb,kmax=None,deltas=(sp.Rational(1,10**30),sp.Rational(2,10**30),sp.Rational(3,10**30)),verbose=False,method='ibp'):
     """coefficient of G^n m_a^Na m_b^Nb / r^n (n = Na + Nb - 1) of the static Fokker Lagrangian; returns (finite part, simple pole, double pole)"""
     mp.mp.dps=120; n=Na+Nb-1; kmax=kmax or math.ceil(n/2); species=[x for x in SPECIES if x[1]<=kmax]
     total=[mp.mpf(0)]*len(deltas); log=[]
@@ -262,24 +342,26 @@ def static_sector(Na,Nb,kmax=None,deltas=(sp.Rational(1,10**30),sp.Rational(2,10
                 ex=E.ML(list(fs)); c0=tuple(sum(f.kap[i] for f in fs) for i in range(nb)); pref=mp.mpf(1)/(32*mp.pi)
             else:
                 ex=E.MLP(list(fs)); c0=None; pref=mp.mpf(1); absorb=absorb+[(W,f.kap) for f in fs]
-            v,p_=integrate(E,ex,emis,absorb,c0,deltas)
+            v,p_=(integrate_ibp if method=='ibp' else integrate)(E,ex,emis,absorb,c0,deltas)
             if p_ is not None: assert p_==-n, ('power of r',p_); pw=p_
             acc=[a+pref*x/mp.mpf(int(sym)) for a,x in zip(acc,v)]
         return acc
     for ms in multisets(n+1,(Na,Nb)):                         # field vertex: orders sum to n + 1
         if len(ms)<2: continue
-        v=run(ms,None); total=[t+x for t,x in zip(total,v)]; log.append(('field vertex',[x for x,_ in ms],v[0]))
+        v=run(ms,None); total=[t+x for t,x in zip(total,v)]; log.append(('field vertex',[x for x,_ in ms],v))
     for W in ('a','b'):                                       # world-line of W: orders sum to n, content + W
         cont=(Na-(W=='a'),Nb-(W=='b'))
         if min(cont)<0: continue
         for ms in multisets(n,cont):
             if any(x==W for x,_ in ms): continue              # first-order self-field on its own world-line: scaleless
-            v=run(ms,W); total=[t+x for t,x in zip(total,v)]; log.append(('world-line '+W,[x for x,_ in ms],v[0]))
+            v=run(ms,W); total=[t+x for t,x in zip(total,v)]; log.append(('world-line '+W,[x for x,_ in ms],v))
     M=mp.matrix([[mp.mpf(1)/j**2,mp.mpf(1)/j,1] for j in (1,2,3)]); solv=mp.lu_solve(M,mp.matrix([[t] for t in total])); dl=mp.mpf(deltas[0].p)/mp.mpf(deltas[0].q)
     if verbose:
-        for kind,ms,v in log: print(f'   {kind:13s} {"+".join(ms):12s} {mp.nstr(v,12)}')
+        for kind,ms,v in log:
+            sv=mp.lu_solve(M,mp.matrix([[t] for t in v]))
+            print(f'   {kind:13s} {"+".join(ms):12s} finite {mp.nstr(sv[2],14):>18s}   1/ep {mp.nstr(sv[1]*dl,8):>12s}   1/ep^2 {mp.nstr(sv[0]*dl**2,4)}',flush=True)
     return solv[2],solv[1]*dl,solv[0]*dl**2
 if __name__=='__main__':
     import sys
-    Na,Nb=int(sys.argv[1]),int(sys.argv[2]); kmax=int(sys.argv[3]) if len(sys.argv)>3 else None
-    f,p1,p2=static_sector(Na,Nb,kmax,verbose=True); print(f'G^{Na+Nb-1} m_a^{Na} m_b^{Nb}: finite {mp.nstr(f,20)}, simple pole {mp.nstr(p1,5)}, double pole {mp.nstr(p2,5)}')
+    Na,Nb=int(sys.argv[1]),int(sys.argv[2]); kmax=int(sys.argv[3]) if len(sys.argv)>3 else None; method=sys.argv[4] if len(sys.argv)>4 else 'ibp'
+    f,p1,p2=static_sector(Na,Nb,kmax,verbose=True,method=method); print(f'G^{Na+Nb-1} m_a^{Na} m_b^{Nb}: finite {mp.nstr(f,20)}, simple pole {mp.nstr(p1,5)}, double pole {mp.nstr(p2,5)}')

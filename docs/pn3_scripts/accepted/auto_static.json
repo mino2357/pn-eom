@@ -24,6 +24,26 @@
    "name": "G^3 m_a^2 m_b^2, fields up to h_2: 3.0 (accepted value 3)",
    "passed": true,
    "value": "poles 3.42e-59, -1.87e-89"
+  },
+  {
+   "name": "G^4 m_a^4 m_b^1, fields up to h_2: -0.375 (accepted value -3/8)",
+   "passed": true,
+   "value": "poles -1.19e-59, 6.49e-90"
+  },
+  {
+   "name": "G^4 m_a^3 m_b^2, fields up to h_2: -6.0, no pole",
+   "passed": true,
+   "value": "poles -1.22e-58, 6.63e-89"
+  },
+  {
+   "name": "G^4 m_a^2 m_b^3, fields up to h_2: -6.0, no pole",
+   "passed": true,
+   "value": "poles -1.22e-58, 6.63e-89"
+  },
+  {
+   "name": "exchange symmetry: G^4 m_a^3 m_b^2 = G^4 m_a^2 m_b^3",
+   "passed": true,
+   "value": "difference 0.0"
   }
  ],
  "command": "auto_check.py",
@@ -32,17 +52,20 @@
   "2,1,kmax=1": "-0.5",
   "2,1,kmax=2": "-0.5",
   "2,2,kmax=2": "3.0",
-  "3,1,kmax=2": "0.5"
+  "2,3,kmax=2": "-6.0",
+  "3,1,kmax=2": "0.5",
+  "3,2,kmax=2": "-6.0",
+  "4,1,kmax=2": "-0.375"
  },
- "data_sha256": "4ca1bb94ff28b62e356f92cef569ea7f04583551b848ea0104f8f5e13cc5227b",
+ "data_sha256": "6b23805db053768da16e461bd0c9c317a0fd31726e000181a41e80bd036e58a0",
  "name": "auto_static",
- "note": "static sectors from the automatic engine (generated vertices, generated diagrams)",
+ "note": "static sectors from the automatic engine (generated vertices and diagrams, integration-by-parts reduction for any number of loops)",
  "sources": {
   "accepted/g2_m2m1.json": "418d3d728b575711ce1f20bddd364686a9b3df5209a4df5b99691c074cf02743",
   "accepted/g3_m2m2.json": "37e1524f76b3830657c16a3bb6e4bd383a0e6e6bf797f744f5de4705368e2906",
   "accepted/onebody.json": "657d2db05cac4db2fab9eee9eedb5350f2057c658f45eaea9db027b978963eec",
-  "auto.py": "af3ce29bee1bb549ddae25deb6fcf28a0ac3780d7f08e0b9919c43480ea45f1d",
-  "auto_check.py": "6d47eda96ccb00d3501be4adc2b4c2390709464969f6f0c476d0d3e12baa23fa",
-  "kite.py": "32ccdcfb48198d7be873e1fc3297b4d3b08c7c06aa00130c391756b200e25395"
+  "auto.py": "a74b92f5276b7c0faa95c490c1acf4adfe67a537c2a265ee0f42ffd479ba4506",
+  "auto_check.py": "41365855def763ce258d25c36f6f23b57063e4486e219f10f9123b49875f2642",
+  "ibp.py": "8cd7ce6fd63564118f67ae57218eed4bc356722ee2f5b2755bd1747ec4e7dc38"
  }
 }
