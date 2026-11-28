@@ -1,6 +1,6 @@
 # 3PN の Fokker 作用：作用の展開と構造（第 1 部）
 
-[`fokker_2pn.md`](fokker_2pn.md) の方法（調和ゲージの Fokker 作用）を 3PN に進める．本稿は準備の部分で，**3PN ラグランジアンそのものはまだ得ていない**．ここまでに行ったこと：
+[`fokker_2pn.md`](fokker_2pn.md) の方法（調和ゲージの Fokker 作用）を 3PN に進める．**2 体の 3PN ラグランジアンは全部の部分が得られ，文献の運動方程式と照合済みである（§14，§17）．3 体に固有の 3PN の項はまだ無い．**ここまでに行ったこと：
 
 | 項目 | 状態 |
 |---|---|
@@ -19,8 +19,9 @@
 | $G^3$ の全体の照合（§14） | 済（Living Review 式 (339) の $G^3$ の項を 2PN，3PN で再現．未知数は世界線のずらしの定数だけ） |
 | 検査の仕組みと検出力の測定（§15） | 済（3PN の 2 体の $G^3$ までで，未検出は 3PN の運動方程式に効かない double zero の 2 方向だけ） |
 | 自動生成の計算系（§16）：係数の型，任意次数の頂点，図の和の自動生成，任意のループ数の還元 | 静的な部分は済（$G^1$–$G^3$ の静的な値と $G^4m_a^4m_b=-\frac38$ を再現）．時間微分は未 |
-| $G^4$ の静的な項（§16.2） | 済（式 (16.6)：$m_a^3m_b^2$ の係数 $-6$．極なし．運動方程式での照合は未） |
-| $G^4$ の運動方程式での照合，$G^2$ の 3 体項 | 未 |
+| $G^4$ の静的な項（§16.2） | 済（式 (16.6)：$m_a^3m_b^2$ の係数 $-6$．極なし） |
+| $G^4$ の運動方程式での照合（§17） | 済（自由な定数なしで式 (339) の $G^4$ の項を再現．2 体の 3PN は全部の部分が照合済み） |
+| 3 体の項（$G^2$ の 3PN，$G^3$，$G^4$），自動生成の計算系の時間微分 | 未 |
 
 記号は [`fokker_2pn.md`](fokker_2pn.md)，[`2pn_derivation.md`](2pn_derivation.md) と同じ．$h^{\alpha\beta}=\mathfrak g^{\alpha\beta}-\eta^{\alpha\beta}$，$\hat W=\hat W_{kk}$．
 
@@ -1221,27 +1222,40 @@ $$
 を加える．$G^1$ の解の加速度も $d$ 次元では $\boldsymbol a^{\rm N}[1+\varepsilon(c_0-\ln\tilde r)]$ で，この $\varepsilon$ の部分が $G^2$ の極の項に掛かって有限の寄与を生む．以上から，(14.1) は
 
 - 極の部分：$R_{\rm pole}=E[L_3^{\rm pole}](J_0)+dE[L_2^{\rm pole}][W_1]$，$\ L_2^{\rm pole}=\sum m_a^2m_b\,{\rm POLE}^{(2)}-\frac{11}3\sum_am_a^3a_a^2$，$\ L_3^{\rm pole}=\sum m_a^3m_b\big({\rm POLE}^{(3)}-\frac{11}3\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}\big)$，
-- 有限部分：${\rm FINITE}-n\,{\rm POLE}\ln r$ による (14.1) の各項に，$+\frac{11}3E\big[\sum m_a^3m_b\frac{(\boldsymbol n\cdot\boldsymbol a_a)\ln r}{r^2}\big](J_0)$ と $dE[L_2^{\rm pole}][-\boldsymbol a^{\rm N}\ln r\ \text{のジェット}]$ を加えたものに，$\sum_aB_aR_a$ を足したもの．$B_a=\beta_a+\frac{11}3c_0$，$R_a=E\big[-m_a^3m_b\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}\big](J_0)+dE[-m_a^3a_a^2][W_1]$
+- 有限部分：${\rm FINITE}-n\,{\rm POLE}\ln r$ による (14.1) の各項に，$+\frac{11}3E\big[\sum m_a^3m_b\frac{(\boldsymbol n\cdot\boldsymbol a_a)\ln r}{r^2}\big](J_0)$ と $dE[L_2^{\rm pole}][-\boldsymbol a^{\rm N}\ln r\ \text{のジェット}]$ を加えたものに，$\sum_a\beta_aR_a$ と $c_0$ に比例する項を足したもの．$R_a=E\big[-m_a^3m_b\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}\big](J_0)+dE[-m_a^3a_a^2][W_1]$
 
-に分かれる（$\ell_0/\bar q^{1/2}=1$ の単位）．未知数は定数 $B_1,B_2$ だけで，これは式 (339) のゲージ定数 $r'_1,r'_2$ に対応する．$B_a$ を最小二乗で決め，残りの成分が 0 になることを見る．
+に分かれる（$\ell_0/\bar q^{1/2}=1$ の単位）．
 
-**結果**（[`g3_eom_check.py`](pn3_scripts/g3_eom_check.py)．質量 $1.3,0.7$，乱数の $\boldsymbol y,\boldsymbol v$；(14.1) は 6 成分）：
+**$c_0$ に比例する項**．力の因子から $-\frac{11}3c_0\,E\big[\sum m_a^3m_b\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}\big](J_0)$，解のジェットから $c_0\,dE[L_2^{\rm pole}][W_1]$ が出る．後者は極の相殺 $R_{\rm pole}=0$ により $-c_0E[L_3^{\rm pole}](J_0)$ に等しいから，合計は
+
+$$
+-c_0\,E\Big[\sum m_a^3m_b\,{\rm POLE}^{(3)}\Big](J_0)=-\tfrac{11}3c_0\sum_aR_a
+$$
+
+である（右の等号は数値で確認．${\rm POLE}^{(3)}$ が全微分を除いて $\frac{11}3\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}$ であることと，$m_a^3a_a^2$ の $\boldsymbol a_a\to\boldsymbol a_a+G\boldsymbol a^{\rm N}_a$ での 1 次の変化が $-2Gm_a^3m_b\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}$ であることによる）．したがって定数は $B_a=\beta_a-\frac{11}3c_0$ の組合せで入る．
+
+$c_0$ は自前の計算で決まる．§16 の計算系が出す $d$ 次元の Newton の項は $\frac{2(d-2)}{d-1}\tilde k\,Gm_am_b\,r^{2-d}$ で（$d=3+10^{-6}$ で 60 桁一致），力はその勾配だから $F^{\rm N}[1+\varepsilon(\frac32-\ln\tilde r)]$，すなわち $c_0=\frac32$ である．残る未知数は $\beta_1,\beta_2$ だけで，これは式 (339) のゲージ定数 $r'_1,r'_2$ に対応する．$\beta_a$ を最小二乗で決め，残りの成分が 0 になることを見る．
+
+**結果**（[`eom_check.py 3`](pn3_scripts/eom_check.py)．質量 $1.3,0.7$，乱数の $\boldsymbol y,\boldsymbol v$，$r'=1$；(14.1) は 6 成分）：
 
 | | 残差 | 大きさの目安（$M\boldsymbol a_3$） |
 |---|---|---|
-| $G^3c^0$，$G^3c^{-2}$（$\boldsymbol a_3=0$：下の次数どうしの整合） | $2\times10^{-16}$，$4\times10^{-15}$ | — |
-| $G^3c^{-4}$（2PN） | $1.1\times10^{-13}$ | $10$ |
-| $G^3c^{-6}$（3PN），$B_a$ を決めたあと | $4.2\times10^{-13}$ | $3.9$ |
-| 同，$B_a$ を入れる前 | $1.3$ | |
-| 極の部分 $R_{\rm pole}$ | $2.1\times10^{-15}$ | $0.73$ |
+| $G^3c^0$，$G^3c^{-2}$（$\boldsymbol a_3=0$：下の次数どうしの整合） | $0$（$10^{-15}$ 以下） | — |
+| $G^3c^{-4}$（2PN） | $5.5\times10^{-14}$ | $10$ |
+| $G^3c^{-6}$（3PN），$\beta_a$ を決めたあと | $2.0\times10^{-14}$ | $3.9$ |
+| 同，ずらしを入れる前 | $1.3$ | |
+| 極の部分 $R_{\rm pole}$ | $3.0\times10^{-15}$ | $0.73$ |
 
-別の配置（質量 $0.4,2.3$，別の乱数の点，$r'=0.6$）でも 3PN の残差は $7\times10^{-14}$（目安 $1.7$），極の部分は $1.7\times10^{-15}$ であった．決まった定数は $r'=1$ で $B_1=B_2=-6.278571428574$，$r'=2$ で $-11.361650752676$ で，3 つの実行すべてで
+別の配置（質量 $0.4,2.3$，別の乱数の点，$r'=0.6$）でも同様に合格した（保管庫の `check_eom_G3_*`）．決まった定数は $r'=1$ で $\beta_1=\beta_2=-0.778571428571$，$r'=0.6$ で $2.967483145707$，$2.967483145712$ で，どちらも
 
 $$
-B_a=-\frac{11}3\Big[2\ln\frac{r'_a\bar q^{1/2}}{\ell_0}+\frac32+\frac{327}{1540}\Big]
+\beta_a=\frac{11}3\Big[-2\ln\frac{r'_a\bar q^{1/2}}{\ell_0}-\frac{327}{1540}\Big],\qquad\text{すなわち}\quad
+\boldsymbol\xi_a=\frac{11}3\frac{G^2m_a^2}{c^6}\Big[\frac1\varepsilon-2\ln\frac{r'_a\bar q^{1/2}}{\ell_0}-\frac{327}{1540}\Big]\boldsymbol a_a \tag{14.3}
 $$
 
-と 12 桁一致する（$-\frac{11}3\cdot\frac{2637}{1540}=-6.2785714285714$）．2 つの粒子で同じ値になること，$r'$ への依存が $-\frac{22}3\ln r'$ であることは，$B_a$ を 2 個の独立な未知数として決めた結果として出ている．$327/1540$ は Blanchet–Damour–Esposito-Farèse（[gr-qc/0311052](https://arxiv.org/abs/gr-qc/0311052)）のずらしの定数として記憶している数と同じである（原論文はこの環境で確認できていない．$\frac32$ の部分は $c_0$ と $\boldsymbol\xi$ の定義の取り方に依存する）．
+と 11 桁以上一致する．2 つの粒子で同じ値になること，$r'$ への依存が $-\frac{22}3\ln r'$ であることは，$\beta_a$ を 2 個の独立な未知数として決めた結果として出ている．(14.3) は Blanchet–Damour–Esposito-Farèse（[gr-qc/0311052](https://arxiv.org/abs/gr-qc/0311052)）のずらしとして記憶している式と同じ形である（原論文はこの環境で確認できていない）．
+
+（途中の誤り：以前の版では $c_0$ に比例する項のうち $c_0\,dE[\sum m_a^2m_b{\rm POLE}^{(2)}][W_1]$ を「double zero なので 0」として落とし，$B_a=\beta_a+\frac{11}3c_0$ としていた．実際は 0 でなく符号が変わる．定数は当てはめに吸収されるので照合の合否には影響しなかったが，$\frac32$ の符号が文献の形と合わない原因だった．§17 で応答の項を機械的に生成するようにして見つかった．）
 
 これで $G^3$ の 3PN までの部分は，係数 1 つ 1 つ（(9.7) の $347/36$，(12.7) の $A,B,C$，対数の係数，$G^2$ の極の部分，$G^1$ の部分の 2 次の応答を含む）が文献の運動方程式と照合された．
 
@@ -1445,13 +1459,65 @@ $$
 | $G^4m_a^3m_b^2$ と $G^4m_a^2m_b^3$ の入れ替え対称性 | 一致（$-6$） |
 | 極 | なし |
 
-$m_a^3m_b^2$ の値 $-6$ を直接検査する相手は入れ替え対称性だけで，これは図の向きを変えた同じ計算である．独立な照合は $G^4$ の運動方程式（式 (339) の $G^4$ の項）で行う（§17）．これで 2 体の 3PN の Fokker ラグランジアンに必要な部分（$G^1$–$G^4$）はすべて得られた．
+$m_a^3m_b^2$ の値 $-6$ を直接検査する相手は入れ替え対称性だけで，これは図の向きを変えた同じ計算である．独立な照合は $G^4$ の運動方程式（式 (339) の $G^4$ の項）で行った（§17：自由な定数なしで一致）．これで 2 体の 3PN の Fokker ラグランジアンに必要な部分（$G^1$–$G^4$）はすべて得られた．
 
-## 17. 次の手順
+## 17. $G^4$ の照合と，任意の次数の照合器
 
-済んだもの：検査の検出力の測定と $G^3$ の運動方程式の照合（§14，§15），結果の保管庫（`registry.py`），係数の型・任意次数の頂点・図の和の自動生成（§16，静的な部分），任意のループ数の還元（§16.1），$G^4$ の静的な項（§16.2）．
+§14 の照合を $G^4$ に進める．$G^3$ では解のジェット $W_1,W_2$ と応答の項 (14.1) を次数ごとに手で展開したが，$G^4$ では項の数が増え（$E_1$ の 3 次の応答，$E_2$ の 2 次の応答，$E_3$ の 1 次の応答），手で並べるのは §14 の「途中の誤り」のような間違いの元になる．そこで任意の次数 $G^Kx^N$ で使える照合器にした（[`eom_check.py`](pn3_scripts/eom_check.py)，[`onshell.py`](pn3_scripts/onshell.py)）．
 
-1. **$G^4$ の運動方程式の照合**（式 (339) の $G^4$ の項）．§14 の方法を $G^4$ に進める．(16.6) の $-6$ と，$G^2$，$G^3$ の部分の高次の応答を検査する．2 体の 3PN の全体の検証になる．
-2. **自動生成の計算系の時間微分**（速度・加速度に依存する項）．§12 の 3PN の結果 (12.7) と §8，§9 の結果を再現することを受入条件にする．
-3. 2 体の 3PN ラグランジアンのまとめ（次数低下，保存量，軌道の図）．
-4. $G^2$ の 3 体項，3 体の高次の項（積分で定義された関数として）．
+**式 (339) の係数関数**．書き写し `sims/two_body/lrr339.py` を記号（位置・速度・質量・$G$・$x=1/c^2$）で評価し，$G^kx^n$ の係数 $\boldsymbol a_{kn}(\boldsymbol y,\boldsymbol v)$ を $\frac1{k!n!}\partial_G^k\partial_x^n|_{0}$ で取り出す．書き写しは 1 つのままである．
+
+**解のジェット**．解を $\boldsymbol y(t)=\boldsymbol y_0+\boldsymbol v_0t+\sum_{k\ge1,m\ge0}G^kx^m\boldsymbol y_{km}(t)$ と書くと，
+
+$$
+\ddot{\boldsymbol y}_{KM}(t)=\big[s^Kx^M\big]\ \sum_{k,n}s^kx^n\,\boldsymbol a_{kn}\Big(\boldsymbol y_0+\boldsymbol v_0t+\sum s^jx^m\boldsymbol y_{jm}(t),\ \boldsymbol v_0+\sum s^jx^m\dot{\boldsymbol y}_{jm}(t)\Big) \tag{17.1}
+$$
+
+（$[s^Kx^M]$ は形式変数 $s,x$ のべきの係数．右辺には $k<K$ の $\boldsymbol y_{km}$ しか効かない）．係数は $s$ について $K$ 回，$x$ について $M$ 回の微分で取り，$t$ についての Taylor 係数（$W_{KM}$ の各行）は Taylor mode の自動微分で取る．(14.2) はこの式の $K=1,2$，$x$ についてまとめた場合である．
+
+**残差**．$E_{k'n}$ を $G^{k'}x^n$ の部分のラグランジアンの一般化された Euler–Lagrange 式とすると，$G^Kx^N$ の係数は
+
+$$
+R_{KN}=-\sum_jM_j\boldsymbol a_{K,N-j}+\sum_{k',n}\ \sum_{\{(k_i,m_i)\}}\frac1{\prod({\rm 重複度})!}\ d^rE_{k'n}(J_0)\big[W_{k_1m_1},\dots,W_{k_rm_r}\big],\qquad\sum_ik_i=K-k',\ \sum_im_i=N-n \tag{17.2}
+$$
+
+で，和は $(k_i,m_i)$ の多重集合についてとる（$r=0$ は $E_{k'n}(J_0)$ そのもの）．(14.1) は $K=3$ の場合である．極の部分に掛かる $\varepsilon$ の 1 次の部分は，(17.2) の方向の 1 つをジェットの $\varepsilon$ 微分（Newton の加速度に $1+\varepsilon(c_0-\ln\tilde r)$ を掛けたときの変化）に置き換えた和である．
+
+**定数**．$c_0=\frac32$（§14）．$\beta_a$ は $G^3$ で決まった値 (14.3) をそのまま使う．$G^4$ では自由な定数は無い．
+
+**結果**（質量 $1.3,0.7$，$r'=1$；$G^2$，$G^3$ は以前の結果の再現）：
+
+| | 残差 | 大きさの目安 | 自由な定数 |
+|---|---|---|---|
+| $G^2$：$c^{-2},c^{-4},c^{-6}$ | $8.9\times10^{-16}$，$1.0\times10^{-15}$，$5.0\times10^{-16}$ | $2.1$，$0.50$，$0.15$ | 0 |
+| $G^3$：$c^{-4}$，$c^{-6}$ | $5.5\times10^{-14}$，$2.0\times10^{-14}$ | $10$，$3.9$ | 2（$\beta_1,\beta_2$） |
+| $G^4$：$c^0,c^{-2},c^{-4}$（$\boldsymbol a_4=0$：下の次数どうしの整合） | $0$ | — | 0 |
+| $G^4$：$c^{-6}$（3PN） | $5.9\times10^{-14}$ | $37$ | 0 |
+| 同，ずらしを入れる前 | $7.3$ | | |
+| $G^4$ の極の部分 | $1.5\times10^{-15}$ | $4.7$ | |
+
+**定数の整合**．診断として $G^4$ で $\beta_1,\beta_2,c_0$ を 3 つとも自由にして当てはめると階数は 2 で，決まるのは
+
+$$
+c_0=1.5000000000,\qquad m_1^2\beta_1-m_2^2\beta_2=-0.9342857143
+$$
+
+である．前者は自前で導いた $\frac32$，後者は $G^3$ で決まった $\beta_a$ から計算した値 $-0.9342857143$ と一致する．$G^4$ で $\beta_1,\beta_2$ の 1 つの組合せしか決まらないのは次の理由による．ずらし $\boldsymbol\xi_a=\lambda_a\boldsymbol a_a^{\rm N}$（$\lambda_a=G^2m_a^2\beta_a$）が Newton の運動方程式に与える変化の静的な部分は，$\boldsymbol N=\boldsymbol n/r^2$ として，粒子 1 について
+
+$$
+-m_1\ddot{\boldsymbol\xi}_1+\frac{\partial\boldsymbol F_1}{\partial\boldsymbol d}(\boldsymbol\xi_1-\boldsymbol\xi_2)
+=\big[-\lambda_1(m_1+m_2)+\lambda_1m_2+\lambda_2m_1\big]G^2m_1m_2\,(\partial\boldsymbol N\cdot\boldsymbol N)
+=G^2m_1^2m_2(\lambda_2-\lambda_1)\,(\partial\boldsymbol N\cdot\boldsymbol N)
+$$
+
+（$\boldsymbol\xi_1=-\lambda_1Gm_2\boldsymbol N$，$\boldsymbol\xi_2=\lambda_2Gm_1\boldsymbol N$，$\ddot{\boldsymbol\xi}_1$ の静的な部分は $-\lambda_1Gm_2\,\partial\boldsymbol N\cdot(\boldsymbol a_1-\boldsymbol a_2)=\lambda_1G^2m_2(m_1+m_2)\partial\boldsymbol N\cdot\boldsymbol N$）で，$\lambda_1=\lambda_2$ のとき 0 になる．すなわち $m_1^2\beta_1=m_2^2\beta_2$ の方向は $G^4$ の静的な運動方程式を変えない．
+
+**この照合が検査するもの**．(16.6) の $-\frac38$ と $-6$；$G^3$ の部分（(9.7)，(12.7)，極と対数）の 1 次の応答；$G^2$ の部分の 2 次の応答（$G^2$ の 3PN で加速度について 2 次の項はここで初めて効く）；$G^1$ の部分の 3 次の応答．これで 2 体の 3PN の Fokker ラグランジアン（$G^1$–$G^4$）は，次元正則化の極とずらしを含めて，文献の運動方程式（式 (339)）と全次数で一致した．自由な定数はゲージ定数 $r'_1,r'_2$ に対応する $\beta_1,\beta_2$ だけである．
+
+## 18. 次の手順
+
+済んだもの：2 体の 3PN の全部の部分（$G^1$–$G^4$）と，その運動方程式での照合（§14，§17）；検査の検出力の測定（§15）；結果の保管庫；自動生成の計算系（§16，静的な部分）と任意のループ数の還元（§16.1）．
+
+1. **自動生成の計算系の時間微分**（速度・加速度に依存する項）．§12 の 3PN の結果 (12.7) と §8，§9 の結果を再現することを受入条件にする．3 体の項の計算の土台になる．
+2. **3 体の項**．$G^2$ の 3 体項（3PN），$G^3$，$G^4$ の 3 体項．外点が 3 個の積分は 2 点積分の還元（§16.1）に乗らないので，積分で定義された関数として誤差評価つきで数値評価する．
+3. 3 体の 3PN の運動方程式（次数低下），保存量，Pythagoras の 3 体問題の軌道の図．

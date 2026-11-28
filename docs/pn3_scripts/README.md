@@ -25,7 +25,8 @@
 | `feyn_g3.py W sector out.pkl` | $G^3m_a^2m_b^2$ の全部の図．`W` = 0 が静的な項，2 が 3PN．`sector` は残す外部ベクトル（`va,aa`，`vb,ab`，`va,vb`）．$d=3+j\delta$ の 3 点で数値評価 | §12.2–12.3 |
 | `g3_22.py vaaa.pkl vbab.pkl vavb.pkl [out.pkl]` | 3 つの部分の組み立てと受入検査（極，実数性，静的な値，重複，入れ替え対称性，Lorentz 不変性）．全部通ったときだけ保存（`accepted/g3_m2m2.json`） | §12.3 |
 | `boost_check.py [G1 G2 G3]` | Lorentz 不変性の検査（ブーストによる変分の一般化 Euler–Lagrange 式が 0） | §13 |
-| `g3_eom_check.py [rp0 [seed [m1 m2]]]` | $G^3$ の全部の部分を Living Review 式 (339) と照合（既知の解を Euler–Lagrange 式に代入．約 9 分） | §14 |
+| `eom_check.py K [rp0 [seed [m1 m2]]]` | $G^K$ の部分を Living Review 式 (339) と照合（既知の解を Euler–Lagrange 式に代入．応答の項を機械的に生成．$K=3$ で $\beta_a$ を決め，$K=4$ は定数なし．各 20 分程度） | §14，§17 |
+| `onshell.py` | 式 (339) の解のジェットを $G$ と $1/c^2$ について摂動的に生成（書き写し `lrr339.py` を記号で評価して係数関数に分解） | §17 |
 | `detect.py [transverse]` | 検査の検出力：候補の構造の空間で各検査の核を求め，どの検査にも見えない方向を数える（約 20 分） | §15 |
 | `registry.py` | 受入検査を通った結果の保管庫（`accepted/`）．`python3 registry.py` で一覧と，生成コードが変わった項目の表示 | §15 |
 | `auto.py Na Nb [kmax [ibp\|kite]]` | 自動生成の計算系：任意次数の頂点・質点の頂点・高次の場・図の和を定義から生成（静的な部分） | §16 |
