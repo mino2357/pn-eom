@@ -1,56 +1,61 @@
 // Dormand–Prince method 4(5)
+//
+// Generic over the number type T (f64, double-double, multiple precision).  The Butcher coefficients are formed as
+// T::ratio(p, q), i.e. rounded to the precision of T; for f64 the operations and their order are those of the original
+// double-precision code.
+use crate::num_core::real::Real;
 use crate::SmpVector;
 
-pub struct DOP54 {
+pub struct DOP54<T = f64> {
     // deltaT
-    dt: f64,
+    dt: T,
     abs_tol: f64,
     // c: Butcher tableau
     // c1: T,
-    c2: f64,
-    c3: f64,
-    c4: f64,
-    c5: f64,
-    c6: f64,
-    c7: f64,
+    c2: T,
+    c3: T,
+    c4: T,
+    c5: T,
+    c6: T,
+    c7: T,
     // A: Butcher tableau
-    a21: f64,
-    a31: f64,
-    a32: f64,
-    a41: f64,
-    a42: f64,
-    a43: f64,
-    a51: f64,
-    a52: f64,
-    a53: f64,
-    a54: f64,
-    a61: f64,
-    a62: f64,
-    a63: f64,
-    a64: f64,
-    a65: f64,
-    a71: f64,
-    a72: f64,
-    a73: f64,
-    a74: f64,
-    a75: f64,
-    a76: f64,
+    a21: T,
+    a31: T,
+    a32: T,
+    a41: T,
+    a42: T,
+    a43: T,
+    a51: T,
+    a52: T,
+    a53: T,
+    a54: T,
+    a61: T,
+    a62: T,
+    a63: T,
+    a64: T,
+    a65: T,
+    a71: T,
+    a72: T,
+    a73: T,
+    a74: T,
+    a75: T,
+    a76: T,
     // b1: Butcher tableau
-    b11: f64,
-    b12: f64,
-    b13: f64,
-    b14: f64,
-    b15: f64,
-    b16: f64,
-    b17: f64,
+    b11: T,
+    b12: T,
+    b13: T,
+    b14: T,
+    b15: T,
+    b16: T,
+    b17: T,
     // b1: Butcher tableau
-    b21: f64,
-    b22: f64,
-    b23: f64,
-    b24: f64,
-    b25: f64,
-    b26: f64,
-    b27: f64,
+    b21: T,
+    b22: T,
+    b23: T,
+    b24: T,
+    b25: T,
+    b26: T,
+    b27: T,
     // dt scale factor
     dt_scale_up_factor: f64,
     dt_scale_down_factor: f64,
@@ -62,64 +67,64 @@ pub struct DOP54 {
     num_steps: i64,
 }
 
-impl DOP54 {
+impl<T: Real> DOP54<T> {
     #[allow(dead_code)]
     pub fn new(
-        dt1: f64,
+        dt1: T,
         dt_max1: f64,
         abs_tol1: f64,
         dt_scale_up_factor1: f64,
         dt_sale_down_factor1: f64,
-    ) -> DOP54 {
+    ) -> DOP54<T> {
         DOP54 {
             // c: Butcher tableau
             dt: dt1,
             abs_tol: abs_tol1,
-            //c1: 0.0,
-            c2: 1.0 / 5.0,
-            c3: 3.0 / 10.0,
-            c4: 4.0 / 5.0,
-            c5: 8.0 / 9.0,
-            c6: 1.0,
-            c7: 1.0,
+            //c1: T::int(0),
+            c2: T::ratio(1, 5),
+            c3: T::ratio(3, 10),
+            c4: T::ratio(4, 5),
+            c5: T::ratio(8, 9),
+            c6: T::int(1),
+            c7: T::int(1),
             // A: Butcher tableau
-            a21: 1.0 / 5.0,
-            a31: 3.0 / 40.0,
-            a32: 9.0 / 40.0,
-            a41: 44.0 / 45.0,
-            a42: -56.0 / 15.0,
-            a43: 32.0 / 9.0,
-            a51: 19372.0 / 6561.0,
-            a52: -25360.0 / 2187.0,
-            a53: 64448.0 / 6561.0,
-            a54: -212.0 / 729.0,
-            a61: 9017.0 / 3168.0,
-            a62: -355.0 / 33.0,
-            a63: 46732.0 / 5247.0,
-            a64: 49.0 / 176.0,
-            a65: -5103.0 / 18656.0,
-            a71: 35.0 / 384.0,
-            a72: 0.0,
-            a73: 500.0 / 1113.0,
-            a74: 125.0 / 192.0,
-            a75: -2187.0 / 6784.0,
-            a76: 11.0 / 84.0,
+            a21: T::ratio(1, 5),
+            a31: T::ratio(3, 40),
+            a32: T::ratio(9, 40),
+            a41: T::ratio(44, 45),
+            a42: T::ratio(-56, 15),
+            a43: T::ratio(32, 9),
+            a51: T::ratio(19372, 6561),
+            a52: T::ratio(-25360, 2187),
+            a53: T::ratio(64448, 6561),
+            a54: T::ratio(-212, 729),
+            a61: T::ratio(9017, 3168),
+            a62: T::ratio(-355, 33),
+            a63: T::ratio(46732, 5247),
+            a64: T::ratio(49, 176),
+            a65: T::ratio(-5103, 18656),
+            a71: T::ratio(35, 384),
+            a72: T::int(0),
+            a73: T::ratio(500, 1113),
+            a74: T::ratio(125, 192),
+            a75: T::ratio(-2187, 6784),
+            a76: T::ratio(11, 84),
             // b1: Butcher tableau
-            b11: 35.0 / 384.0,
-            b12: 0.0,
-            b13: 500.0 / 1113.0,
-            b14: 125.0 / 192.0,
-            b15: -2187.0 / 6784.0,
-            b16: 11.0 / 84.0,
-            b17: 0.0,
+            b11: T::ratio(35, 384),
+            b12: T::int(0),
+            b13: T::ratio(500, 1113),
+            b14: T::ratio(125, 192),
+            b15: T::ratio(-2187, 6784),
+            b16: T::ratio(11, 84),
+            b17: T::int(0),
             // b1: Butcher tableau
-            b21: 5179.0 / 57600.0,
-            b22: 0.0,
-            b23: 7571.0 / 16695.0,
-            b24: 393.0 / 640.0,
-            b25: -92097.0 / 339200.0,
-            b26: 187.0 / 2100.0,
-            b27: 1.0 / 40.0,
+            b21: T::ratio(5179, 57600),
+            b22: T::int(0),
+            b23: T::ratio(7571, 16695),
+            b24: T::ratio(393, 640),
+            b25: T::ratio(-92097, 339200),
+            b26: T::ratio(187, 2100),
+            b27: T::ratio(1, 40),
             // dt scale factor
             dt_scale_down_factor: dt_sale_down_factor1,
             dt_scale_up_factor: dt_scale_up_factor1,
@@ -135,61 +140,61 @@ impl DOP54 {
     #[inline(always)]
     pub fn solve_5th_order(
         &self,
-        func: impl Fn(&SmpVector) -> SmpVector,
-        x: &SmpVector,
-    ) -> SmpVector {
+        func: impl Fn(&SmpVector<T>) -> SmpVector<T>,
+        x: &SmpVector<T>,
+    ) -> SmpVector<T> {
         // 1
-        let k1 = self.dt * &func(x);
+        let k1 = func(x).scale(&self.dt);
         // 2
-        let t21 = self.a21 * &k1;
+        let t21 = k1.scale(&self.a21);
         let mut t22 = x + &t21;
-        t22.time = x.time + self.c2 * self.dt;
-        let k2 = self.dt * &func(&t22);
+        t22.time = x.time.clone() + self.c2.clone() * self.dt.clone();
+        let k2 = func(&t22).scale(&self.dt);
         // 3
-        let t31 = &(self.a31 * &k1) + &(self.a32 * &k2);
+        let t31 = &k1.scale(&self.a31) + &k2.scale(&self.a32);
         let mut t32 = x + &t31;
-        t32.time = x.time + self.c3 * self.dt;
-        let k3 = self.dt * &func(&t32);
+        t32.time = x.time.clone() + self.c3.clone() * self.dt.clone();
+        let k3 = func(&t32).scale(&self.dt);
         // 4
-        let t41 = &(self.a41 * &k1) + &(self.a42 * &k2);
-        let t42 = &t41 + &(self.a43 * &k3);
+        let t41 = &k1.scale(&self.a41) + &k2.scale(&self.a42);
+        let t42 = &t41 + &k3.scale(&self.a43);
         let mut t45 = x + &t42;
-        t45.time = x.time + self.c4 * self.dt;
-        let k4 = self.dt * &func(&t45);
+        t45.time = x.time.clone() + self.c4.clone() * self.dt.clone();
+        let k4 = func(&t45).scale(&self.dt);
         // 5
-        let t51 = &(self.a51 * &k1) + &(self.a52 * &k2);
-        let t52 = &t51 + &(self.a53 * &k3);
-        let t53 = &t52 + &(self.a54 * &k4);
+        let t51 = &k1.scale(&self.a51) + &k2.scale(&self.a52);
+        let t52 = &t51 + &k3.scale(&self.a53);
+        let t53 = &t52 + &k4.scale(&self.a54);
         let mut t54 = x + &t53;
-        t54.time = x.time + self.c5 * self.dt;
-        let k5 = self.dt * &func(&t54);
+        t54.time = x.time.clone() + self.c5.clone() * self.dt.clone();
+        let k5 = func(&t54).scale(&self.dt);
         // 6
-        let t61 = &(self.a61 * &k1) + &(self.a62 * &k2);
-        let t62 = &t61 + &(self.a63 * &k3);
-        let t63 = &t62 + &(self.a64 * &k4);
-        let t64 = &t63 + &(self.a65 * &k5);
+        let t61 = &k1.scale(&self.a61) + &k2.scale(&self.a62);
+        let t62 = &t61 + &k3.scale(&self.a63);
+        let t63 = &t62 + &k4.scale(&self.a64);
+        let t64 = &t63 + &k5.scale(&self.a65);
         let mut t65 = x + &t64;
-        t65.time = x.time + self.c6 * self.dt;
-        let k6 = self.dt * &func(&t65);
+        t65.time = x.time.clone() + self.c6.clone() * self.dt.clone();
+        let k6 = func(&t65).scale(&self.dt);
         // 7
-        let t71 = &(self.a71 * &k1) + &(self.a72 * &k2);
-        let t72 = &t71 + &(self.a73 * &k3);
-        let t73 = &t72 + &(self.a74 * &k4);
-        let t74 = &t73 + &(self.a75 * &k5);
-        let t75 = &t74 + &(self.a76 * &k6);
+        let t71 = &k1.scale(&self.a71) + &k2.scale(&self.a72);
+        let t72 = &t71 + &k3.scale(&self.a73);
+        let t73 = &t72 + &k4.scale(&self.a74);
+        let t74 = &t73 + &k5.scale(&self.a75);
+        let t75 = &t74 + &k6.scale(&self.a76);
         let mut t76 = x + &t75;
-        t76.time = x.time + self.c7 * self.dt;
-        let k7 = self.dt * &func(&t76);
+        t76.time = x.time.clone() + self.c7.clone() * self.dt.clone();
+        let k7 = func(&t76).scale(&self.dt);
         // 5th order sol.
-        let s1 = &(self.b11 * &k1) + &(self.b12 * &k2);
-        let s2 = &s1 + &(self.b13 * &k3);
-        let s3 = &s2 + &(self.b14 * &k4);
-        let s4 = &s3 + &(self.b15 * &k5);
-        let s5 = &s4 + &(self.b16 * &k6);
-        let s6 = &s5 + &(self.b17 * &k7);
+        let s1 = &k1.scale(&self.b11) + &k2.scale(&self.b12);
+        let s2 = &s1 + &k3.scale(&self.b13);
+        let s3 = &s2 + &k4.scale(&self.b14);
+        let s4 = &s3 + &k5.scale(&self.b15);
+        let s5 = &s4 + &k6.scale(&self.b16);
+        let s6 = &s5 + &k7.scale(&self.b17);
         //
         SmpVector {
-            time: self.dt + x.time,
+            time: self.dt.clone() + x.time.clone(),
             vec: (x + &s6).vec,
         }
     }
@@ -198,148 +203,148 @@ impl DOP54 {
     #[inline(always)]
     pub fn solve_4th_order(
         &self,
-        func: impl Fn(&SmpVector) -> SmpVector,
-        x: &SmpVector,
-    ) -> SmpVector {
+        func: impl Fn(&SmpVector<T>) -> SmpVector<T>,
+        x: &SmpVector<T>,
+    ) -> SmpVector<T> {
         // 1
-        let k1 = self.dt * &func(x);
+        let k1 = func(x).scale(&self.dt);
         // 2
-        let t21 = self.a21 * &k1;
+        let t21 = k1.scale(&self.a21);
         let mut t22 = x + &t21;
-        t22.time = x.time + self.c2 * self.dt;
-        let k2 = self.dt * &func(&t22);
+        t22.time = x.time.clone() + self.c2.clone() * self.dt.clone();
+        let k2 = func(&t22).scale(&self.dt);
         // 3
-        let t31 = &(self.a31 * &k1) + &(self.a32 * &k2);
+        let t31 = &k1.scale(&self.a31) + &k2.scale(&self.a32);
         let mut t32 = x + &t31;
-        t32.time = x.time + self.c3 * self.dt;
-        let k3 = self.dt * &func(&t32);
+        t32.time = x.time.clone() + self.c3.clone() * self.dt.clone();
+        let k3 = func(&t32).scale(&self.dt);
         // 4
-        let t41 = &(self.a41 * &k1) + &(self.a42 * &k2);
-        let t42 = &t41 + &(self.a43 * &k3);
+        let t41 = &k1.scale(&self.a41) + &k2.scale(&self.a42);
+        let t42 = &t41 + &k3.scale(&self.a43);
         let mut t43 = x + &t42;
-        t43.time = x.time + self.c4 * self.dt;
-        let k4 = self.dt * &func(&t43);
+        t43.time = x.time.clone() + self.c4.clone() * self.dt.clone();
+        let k4 = func(&t43).scale(&self.dt);
         // 5
-        let t51 = &(self.a51 * &k1) + &(self.a52 * &k2);
-        let t52 = &t51 + &(self.a53 * &k3);
-        let t53 = &t52 + &(self.a54 * &k4);
+        let t51 = &k1.scale(&self.a51) + &k2.scale(&self.a52);
+        let t52 = &t51 + &k3.scale(&self.a53);
+        let t53 = &t52 + &k4.scale(&self.a54);
         let mut t54 = x + &t53;
-        t54.time = x.time + self.c5 * self.dt;
-        let k5 = self.dt * &func(&t54);
+        t54.time = x.time.clone() + self.c5.clone() * self.dt.clone();
+        let k5 = func(&t54).scale(&self.dt);
         // 6
-        let t61 = &(self.a61 * &k1) + &(self.a62 * &k2);
-        let t62 = &t61 + &(self.a63 * &k3);
-        let t63 = &t62 + &(self.a64 * &k4);
-        let t64 = &t63 + &(self.a65 * &k5);
+        let t61 = &k1.scale(&self.a61) + &k2.scale(&self.a62);
+        let t62 = &t61 + &k3.scale(&self.a63);
+        let t63 = &t62 + &k4.scale(&self.a64);
+        let t64 = &t63 + &k5.scale(&self.a65);
         let mut t65 = x + &t64;
-        t65.time = x.time + self.c6 * self.dt;
-        let k6 = self.dt * &func(&t65);
+        t65.time = x.time.clone() + self.c6.clone() * self.dt.clone();
+        let k6 = func(&t65).scale(&self.dt);
         // 7
-        let t71 = &(self.a71 * &k1) + &(self.a72 * &k2);
-        let t72 = &t71 + &(self.a73 * &k3);
-        let t73 = &t72 + &(self.a74 * &k4);
-        let t74 = &t73 + &(self.a75 * &k5);
-        let t75 = &t74 + &(self.a76 * &k6);
+        let t71 = &k1.scale(&self.a71) + &k2.scale(&self.a72);
+        let t72 = &t71 + &k3.scale(&self.a73);
+        let t73 = &t72 + &k4.scale(&self.a74);
+        let t74 = &t73 + &k5.scale(&self.a75);
+        let t75 = &t74 + &k6.scale(&self.a76);
         let mut t76 = x + &t75;
-        t76.time = x.time + self.c7 * self.dt;
-        let k7 = self.dt * &func(&t76);
+        t76.time = x.time.clone() + self.c7.clone() * self.dt.clone();
+        let k7 = func(&t76).scale(&self.dt);
         // 5th order sol.
-        let s1 = &(self.b21 * &k1) + &(self.b22 * &k2);
-        let s2 = &s1 + &(self.b23 * &k3);
-        let s3 = &s2 + &(self.b24 * &k4);
-        let s4 = &s3 + &(self.b25 * &k5);
-        let s5 = &s4 + &(self.b26 * &k6);
-        let s6 = &s5 + &(self.b27 * &k7);
+        let s1 = &k1.scale(&self.b21) + &k2.scale(&self.b22);
+        let s2 = &s1 + &k3.scale(&self.b23);
+        let s3 = &s2 + &k4.scale(&self.b24);
+        let s4 = &s3 + &k5.scale(&self.b25);
+        let s5 = &s4 + &k6.scale(&self.b26);
+        let s6 = &s5 + &k7.scale(&self.b27);
         //
         SmpVector {
-            time: self.dt + x.time,
+            time: self.dt.clone() + x.time.clone(),
             vec: (x + &s6).vec,
         }
     }
 
     #[allow(dead_code)]
     #[inline(always)]
-    pub fn solve(&mut self, func: impl Fn(&SmpVector) -> SmpVector, x: &SmpVector) -> SmpVector {
+    pub fn solve(&mut self, func: impl Fn(&SmpVector<T>) -> SmpVector<T>, x: &SmpVector<T>) -> SmpVector<T> {
         // 1
-        let k1 = self.dt * &func(x);
+        let k1 = func(x).scale(&self.dt);
         // 2
-        let t21 = self.a21 * &k1;
+        let t21 = k1.scale(&self.a21);
         let mut t22 = x + &t21;
-        t22.time = x.time + self.c2 * self.dt;
-        let k2 = self.dt * &func(&t22);
+        t22.time = x.time.clone() + self.c2.clone() * self.dt.clone();
+        let k2 = func(&t22).scale(&self.dt);
         // 3
-        let t31 = &(self.a31 * &k1) + &(self.a32 * &k2);
+        let t31 = &k1.scale(&self.a31) + &k2.scale(&self.a32);
         let mut t32 = x + &t31;
-        t32.time = x.time + self.c3 * self.dt;
-        let k3 = self.dt * &func(&t32);
+        t32.time = x.time.clone() + self.c3.clone() * self.dt.clone();
+        let k3 = func(&t32).scale(&self.dt);
         // 4
-        let t41 = &(self.a41 * &k1) + &(self.a42 * &k2);
-        let t42 = &t41 + &(self.a43 * &k3);
+        let t41 = &k1.scale(&self.a41) + &k2.scale(&self.a42);
+        let t42 = &t41 + &k3.scale(&self.a43);
         let mut t45 = x + &t42;
-        t45.time = x.time + self.c4 * self.dt;
-        let k4 = self.dt * &func(&t45);
+        t45.time = x.time.clone() + self.c4.clone() * self.dt.clone();
+        let k4 = func(&t45).scale(&self.dt);
         // 5
-        let t51 = &(self.a51 * &k1) + &(self.a52 * &k2);
-        let t52 = &t51 + &(self.a53 * &k3);
-        let t53 = &t52 + &(self.a54 * &k4);
+        let t51 = &k1.scale(&self.a51) + &k2.scale(&self.a52);
+        let t52 = &t51 + &k3.scale(&self.a53);
+        let t53 = &t52 + &k4.scale(&self.a54);
         let mut t54 = x + &t53;
-        t54.time = x.time + self.c5 * self.dt;
-        let k5 = self.dt * &func(&t54);
+        t54.time = x.time.clone() + self.c5.clone() * self.dt.clone();
+        let k5 = func(&t54).scale(&self.dt);
         // 6
-        let t61 = &(self.a61 * &k1) + &(self.a62 * &k2);
-        let t62 = &t61 + &(self.a63 * &k3);
-        let t63 = &t62 + &(self.a64 * &k4);
-        let t64 = &t63 + &(self.a65 * &k5);
+        let t61 = &k1.scale(&self.a61) + &k2.scale(&self.a62);
+        let t62 = &t61 + &k3.scale(&self.a63);
+        let t63 = &t62 + &k4.scale(&self.a64);
+        let t64 = &t63 + &k5.scale(&self.a65);
         let mut t65 = x + &t64;
-        t65.time = x.time + self.c6 * self.dt;
-        let k6 = self.dt * &func(&t65);
+        t65.time = x.time.clone() + self.c6.clone() * self.dt.clone();
+        let k6 = func(&t65).scale(&self.dt);
         // 7
-        let t71 = &(self.a71 * &k1) + &(self.a72 * &k2);
-        let t72 = &t71 + &(self.a73 * &k3);
-        let t73 = &t72 + &(self.a74 * &k4);
-        let t74 = &t73 + &(self.a75 * &k5);
-        let t75 = &t74 + &(self.a76 * &k6);
+        let t71 = &k1.scale(&self.a71) + &k2.scale(&self.a72);
+        let t72 = &t71 + &k3.scale(&self.a73);
+        let t73 = &t72 + &k4.scale(&self.a74);
+        let t74 = &t73 + &k5.scale(&self.a75);
+        let t75 = &t74 + &k6.scale(&self.a76);
         let mut t76 = x + &t75;
-        t76.time = x.time + self.c7 * self.dt;
-        let k7 = self.dt * &func(&t76);
+        t76.time = x.time.clone() + self.c7.clone() * self.dt.clone();
+        let k7 = func(&t76).scale(&self.dt);
         // 4th order sol.
-        let s41 = &(self.b21 * &k1) + &(self.b22 * &k2);
-        let s42 = &s41 + &(self.b23 * &k3);
-        let s43 = &s42 + &(self.b24 * &k4);
-        let s44 = &s43 + &(self.b25 * &k5);
-        let s45 = &s44 + &(self.b26 * &k6);
-        let s46 = &s45 + &(self.b27 * &k7);
+        let s41 = &k1.scale(&self.b21) + &k2.scale(&self.b22);
+        let s42 = &s41 + &k3.scale(&self.b23);
+        let s43 = &s42 + &k4.scale(&self.b24);
+        let s44 = &s43 + &k5.scale(&self.b25);
+        let s45 = &s44 + &k6.scale(&self.b26);
+        let s46 = &s45 + &k7.scale(&self.b27);
         //
         let x_order_4 = SmpVector {
-            time: self.dt + x.time,
+            time: self.dt.clone() + x.time.clone(),
             vec: (x + &s46).vec,
         };
         // 5th order sol.
-        let s51 = &(self.b11 * &k1) + &(self.b12 * &k2);
-        let s52 = &s51 + &(self.b13 * &k3);
-        let s53 = &s52 + &(self.b14 * &k4);
-        let s54 = &s53 + &(self.b15 * &k5);
-        let s55 = &s54 + &(self.b16 * &k6);
-        let s56 = &s55 + &(self.b17 * &k7);
+        let s51 = &k1.scale(&self.b11) + &k2.scale(&self.b12);
+        let s52 = &s51 + &k3.scale(&self.b13);
+        let s53 = &s52 + &k4.scale(&self.b14);
+        let s54 = &s53 + &k5.scale(&self.b15);
+        let s55 = &s54 + &k6.scale(&self.b16);
+        let s56 = &s55 + &k7.scale(&self.b17);
         //
         let x_order_5 = SmpVector {
-            time: self.dt + x.time,
+            time: self.dt.clone() + x.time.clone(),
             vec: (x + &s56).vec,
         };
         // adaptive dt
-        let err_45 = (&x_order_5 - &x_order_4).norm();
+        let err_45 = (&x_order_5 - &x_order_4).norm().to_f64();
         //println!("{:.14}", self.num_dt_switch);
         if err_45 > self.abs_tol {
-            self.dt = self.dt_scale_down_factor
-                * self.dt
-                * (self.abs_tol / err_45).powf(1.0 / self.order);
+            self.dt = T::from_f64(self.dt_scale_down_factor)
+                * self.dt.clone()
+                * T::from_f64((self.abs_tol / err_45).powf(1.0 / self.order));
             self.num_dt_switch += 1;
             self.num_steps += 1;
             x.clone()
         } else {
-            self.dt *= self.dt_scale_up_factor;
-            if self.dt > self.dt_max {
-                self.dt = self.dt_max;
+            self.dt = self.dt.clone() * T::from_f64(self.dt_scale_up_factor);
+            if self.dt.to_f64() > self.dt_max {
+                self.dt = T::from_f64(self.dt_max);
             }
             self.num_steps += 1;
             x_order_5
@@ -362,16 +367,16 @@ impl DOP54 {
     #[inline(always)]
     pub fn solve_to_end_time(
         &mut self,
-        end_time: f64,
-        func: impl Fn(&SmpVector) -> SmpVector + 'static + Copy,
-        x: &SmpVector,
-    ) -> SmpVector {
+        end_time: T,
+        func: impl Fn(&SmpVector<T>) -> SmpVector<T> + Copy,
+        x: &SmpVector<T>,
+    ) -> SmpVector<T> {
         let mut _y_new = x.clone();
         let mut y_old = x.clone();
         loop {
             _y_new = self.solve(func, &y_old);
             if _y_new.time > end_time {
-                let to_end = end_time - y_old.time;
+                let to_end = end_time.clone() - y_old.time.clone();
                 self.set_delta_t(to_end);
                 _y_new = self.solve_5th_order(func, &y_old);
                 println!("{:.14} {:.14}", _y_new.time, _y_new.vec[0]);
@@ -383,13 +388,13 @@ impl DOP54 {
         _y_new
     }
 
-    pub fn set_delta_t(&mut self, dt: f64) {
+    pub fn set_delta_t(&mut self, dt: T) {
         self.dt = dt;
     }
 
     #[allow(dead_code)]
-    pub fn get_delta_t(&self) -> f64 {
-        self.dt
+    pub fn get_delta_t(&self) -> T {
+        self.dt.clone()
     }
 }
 
