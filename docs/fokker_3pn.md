@@ -14,9 +14,11 @@
 | $G^2$ の 2 体型の部分（§8） | 済（次元正則化．試験粒子極限と Living Review 式 (339) で検証） |
 | $G^n$ の $m_a^nm_b$ の部分の一般的な方法（§9），$G^3$ の $m_a^3m_b$，$G^4$ の $m_a^4m_b$ | 済（試験粒子極限で検証．$G^3$ の極は $G^2$ で決まるずらしと相殺） |
 | 2 ループ型の積分の道具（§10），運動量空間の計算系（§11） | 済（2PN の静的な積分，$G^2$ の 2PN までで検証） |
-| $G^3$ の $m_a^2m_b^2$（§12） | 済（静的な項は 2PN の値 3 を再現．3PN の項は式 (12.7)．極なし．Lorentz 不変性と部分どうしの重複で検査．Galilei 不変な係数の文献との照合は未） |
-| Lorentz 不変性による検査（§13），検査の仕組み（§14） | 済（$G^1$，$G^2$，$G^3$ の得られた部分すべてで合格） |
-| $G^2$ の 3 体項，$G^4$ の $m_a^3m_b^2$，$G^3$ 以上の運動方程式での全体の検証 | 未 |
+| $G^3$ の $m_a^2m_b^2$（§12） | 済（静的な項は 2PN の値 3 を再現．3PN の項は式 (12.7)．極なし） |
+| Lorentz 不変性による検査（§13） | 済（$G^1$，$G^2$，$G^3$ の得られた部分すべてで合格） |
+| $G^3$ の全体の照合（§14） | 済（Living Review 式 (339) の $G^3$ の項を 2PN，3PN で再現．未知数は世界線のずらしの定数だけ） |
+| 検査の仕組みと検出力の測定（§15） | 済（3PN の 2 体の $G^3$ までで，未検出は 3PN の運動方程式に効かない double zero の 2 方向だけ） |
+| $G^2$ の 3 体項，$G^4$ の部分（$m_a^3m_b^2$；$m_a^4m_b$ は §9.9），$G^4$ の運動方程式での照合 | 未 |
 
 記号は [`fokker_2pn.md`](fokker_2pn.md)，[`2pn_derivation.md`](2pn_derivation.md) と同じ．$h^{\alpha\beta}=\mathfrak g^{\alpha\beta}-\eta^{\alpha\beta}$，$\hat W=\hat W_{kk}$．
 
@@ -1118,7 +1120,7 @@ $$
 \end{aligned}\tag{12.6}
 $$
 
-を，正負の指数の組 432 通り（計 864 本）で数値的に確かめてある（§14 の単体検査 G）．
+を，正負の指数の組 432 通り（計 864 本）で数値的に確かめてある（§15 の単体検査 G）．
 
 （途中の誤り：はじめ「分子のある線を含まない輪の規則を使う」としていて，再帰が止まらなかった．上の停止性の議論のとおり，含む輪の規則でなければならない．）
 
@@ -1143,7 +1145,7 @@ $$
 =\text{（全微分）}-\frac{41\pi^2}{64}\,\frac{\boldsymbol n\cdot\boldsymbol a_{ab}}{r^2}
 $$
 
-である．$41\pi^2/64$ は 3PN の 2 体の運動方程式とエネルギーに現れる数（Living Review [1310.1528v6](https://arxiv.org/abs/1310.1528) 式 (339)，(340) の $G^3m_1^2m_2$，$G^3m_1m_2^2$ の項）と同じで，独立に再現された．有理数の部分の文献との照合は，$G^3$ の全部の部分を合わせた運動方程式で行う（§15）．
+である．$41\pi^2/64$ は 3PN の 2 体の運動方程式とエネルギーに現れる数（Living Review [1310.1528v6](https://arxiv.org/abs/1310.1528) 式 (339)，(340) の $G^3m_1^2m_2$，$G^3m_1m_2^2$ の項）と同じで，独立に再現された．有理数の部分を含む全体の照合は，$G^3$ の全部の部分を合わせた運動方程式で行う（§14）．
 
 **検査**（[`g3_22.py`](pn3_scripts/g3_22.py)．1 つでも不合格なら結果を採用しない）：
 
@@ -1156,7 +1158,7 @@ $$
 | $a\leftrightarrow b$ の入れ替え対称性（$\boldsymbol n\to-\boldsymbol n$） | 一致 |
 | Lorentz 不変性（§13）：$\{3/r^3,\ (12.7)\}$ | $6\times10^{-13}$（Galilei 部分だけでは 45） |
 
-(12.7) のうち $-\frac32\boldsymbol v_a\cdot\boldsymbol v_b-\frac92(\boldsymbol n\cdot\boldsymbol v_a)(\boldsymbol n\cdot\boldsymbol v_b)$ は Galilei 不変でない部分で，Lorentz 不変性が静的な項 $3/r^3$ から決める．$A,B,C$ は Galilei 不変な構造の係数で，Lorentz 不変性では検査されない（全微分の自由度を除いて 2 個の独立な数）．これらを直接検査するのは $\pi^2$ の部分の一致と，§15 の運動方程式での照合である．
+(12.7) のうち $-\frac32\boldsymbol v_a\cdot\boldsymbol v_b-\frac92(\boldsymbol n\cdot\boldsymbol v_a)(\boldsymbol n\cdot\boldsymbol v_b)$ は Galilei 不変でない部分で，Lorentz 不変性が静的な項 $3/r^3$ から決める．$A,B,C$ は Galilei 不変な構造の係数で，Lorentz 不変性では検査されない（全微分の自由度を除いて 2 個の独立な数）．これらを直接検査するのは §14 の運動方程式での照合である．
 
 ## 13. Lorentz 不変性による検査
 
@@ -1183,7 +1185,65 @@ $$
 
 検査できるのは (13.2) で下の次数と結びつく部分だけである．各次数の Galilei 不変な項（$\boldsymbol v_{ab}$，加速度だけで書ける項）は $\delta_{\rm Gal}$ で消えるので，この検査では見えない．たとえば (9.7) の $(347/36)(\boldsymbol n\cdot\boldsymbol a_a)/r^2$ と (12.7) の $A,B,C$ がそうである．
 
-## 14. 検査の仕組み
+## 14. $G^3$ の全体の照合：Living Review の運動方程式
+
+$G^3$ の 3 つの部分（$m_a^3m_b$：(9.6)，(9.7)；$m_a^2m_b^2$：$3/r^3$ と (12.7)；$m_am_b^3$：入れ替え）を合わせ，2 体の運動方程式（[1310.1528v6](https://arxiv.org/abs/1310.1528) 式 (339)）と照合する．§8.11 と同じく，既知の解を Euler–Lagrange 式に代入して $G$ と $x=1/c^2$ の次数ごとに 0 になることを見る．
+
+**$G^3$ の係数**．一般化された Euler–Lagrange 式を $E=E_0+GE_1+G^2E_2+G^3E_3$（$E_k$ は $G^k$ の部分のラグランジアンのもの），解の加速度を $\boldsymbol a=G\boldsymbol a_1+G^2\boldsymbol a_2+G^3\boldsymbol a_3$ とする．解に沿うジェット（$\boldsymbol y,\boldsymbol v$ と高階の時間微分）を $J(G)=J_0+GW_1+G^2W_2+\cdots$，$J_0=(\boldsymbol y,\boldsymbol v,0,0,\dots)$ と書く．自由粒子の部分は $E_0=-M(\boldsymbol v)\,\boldsymbol a$（$M=\partial^2L_0/\partial\boldsymbol v\partial\boldsymbol v$）で加速度について厳密に 1 次だから，$E(J(G))=0$ の $G^3$ の係数は
+
+$$
+R:=E_3(J_0)+dE_2(J_0)[W_1]+dE_1(J_0)[W_2]+\tfrac12d^2E_1(J_0)[W_1,W_1]-M\boldsymbol a_3=0 \tag{14.1}
+$$
+
+である（$dE[W]$ は $J$ についての方向微分）．$W_1,W_2$ は運動方程式 $\ddot{\boldsymbol y}=G\boldsymbol a_1+G^2\boldsymbol a_2$ の解を $\boldsymbol y=\boldsymbol y_0+\boldsymbol v_0t+G\boldsymbol y_1(t)+G^2\boldsymbol y_2(t)$ と展開して
+
+$$
+\ddot{\boldsymbol y}_1=\boldsymbol a_1(\boldsymbol y_0+\boldsymbol v_0t,\boldsymbol v_0),\qquad
+\ddot{\boldsymbol y}_2=\boldsymbol a_2(\boldsymbol y_0+\boldsymbol v_0t,\boldsymbol v_0)+\frac{\partial\boldsymbol a_1}{\partial\boldsymbol y}\boldsymbol y_1+\frac{\partial\boldsymbol a_1}{\partial\boldsymbol v}\dot{\boldsymbol y}_1 \tag{14.2}
+$$
+
+の右辺の $t=0$ での時間微分で与えられる（$W_k$ の第 $j$ 行が $\boldsymbol y_k^{(j)}(0)$）．時間微分は Taylor mode の自動微分で取る（入れ子の微分は階数について指数的に重いが，Taylor mode は線形）．(14.1) の各項はさらに $x$ の多項式で，$x^N$ の係数ごとに 0 でなければならない．$\boldsymbol a_k$ の $G^kx^n$ の係数は，式 (339) の 1 つの書き写し（`sims/two_body/lrr339.py`）を $G=1,2,3,4$ で評価して多項式の係数を解いて取り出す（書き写しを増やさない）．
+
+**次元正則化とずらし**．極をもつ部分は $L={\rm FINITE}+{\rm POLE}\,[\frac1\varepsilon-n\ln\tilde r]$（$\tilde r=r\bar q^{1/2}/\ell_0$，$n$ は $G$ のべき）の形である．式 (339) は世界線をずらした変数で書かれている：$\boldsymbol y^{\rm dr}_a=\boldsymbol y_a+\boldsymbol\xi_a$，
+
+$$
+\boldsymbol\xi_a=\frac{G^2m_a^2}{c^6}\,\kappa_a\,\boldsymbol a_a,\qquad\kappa_a=\frac{11}{3\varepsilon}+\beta_a .
+$$
+
+$\boldsymbol\xi$ の 1 次で $L[\boldsymbol y+\boldsymbol\xi]=L+\sum_a\boldsymbol\xi_a\cdot E_a^{\rm N}$，$E_a^{\rm N}=-m_a\boldsymbol a_a-Gm_am_b\frac{\boldsymbol n}{r^2}[1+\varepsilon(c_0-\ln\tilde r)]$（$d$ 次元の Newton の力．$c_0$ はポテンシャルの規格化で決まる定数）だから，ずらしは
+
+$$
+-\kappa_aG^2m_a^3a_a^2-\kappa_aG^3m_a^3m_b\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}\big[1+\varepsilon(c_0-\ln\tilde r)\big]
+$$
+
+を加える．$G^1$ の解の加速度も $d$ 次元では $\boldsymbol a^{\rm N}[1+\varepsilon(c_0-\ln\tilde r)]$ で，この $\varepsilon$ の部分が $G^2$ の極の項に掛かって有限の寄与を生む．以上から，(14.1) は
+
+- 極の部分：$R_{\rm pole}=E[L_3^{\rm pole}](J_0)+dE[L_2^{\rm pole}][W_1]$，$\ L_2^{\rm pole}=\sum m_a^2m_b\,{\rm POLE}^{(2)}-\frac{11}3\sum_am_a^3a_a^2$，$\ L_3^{\rm pole}=\sum m_a^3m_b\big({\rm POLE}^{(3)}-\frac{11}3\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}\big)$，
+- 有限部分：${\rm FINITE}-n\,{\rm POLE}\ln r$ による (14.1) の各項に，$+\frac{11}3E\big[\sum m_a^3m_b\frac{(\boldsymbol n\cdot\boldsymbol a_a)\ln r}{r^2}\big](J_0)$ と $dE[L_2^{\rm pole}][-\boldsymbol a^{\rm N}\ln r\ \text{のジェット}]$ を加えたものに，$\sum_aB_aR_a$ を足したもの．$B_a=\beta_a+\frac{11}3c_0$，$R_a=E\big[-m_a^3m_b\frac{\boldsymbol n\cdot\boldsymbol a_a}{r^2}\big](J_0)+dE[-m_a^3a_a^2][W_1]$
+
+に分かれる（$\ell_0/\bar q^{1/2}=1$ の単位）．未知数は定数 $B_1,B_2$ だけで，これは式 (339) のゲージ定数 $r'_1,r'_2$ に対応する．$B_a$ を最小二乗で決め，残りの成分が 0 になることを見る．
+
+**結果**（[`g3_eom_check.py`](pn3_scripts/g3_eom_check.py)．質量 $1.3,0.7$，乱数の $\boldsymbol y,\boldsymbol v$；(14.1) は 6 成分）：
+
+| | 残差 | 大きさの目安（$M\boldsymbol a_3$） |
+|---|---|---|
+| $G^3c^0$，$G^3c^{-2}$（$\boldsymbol a_3=0$：下の次数どうしの整合） | $2\times10^{-16}$，$4\times10^{-15}$ | — |
+| $G^3c^{-4}$（2PN） | $1.1\times10^{-13}$ | $10$ |
+| $G^3c^{-6}$（3PN），$B_a$ を決めたあと | $4.2\times10^{-13}$ | $3.9$ |
+| 同，$B_a$ を入れる前 | $1.3$ | |
+| 極の部分 $R_{\rm pole}$ | $2.1\times10^{-15}$ | $0.73$ |
+
+別の配置（質量 $0.4,2.3$，別の乱数の点，$r'=0.6$）でも 3PN の残差は $7\times10^{-14}$（目安 $1.7$），極の部分は $1.7\times10^{-15}$ であった．決まった定数は $r'=1$ で $B_1=B_2=-6.278571428574$，$r'=2$ で $-11.361650752676$ で，3 つの実行すべてで
+
+$$
+B_a=-\frac{11}3\Big[2\ln\frac{r'_a\bar q^{1/2}}{\ell_0}+\frac32+\frac{327}{1540}\Big]
+$$
+
+と 12 桁一致する（$-\frac{11}3\cdot\frac{2637}{1540}=-6.2785714285714$）．2 つの粒子で同じ値になること，$r'$ への依存が $-\frac{22}3\ln r'$ であることは，$B_a$ を 2 個の独立な未知数として決めた結果として出ている．$327/1540$ は Blanchet–Damour–Esposito-Farèse（[gr-qc/0311052](https://arxiv.org/abs/gr-qc/0311052)）のずらしの定数として記憶している数と同じである（原論文はこの環境で確認できていない．$\frac32$ の部分は $c_0$ と $\boldsymbol\xi$ の定義の取り方に依存する）．
+
+これで $G^3$ の 3PN までの部分は，係数 1 つ 1 つ（(9.7) の $347/36$，(12.7) の $A,B,C$，対数の係数，$G^2$ の極の部分，$G^1$ の部分の 2 次の応答を含む）が文献の運動方程式と照合された．
+
+## 15. 検査の仕組み
 
 計算の誤りを後から探すのではなく，誤った結果が通らない構造にする．現在あるのは次の 2 層である．
 
@@ -1209,18 +1269,41 @@ $$
 3. 「有限部分は有理数」という検査は，許容誤差の範囲で必ず有理数近似が存在するので何も検査していなかった（実際の係数は $\pi^2$ を含む）．分母の上限を付けて意味のある検査にし，有理数でない係数は実数のまま持つ．
 4. 検査の側の誤り 3 件（多項式の当てはめの打ち切り誤差，$\Gamma(\delta)^2$ の定数項，試験用の被積分関数の指数）．
 
-3 と 4 は「検査そのものが正しく働いているか」を誰も検査していなかったことを示す．§15 の 1 はこれを機械的に測る仕組みである．
+3 と 4 は「検査そのものが正しく働いているか」を誰も検査していなかったことを示す．下の「検査の検出力」はこれを機械的に測る仕組みである．
+
+**検査の検出力**（[`detect.py`](pn3_scripts/detect.py)）．どの検査も $L$ について線形な汎関数である．そこで，結果をずらして検査を再実行する代わりに，次のようにして「どの検査がどの誤りを検出できるか」を測る．$G$ のべき・質量・PN 次数を固定した部分について，次元と重みの合う回転不変な単項式（$\boldsymbol n,\boldsymbol v,\boldsymbol a,\dot{\boldsymbol a},\ddot{\boldsymbol a}$ の内積の積に $r$ のべきを掛けたもの）を全部並べて候補の空間とする．係数の誤りはこの空間の元 $\sum\theta_is_i$ である．各検査 $C$ について行列 $C(s_i)$ を乱数の点（点ごとに質量も変える）で評価すると，その核が「検査 $C$ に見えない誤り」である．全微分はどの検査にも見えないが無害で，任意のジェットでの Euler–Lagrange 写像の核として数えられるから，
+
+$$
+\text{検査 }C\text{ に見えない物理的な方向の数}={\rm rank}(\text{off-shell の Euler–Lagrange 写像})-{\rm rank}(C).
+$$
+
+検査の汎関数：Lorentz 不変性 $s\mapsto{\rm EL}(\delta_{\rm Gal}s)$（下の次数があるものは $s\mapsto{\rm EL}(\delta_1s)$ も）；試験粒子極限 $s\mapsto{\rm EL}_b(s)$（$m_a^nm_b$ の項だけ，$a$ は等速）；運動方程式 $s\mapsto{\rm EL}(s)(J_0)$ と，$G$ の次の次数での $s\mapsto d{\rm EL}(s)[W_1]$．
+
+| 部分 | 独立な構造 | 全微分 | 物理的な方向 | Lorentz で未検出 | 試験粒子で未検出 | 運動方程式で未検出 | 全部で未検出 | 運動方程式なしで未検出 |
+|---|---|---|---|---|---|---|---|---|
+| $G^2m_a^2m_b$，1PN | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| $G^2m_a^2m_b$，2PN | 8 | 2 | 6 | 0 | 1 | 0 | 0 | 0 |
+| $G^3m_a^3m_b$，2PN | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| $G^3m_a^2m_b^2$，2PN | 1 | 0 | 1 | 0 | — | 0 | 0 | 0 |
+| $G^3m_a^3m_b$，3PN | 8 | 2 | 6 | 3 | 1 | 0 | 0 | 1 |
+| $G^3m_a^2m_b^2$，3PN | 5 | 1 | 4 | 2 | — | 0 | 0 | 2 |
+| $G^2m_a^2m_b$，3PN | 56 | 20 | 36 | 13 | 14 | 3 | 2 | 7 |
+
+読み取れること：
+
+- $G^3$ の 3PN は，§14 の運動方程式の照合を加える前は $m_a^3m_b$ に 1 方向，$m_a^2m_b^2$ に 2 方向の未検出が残っていた（(9.7) の $\boldsymbol n\cdot\boldsymbol a_a$ の項と，(12.7) の Galilei 不変な係数）．これは以前は判断で述べていたことで，いまは計算で出る．照合を加えたあとは 0 である．
+- $G^2$ の 3PN には全部の検査を合わせても 2 方向が残る．直接調べると（`detect.py transverse`），運動方程式の汎関数に見えない 3 方向は $\boldsymbol n$ に垂直な加速度の積 $a_{a\perp}^2$，$\boldsymbol a_{a\perp}\cdot\boldsymbol a_{b\perp}$，$a_{b\perp}^2$（$\boldsymbol a_\perp=\boldsymbol a-\boldsymbol n(\boldsymbol n\cdot\boldsymbol a)$）で，このうち $a_{b\perp}^2$ だけが試験粒子極限で見える．これらは Newton の解の上で 2 次で消える項（double zero）で，運動方程式には 4PN から効くので，3PN の運動方程式には影響しない．ラグランジアンそのものの係数としては，$G^2$ の部分を 2 つの独立な方法（§8 の 2 中心積分と §9 の 1 体の計量）で導いて任意のジェットで Euler–Lagrange 式を比べた照合（§9.6）だけが検査している．
+- 検査の側の誤りもこの計算で見つかった：はじめ試験粒子極限の汎関数に質量を入れ替えた項（$m_b^nm_a$）が混ざっていて，見えないはずの方向を検出できると数えていた．
 
 **方針**．結果の基準は「計算できること」（検査を通った評価器があること）で，初等関数で書けるかどうかは問わない．係数を有理数や $\pi^2$ の組合せに直すこと，回転不変な形に書き直すことは，ただで得られるときか検査として役に立つときだけ行う．初等関数にならない積分は，積分で定義された関数のまま誤差評価つきの数値評価器として持つ．
 
-## 15. 次の手順
+## 16. 次の手順
 
-仕組みを先に整える．
+仕組みを先に整える（検査の検出力の測定と $G^3$ の運動方程式の照合は済：§14，§15）．
 
-1. **検査の検出力の測定**．結果の各係数を故意にずらし，どの検査が不合格になるかを表にする．どの検査にも検出されない係数を「未検証」として自動的に列挙する．あわせて $G^3$ の全部の部分（$m_a^3m_b$，$m_a^2m_b^2$，$m_am_b^3$）を合わせた運動方程式を Living Review 式 (339) と照合する検査を加える（(9.7) の $347/36$ と (12.7) の $A,B,C$ を直接検査する）．
-2. **結果の登録の一本化**．受入検査を通った結果だけを，コードの hash とともに保管し，文書の表と他のスクリプトが読む係数をそこから生成する（手で貼ったデータ `g2_pair_data.py`，`onebody_data.py` をなくす）．
-3. **係数の型**．係数を $\mathbb Q(d)$ 上の多項式環の元として持ち，数でない記号が係数に入ることを型として不可能にする．
-4. **頂点の自動生成**．(8.8)，(12.3) を手で導く代わりに，作用密度の定義から任意の次数の頂点を生成する（$G^4$ の 5 点頂点に必要）．
-5. **図の和の自動生成**．場の方程式の逐次解を質量のラベル付きで機械的に展開し，部分ごとの図と係数の手書きをなくす．
+1. **結果の登録の一本化**．受入検査を通った結果だけを，コードの hash とともに保管し，文書の表と他のスクリプトが読む係数をそこから生成する（手で貼ったデータ `g2_pair_data.py`，`onebody_data.py` をなくす）．
+2. **係数の型**．係数を $\mathbb Q(d)$ 上の多項式環の元として持ち，数でない記号が係数に入ることを型として不可能にする．
+3. **頂点の自動生成**．(8.8)，(12.3) を手で導く代わりに，作用密度の定義から任意の次数の頂点を生成する（$G^4$ の 5 点頂点に必要）．
+4. **図の和の自動生成**．場の方程式の逐次解を質量のラベル付きで機械的に展開し，部分ごとの図と係数の手書きをなくす．
 
 そのあと：$G^4$ の $m_a^3m_b^2$，$G^2$ の 3 体項，3 体の高次の項（積分で定義された関数として）．

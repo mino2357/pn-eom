@@ -25,7 +25,9 @@
 | `feyn_g3.py W sector out.pkl` | $G^3m_a^2m_b^2$ の全部の図．`W` = 0 が静的な項，2 が 3PN．`sector` は残す外部ベクトル（`va,aa`，`vb,ab`，`va,vb`）．$d=3+j\delta$ の 3 点で数値評価 | §12.2–12.3 |
 | `g3_22.py vaaa.pkl vbab.pkl vavb.pkl [out.pkl]` | 3 つの部分の組み立てと受入検査（極，実数性，静的な値，重複，入れ替え対称性，Lorentz 不変性）．全部通ったときだけ保存（`accepted/g3_m2m2.json`） | §12.3 |
 | `boost_check.py [G1 G2 G3]` | Lorentz 不変性の検査（ブーストによる変分の一般化 Euler–Lagrange 式が 0） | §13 |
-| `verify_units.py` | 単体検査：各部品を，コードを共有しない総当たりの計算と照合（A–H） | §14 |
+| `g3_eom_check.py [rp0 [seed [m1 m2]]]` | $G^3$ の全部の部分を Living Review 式 (339) と照合（既知の解を Euler–Lagrange 式に代入．約 9 分） | §14 |
+| `detect.py [transverse]` | 検査の検出力：候補の構造の空間で各検査の核を求め，どの検査にも見えない方向を数える（約 20 分） | §15 |
+| `verify_units.py` | 単体検査：各部品を，コードを共有しない総当たりの計算と照合（A–H） | §15 |
 | `onebody_data.py` | `onebody_eval.py 3 8` の出力（$G^2m_a^2m_b$，$G^3m_a^3m_b$ の係数） | §9.7 |
 | `g2_pair_data.py` | `g2d.py 10` の出力（$G^2m_a^2m_b$ の係数，$c^{-2},c^{-4},c^{-6}$） | §8.9 |
 | `onebody.py` | 任意に動く 1 個の質点の計量を $G$ のべきで反復（$d=3+\varepsilon$，1 中心の関数の代数） | §9.2–9.3 |
