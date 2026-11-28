@@ -1496,13 +1496,15 @@ $$
 | 同，ずらしを入れる前 | $7.3$ | | |
 | $G^4$ の極の部分 | $1.5\times10^{-15}$ | $4.7$ | |
 
+別の配置（質量 $0.4,2.3$，別の乱数の点，$r'=0.6$）でも，$G^3$：$4.4\times10^{-15}$（2PN），$9.3\times10^{-15}$（3PN，目安 $1.7$）；$G^4$ の 3PN：$2.0\times10^{-14}$（目安 $6.0$，自由な定数なし），極の部分 $9\times10^{-16}$ であった（保管庫の `check_eom_G3_*`，`check_eom_G4_*`）．
+
 **定数の整合**．診断として $G^4$ で $\beta_1,\beta_2,c_0$ を 3 つとも自由にして当てはめると階数は 2 で，決まるのは
 
 $$
 c_0=1.5000000000,\qquad m_1^2\beta_1-m_2^2\beta_2=-0.9342857143
 $$
 
-である．前者は自前で導いた $\frac32$，後者は $G^3$ で決まった $\beta_a$ から計算した値 $-0.9342857143$ と一致する．$G^4$ で $\beta_1,\beta_2$ の 1 つの組合せしか決まらないのは次の理由による．ずらし $\boldsymbol\xi_a=\lambda_a\boldsymbol a_a^{\rm N}$（$\lambda_a=G^2m_a^2\beta_a$）が Newton の運動方程式に与える変化の静的な部分は，$\boldsymbol N=\boldsymbol n/r^2$ として，粒子 1 について
+である．前者は自前で導いた $\frac32$，後者は $G^3$ で決まった $\beta_a$ から計算した値 $-0.9342857143$ と一致する（別の配置でも $c_0=1.5000000000$，組合せは $-15.2231885375$ で両者一致）．$G^4$ で $\beta_1,\beta_2$ の 1 つの組合せしか決まらないのは次の理由による．ずらし $\boldsymbol\xi_a=\lambda_a\boldsymbol a_a^{\rm N}$（$\lambda_a=G^2m_a^2\beta_a$）が Newton の運動方程式に与える変化の静的な部分は，$\boldsymbol N=\boldsymbol n/r^2$ として，粒子 1 について
 
 $$
 -m_1\ddot{\boldsymbol\xi}_1+\frac{\partial\boldsymbol F_1}{\partial\boldsymbol d}(\boldsymbol\xi_1-\boldsymbol\xi_2)
