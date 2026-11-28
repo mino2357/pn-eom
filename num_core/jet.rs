@@ -28,9 +28,11 @@ impl<T: Field, const N: usize> Jet<T, N> {
     }
 }
 
+// The arithmetic is deliberately not inlined: the generated right-hand sides are single functions with some 15000
+// jet operations, and inlining every one of them makes the compiler take tens of minutes.
 impl<T: Field, const N: usize> Add for Jet<T, N> {
     type Output = Self;
-    #[inline(always)]
+    #[inline(never)]
     fn add(self, o: Self) -> Self {
         Jet {
             c: std::array::from_fn(|i| self.c[i].clone() + o.c[i].clone()),
@@ -40,7 +42,7 @@ impl<T: Field, const N: usize> Add for Jet<T, N> {
 
 impl<T: Field, const N: usize> Sub for Jet<T, N> {
     type Output = Self;
-    #[inline(always)]
+    #[inline(never)]
     fn sub(self, o: Self) -> Self {
         Jet {
             c: std::array::from_fn(|i| self.c[i].clone() - o.c[i].clone()),
@@ -50,7 +52,7 @@ impl<T: Field, const N: usize> Sub for Jet<T, N> {
 
 impl<T: Field, const N: usize> Neg for Jet<T, N> {
     type Output = Self;
-    #[inline(always)]
+    #[inline(never)]
     fn neg(self) -> Self {
         Jet {
             c: std::array::from_fn(|i| -self.c[i].clone()),
@@ -60,7 +62,7 @@ impl<T: Field, const N: usize> Neg for Jet<T, N> {
 
 impl<T: Field, const N: usize> Mul for Jet<T, N> {
     type Output = Self;
-    #[inline(always)]
+    #[inline(never)]
     fn mul(self, o: Self) -> Self {
         Jet {
             c: std::array::from_fn(|k| {
@@ -76,7 +78,7 @@ impl<T: Field, const N: usize> Mul for Jet<T, N> {
 
 impl<T: Field, const N: usize> Div for Jet<T, N> {
     type Output = Self;
-    #[inline(always)]
+    #[inline(never)]
     fn div(self, o: Self) -> Self {
         // q o = self  =>  q_k = (self_k - sum_{i<k} q_i o_{k-i}) / o_0
         let inv = T::one() / o.c[0].clone();
@@ -93,12 +95,12 @@ impl<T: Field, const N: usize> Div for Jet<T, N> {
 }
 
 impl<T: Field, const N: usize> Field for Jet<T, N> {
-    #[inline(always)]
+    #[inline(never)]
     fn from_f64(x: f64) -> Self {
         Jet::constant(T::from_f64(x))
     }
 
-    #[inline(always)]
+    #[inline(never)]
     fn sqrt(&self) -> Self {
         // s^2 = self  =>  s_k = (self_k - sum_{0<i<k} s_i s_{k-i}) / (2 s_0)
         let s0 = self.c[0].sqrt();
@@ -115,7 +117,7 @@ impl<T: Field, const N: usize> Field for Jet<T, N> {
         Jet { c: s }
     }
 
-    #[inline(always)]
+    #[inline(never)]
     fn ln(&self) -> Self {
         // l' = self'/self  =>  k l_k self_0 = k self_k - sum_{0<i<k} i l_i self_{k-i}
         let inv = T::one() / self.c[0].clone();
@@ -131,17 +133,17 @@ impl<T: Field, const N: usize> Field for Jet<T, N> {
         Jet { c: l }
     }
 
-    #[inline(always)]
+    #[inline(never)]
     fn pi() -> Self {
         Jet::constant(T::pi())
     }
 
-    #[inline(always)]
+    #[inline(never)]
     fn ratio(p: i64, q: i64) -> Self {
         Jet::constant(T::ratio(p, q))
     }
 
-    #[inline(always)]
+    #[inline(never)]
     fn mul_ratio(&self, p: i64, q: i64) -> Self {
         Jet {
             c: std::array::from_fn(|i| self.c[i].mul_ratio(p, q)),

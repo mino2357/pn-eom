@@ -1,0 +1,235 @@
+// Pythagorean three-body problem (G = 1, masses 3, 4, 5 at rest at the vertices of a 3-4-5 triangle):
+// long-time integration with Newtonian gravity, 1PN, 2PN (and 2PN + two-body 3PN terms).
+//
+//   cargo run --release --bin pyth -- --model 2pn --c 3000 --type dd --method gbs --tol 1e-22 --tend 100 --out run/c3000_2pn
+//
+// Options (defaults in brackets):
+//   --model  N | 1pn | 2pn | 3pn-pair | pair1 | pair2   [N]     3pn-pair = 2PN + two-body 3PN terms (incomplete 3PN)
+//   --c      speed of light (G = 1 units)                        required unless the model is N
+//   --type   f64 | dd | mp                              [dd]    mp: --digits decimal digits [100]
+//   --method gbs | dop54 | rkf78 | dp87 | verner98 | feagin108 | feagin1210 | feagin1412   [gbs]
+//   --tol    relative and absolute tolerance per step   [1e-22]
+//   --tend   end time [100],  --dt-out  spacing of the checkpoints [0.0625]
+//   --dy i:delta   add delta to component i (0..8) of the initial positions (for sensitivity studies)
+//   --out    prefix of the output files; without it only the summary is printed
+//   --ref file.dat   compare the final state with the checkpoint of the same time in another run (in the number type
+//                    of this run) and print the largest position and velocity differences
+//
+// Output files:
+//   <out>.dat    checkpoints at multiples of dt-out, all digits of the number type:  t  y(9)  v(9)
+//   <out>.orb    points for plotting (double precision): accepted steps subdivided by quintic Hermite interpolation
+//   <out>.steps  one line per accepted step:  t  dt  r01  r02  r12  vmax  (E - E0)/|E0|
+use pn_eom::num_core::dd::DD;
+use pn_eom::num_core::mp::Mp;
+use pn_eom::num_core::real::Real;
+use pn_eom::num_core::solver::Solver;
+use pn_eom::pn::{Model, System};
+use pn_eom::SmpVector;
+use std::collections::HashMap;
+use std::fs::File;
+use std::io::{BufWriter, Write};
+use std::time::Instant;
+
+struct Opt {
+    model: Model,
+    c: Option<f64>,
+    method: String,
+    tol: f64,
+    tend: f64,
+    dt_out: f64,
+    out: Option<String>,
+    dy: Vec<(usize, String)>,
+    reference: Option<String>,
+}
+
+// quintic Hermite interpolation from position, velocity, acceleration at both ends of a step (s in 0..1)
+fn hermite5(s: f64, h: f64, p0: f64, v0: f64, a0: f64, p1: f64, v1: f64, a1: f64) -> f64 {
+    let (s2, s3) = (s * s, s * s * s);
+    let (s4, s5) = (s3 * s, s3 * s2);
+    let h00 = 1.0 - 10.0 * s3 + 15.0 * s4 - 6.0 * s5;
+    let h01 = s - 6.0 * s3 + 8.0 * s4 - 3.0 * s5;
+    let h02 = 0.5 * s2 - 1.5 * s3 + 1.5 * s4 - 0.5 * s5;
+    let h10 = 10.0 * s3 - 15.0 * s4 + 6.0 * s5;
+    let h11 = -4.0 * s3 + 7.0 * s4 - 3.0 * s5;
+    let h12 = 0.5 * s3 - s4 + 0.5 * s5;
+    h00 * p0 + h01 * h * v0 + h02 * h * h * a0 + h10 * p1 + h11 * h * v1 + h12 * h * h * a1
+}
+
+fn run<T: Real>(o: &Opt) {
+    let int = |k: i64| T::int(k);
+    let m = vec![int(3), int(4), int(5)];
+    let mut y0: Vec<T> = [1, 3, 0, -2, -1, 0, 1, -1, 0].iter().map(|k| int(*k)).collect();
+    for (i, d) in &o.dy {
+        y0[*i] = y0[*i].clone() + T::parse_decimal(d);
+    }
+    let mut state = y0;
+    state.extend((0..9).map(|_| T::zero()));
+    let sys: System<T> = System::new(m, T::one(), o.c.map(T::from_f64), o.model);
+    let rhs = |x: &SmpVector<T>| sys.rhs(x);
+    let energy = |x: &SmpVector<T>| sys.energy(&x.vec[..9], &x.vec[9..]);
+
+    let mut files = o.out.as_ref().map(|p| {
+        if let Some(dir) = std::path::Path::new(p).parent() {
+            std::fs::create_dir_all(dir).ok();
+        }
+        let mk = |ext: &str| BufWriter::new(File::create(format!("{}.{}", p, ext)).expect("cannot create output file"));
+        (mk("dat"), mk("orb"), mk("steps"))
+    });
+    let header = format!(
+        "# Pythagorean problem: model {:?}, c = {:?}, numbers {}, method {}, tol {:e}",
+        o.model, o.c, T::type_name(), o.method, o.tol
+    );
+    if let Some((dat, orb, steps)) = files.as_mut() {
+        writeln!(dat, "{}\n# t  y(9)  v(9)", header).unwrap();
+        writeln!(orb, "{}\n# t  x0 y0  x1 y1  x2 y2", header).unwrap();
+        writeln!(steps, "{}\n# t  dt  r01  r02  r12  vmax  (E-E0)/|E0|", header).unwrap();
+    }
+
+    let mut x = SmpVector::from_parts(T::zero(), state);
+    let e0 = energy(&x);
+    let mut solver: Solver<T> = Solver::new(&o.method, T::from_f64(1.0e-3), 1.0, o.tol, o.tol);
+    let pairs = [(0usize, 1usize), (0, 2), (1, 2)];
+    let mut rmin = [(f64::INFINITY, 0.0f64); 3];
+    let mut vmax = (0.0f64, 0.0f64);
+    let mut de_max = 0.0f64;
+    let mut stopped: Option<String> = None;
+    let write_dat = |dat: &mut BufWriter<File>, x: &SmpVector<T>| {
+        let mut s = x.time.to_decimal();
+        for z in &x.vec {
+            s.push(' ');
+            s.push_str(&z.to_decimal());
+        }
+        writeln!(dat, "{}", s).unwrap();
+    };
+    if let Some((dat, _, _)) = files.as_mut() {
+        write_dat(dat, &x);
+    }
+    let t_start = Instant::now();
+    let n_out = (o.tend / o.dt_out).round() as i64;
+    let c_stop = o.c.unwrap_or(f64::INFINITY);
+    'outer: for k in 1..=n_out {
+        let t_next = T::from_f64(o.dt_out) * T::int(k);
+        x = solver.solve_to_end_time_with(t_next, rhs, &x, |old, new| {
+            if stopped.is_some() {
+                return;
+            }
+            let (f0, f1) = (rhs(old), rhs(new));
+            let g = |v: &SmpVector<T>| -> Vec<f64> { v.vec.iter().map(|z| z.to_f64()).collect() };
+            let (p0, p1, d0, d1) = (g(old), g(new), g(&f0), g(&f1));
+            let (t0, t1) = (old.time.to_f64(), new.time.to_f64());
+            let h = t1 - t0;
+            // subdivide so that no body moves more than 0.004 between plotted points
+            let speed = (0..3).map(|b| (p0[9 + 3 * b].hypot(p0[10 + 3 * b])).max(p1[9 + 3 * b].hypot(p1[10 + 3 * b]))).fold(0.0, f64::max);
+            let nsub = ((speed * h / 0.004).ceil() as usize).clamp(1, 400);
+            for j in 1..=nsub {
+                let s = j as f64 / nsub as f64;
+                let pos: Vec<f64> = (0..9).map(|i| hermite5(s, h, p0[i], p0[9 + i], d0[9 + i], p1[i], p1[9 + i], d1[9 + i])).collect();
+                for (q, (a, b)) in pairs.iter().enumerate() {
+                    let r = ((pos[3 * a] - pos[3 * b]).powi(2) + (pos[3 * a + 1] - pos[3 * b + 1]).powi(2) + (pos[3 * a + 2] - pos[3 * b + 2]).powi(2)).sqrt();
+                    if r < rmin[q].0 {
+                        rmin[q] = (r, t0 + s * h);
+                    }
+                }
+                if let Some((_, orb, _)) = files.as_mut() {
+                    writeln!(orb, "{:.10} {:.9e} {:.9e} {:.9e} {:.9e} {:.9e} {:.9e}", t0 + s * h, pos[0], pos[1], pos[3], pos[4], pos[6], pos[7]).unwrap();
+                }
+            }
+            let vm = (0..3).map(|b| (p1[9 + 3 * b].powi(2) + p1[10 + 3 * b].powi(2) + p1[11 + 3 * b].powi(2)).sqrt()).fold(0.0, f64::max);
+            if vm > vmax.0 {
+                vmax = (vm, t1);
+            }
+            let de = ((energy(new) - e0.clone()) / e0.abs()).to_f64();
+            de_max = de_max.max(de.abs());
+            if let Some((_, _, steps)) = files.as_mut() {
+                let r = |a: usize, b: usize| ((p1[3 * a] - p1[3 * b]).powi(2) + (p1[3 * a + 1] - p1[3 * b + 1]).powi(2) + (p1[3 * a + 2] - p1[3 * b + 2]).powi(2)).sqrt();
+                writeln!(steps, "{:.12} {:.4e} {:.6e} {:.6e} {:.6e} {:.6e} {:.4e}", t1, h, r(0, 1), r(0, 2), r(1, 2), vm, de).unwrap();
+            }
+            if vm >= c_stop {
+                stopped = Some(format!("a speed reached c at t = {:.6}", t1));
+            }
+        });
+        if let Some((dat, _, _)) = files.as_mut() {
+            write_dat(dat, &x);
+        }
+        if stopped.is_some() {
+            break 'outer;
+        }
+    }
+    println!("{}", header);
+    println!(
+        "  t_end = {:.4}{}  steps {} (rejected {})  rhs evaluations {}  wall time {:.1} s",
+        x.time.to_f64(),
+        stopped.map(|s| format!(" (STOPPED: {})", s)).unwrap_or_default(),
+        solver.get_num_of_steps(),
+        solver.get_num_of_dt_switch(),
+        solver.get_num_of_func(),
+        t_start.elapsed().as_secs_f64()
+    );
+    println!("  max |E - E0|/|E0| = {:.3e}   (E0 = {:.12})", de_max, e0.to_f64());
+    for (q, (a, b)) in pairs.iter().enumerate() {
+        println!("  closest approach of bodies {} and {} (masses {} and {}): r = {:.6e} at t = {:.6}", a, b, a + 3, b + 3, rmin[q].0, rmin[q].1);
+    }
+    println!("  largest speed {:.6} at t = {:.6}", vmax.0, vmax.1);
+    if let Some(path) = &o.reference {
+        let text = std::fs::read_to_string(path).expect("cannot read the reference file");
+        let mut found = false;
+        for line in text.lines().filter(|l| !l.starts_with('#')) {
+            let w: Vec<&str> = line.split_whitespace().collect();
+            if w.len() == 19 && (w[0].parse::<f64>().unwrap() - x.time.to_f64()).abs() < 1.0e-9 {
+                let d = |i: usize| (x.vec[i].clone() - T::parse_decimal(w[i + 1])).to_f64().abs();
+                let dp = (0..9).map(d).fold(0.0, f64::max);
+                let dv = (9..18).map(d).fold(0.0, f64::max);
+                println!("  difference from {}: positions {:.3e}, velocities {:.3e}", path, dp, dv);
+                found = true;
+            }
+        }
+        if !found {
+            println!("  no checkpoint at t = {} in {}", x.time.to_f64(), path);
+        }
+    }
+    println!("  final state: {}", x.vec.iter().map(|z| z.to_decimal()).collect::<Vec<_>>().join(" "));
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut kv: HashMap<String, String> = HashMap::new();
+    let mut dy: Vec<(usize, String)> = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        let key = args[i].trim_start_matches("--").to_string();
+        let val = args.get(i + 1).unwrap_or_else(|| panic!("missing value for --{}", key)).clone();
+        if key == "dy" {
+            let (a, b) = val.split_once(':').expect("--dy i:delta");
+            dy.push((a.parse().expect("component index"), b.to_string()));
+        } else {
+            kv.insert(key, val);
+        }
+        i += 2;
+    }
+    let get = |k: &str, d: &str| kv.get(k).cloned().unwrap_or_else(|| d.to_string());
+    let model = Model::parse(&get("model", "N"));
+    let c = kv.get("c").map(|s| s.parse::<f64>().expect("--c"));
+    if model != Model::Newton && c.is_none() {
+        panic!("--c is required for post-Newtonian models");
+    }
+    let o = Opt {
+        model,
+        c: if model == Model::Newton { None } else { c },
+        method: get("method", "gbs"),
+        tol: get("tol", "1e-22").parse().expect("--tol"),
+        tend: get("tend", "100").parse().expect("--tend"),
+        dt_out: get("dt-out", "0.0625").parse().expect("--dt-out"),
+        out: kv.get("out").cloned(),
+        dy,
+        reference: kv.get("ref").cloned(),
+    };
+    match get("type", "dd").as_str() {
+        "f64" => run::<f64>(&o),
+        "dd" => run::<DD>(&o),
+        "mp" => {
+            Mp::set_digits(get("digits", "100").parse().expect("--digits"));
+            run::<Mp>(&o)
+        }
+        t => panic!("unknown number type {} (f64, dd, mp)", t),
+    }
+}

@@ -4,6 +4,7 @@ pub mod erk;
 pub mod gbs;
 pub mod io_config;
 pub mod jet;
+pub mod mp;
 pub mod n_body;
 pub mod real;
 pub mod smp_vector;
