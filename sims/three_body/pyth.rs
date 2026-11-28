@@ -4,7 +4,8 @@
 //   cargo run --release --bin pyth -- --model 2pn --c 3000 --type dd --method gbs --tol 1e-22 --tend 100 --out run/c3000_2pn
 //
 // Options (defaults in brackets):
-//   --model  N | 1pn | 2pn | 3pn-pair | pair1 | pair2   [N]     3pn-pair = 2PN + two-body 3PN terms (incomplete 3PN)
+//   --model  N | 1pn | 2pn | 3pn-pair | 2pn-pair | pair1 | pair2   [N]
+//            3pn-pair = 2PN + two-body 3PN terms (incomplete 3PN); 2pn-pair = 1PN + two-body 2PN terms (diagnostic)
 //   --c      speed of light (G = 1 units)                        required unless the model is N
 //   --type   f64 | dd | mp                              [dd]    mp: --digits decimal digits [100]
 //   --method gbs | dop54 | rkf78 | dp87 | verner98 | feagin108 | feagin1210 | feagin1412   [gbs]

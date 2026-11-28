@@ -17,11 +17,12 @@ set xrange [-4:4]; set yrange [-4.5:4.5]
 set title 'Newton, t <= 62 (interplay before the escape)'
 plot run.'/N.orb' u ($1<=62?$2:1/0):3 w l lc rgb C3 t 'mass 3', '' u ($1<=62?$4:1/0):5 w l lc rgb C1 t 'mass 4', '' u ($1<=62?$6:1/0):7 w l lc rgb C2 t 'mass 5'
 do for [c in '3000 10000'] {
-  set title 'c = '.c.': mass 3 (escaping body), Newton / 1PN / 2PN'
+  set title 'c = '.c.': orbit of mass 3 (the escaping body) at each order'
   set autoscale
   plot run.'/N.orb' u 2:3 w l lc rgb NEWT lw 2 t 'Newton', \
        run.'/c'.c.'_1pn.orb' u 2:3 w l lc rgb C1 t '1PN', \
-       run.'/c'.c.'_2pn.orb' u 2:3 w l lc rgb C2 dt 2 t '2PN'
+       run.'/c'.c.'_2pn.orb' u 2:3 w l lc rgb C2 t '2PN', \
+       run.'/c'.c.'_3pn-pair.orb' u 2:3 w l lc rgb C3 dt 2 t '2PN + two-body 3PN'
 }
 unset multiplot
 

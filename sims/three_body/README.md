@@ -7,6 +7,15 @@
 
 必要：`pip install numpy scipy sympy jax matplotlib`．
 
+## 長時間積分（Rust．`docs/pyth_long.md`）
+
+- `pyth.rs`：実行プログラム `pyth`（`cargo run --release --bin pyth -- --model 2pn --c 3000 --out run/c3000_2pn`）．オプションはファイルの先頭とリポジトリの README．
+- `gen_rust.py`：`fokker_L.py` と `../two_body/lrr339.py` から Rust の右辺（`pn/lagr_gen.rs`，`pn/pair_gen.rs`）を生成．
+- `make_reference.py`：Rust の検査が使う参照値（`pn3.py`，`lrr339.py` の値）を生成．
+- `run_pyth_long.sh`，`run_method_compare.sh`：文書の計算の一式，積分法の比較．
+- `plot_pyth_long.gp`，`plot_methods.gp`：gnuplot の図（`fig/pyth_long_orbits.png`，`fig/pyth_long_diff.png`，`fig/pyth_methods.png`）．
+- `pyth_long.py`：問題の規模を見積もるのに使った Python の試作（積分は Rust に置き換えた）．
+
 ## 1PN の 3 つの力学系（`docs/pn1_dynamics.md`）
 
 - `pn1_systems.py`：(A) 縮約した運動方程式，(B) ラグランジアンを厳密に解く系，(C) ハミルトニアン，および保存量．

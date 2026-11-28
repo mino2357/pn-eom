@@ -27,6 +27,9 @@ pub enum Model {
     PN2,
     // 2PN N-body + two-body 3PN terms (incomplete 3PN: three-body 3PN terms missing)
     PN3Pair,
+    // 1PN N-body + two-body 2PN terms: the same truncation as PN3Pair one order lower, where the complete answer
+    // (PN2) is known.  Used to measure how much of a PN order the two-body terms capture.
+    PN2Pair,
     // pairwise sums of the two-body formulas only, through 1PN / 2PN (to measure the size of the three-body terms)
     Pair1,
     Pair2,
@@ -39,9 +42,10 @@ impl Model {
             "1pn" => Model::PN1,
             "2pn" => Model::PN2,
             "3pn-pair" => Model::PN3Pair,
+            "2pn-pair" => Model::PN2Pair,
             "pair1" => Model::Pair1,
             "pair2" => Model::Pair2,
-            _ => panic!("unknown model {} (N, 1pn, 2pn, 3pn-pair, pair1, pair2)", s),
+            _ => panic!("unknown model {} (N, 1pn, 2pn, 3pn-pair, 2pn-pair, pair1, pair2)", s),
         }
     }
 }
@@ -215,8 +219,8 @@ impl<T: Field> System<T> {
         let e4 = e2.clone() * e2.clone();
         match self.model {
             Model::Newton => newton_acc(&self.m, &self.g, y),
-            Model::PN1 | Model::PN2 | Model::PN3Pair => {
-                let order = if self.model == Model::PN1 { 1 } else { 2 };
+            Model::PN1 | Model::PN2 | Model::PN3Pair | Model::PN2Pair => {
+                let order = if self.model == Model::PN1 || self.model == Model::PN2Pair { 1 } else { 2 };
                 let p = self.pieces(y, v, order);
                 let mut a: Vec<T> = (0..y.len())
                     .map(|i| p.a0[i].clone() + e2.clone() * p.a1[i].clone() + e4.clone() * p.a2[i].clone())
@@ -226,6 +230,11 @@ impl<T: Field> System<T> {
                     let (a3, _) = self.pair_sum(3, y, v);
                     for i in 0..a.len() {
                         a[i] = a[i].clone() + e6.clone() * a3[i].clone();
+                    }
+                } else if self.model == Model::PN2Pair {
+                    let (a2, _) = self.pair_sum(2, y, v);
+                    for i in 0..a.len() {
+                        a[i] = a[i].clone() + e4.clone() * a2[i].clone();
                     }
                 }
                 a
@@ -262,7 +271,7 @@ impl<T: Field> System<T> {
                     en = en + e4 * self.pair_sum(2, y, v).1;
                 }
             }
-            Model::PN1 | Model::PN2 | Model::PN3Pair => {
+            Model::PN1 | Model::PN2 | Model::PN3Pair | Model::PN2Pair => {
                 let n3 = y.len();
                 let (l2, _, gv2) = lagr_gen::lagr2_n3(y, v, &self.m, &self.g);
                 let mut s = -l2;
@@ -270,7 +279,9 @@ impl<T: Field> System<T> {
                     s = s + v[i].clone() * gv2[i].clone();
                 }
                 en = en + e2.clone() * s;
-                if self.model != Model::PN1 {
+                if self.model == Model::PN2Pair {
+                    en = en + e4.clone() * self.pair_sum(2, y, v).1;
+                } else if self.model != Model::PN1 {
                     let a0 = newton_acc(&self.m, &self.g, y);
                     let yj: Vec<Jet<T, 2>> = jets(&[y, v]);
                     let b0: Vec<T> = newton_acc(&lift(&self.m), &Jet::constant(self.g.clone()), &yj).iter().map(|z| z.c[1].clone()).collect();
