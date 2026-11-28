@@ -23,7 +23,7 @@ jax.config.update('jax_enable_x64', True)
 from jax.experimental import jet
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(HERE,'../../sims/two_body'))
 import lrr339; lrr339.np=jnp                      # the single transcription of eq. (339), evaluated with jax
-import g2, pm1
+import g2, pm1, registry
 from g2_check import ELgen, highest
 import g2_pair_data as gd, onebody_data as od
 load=lambda s: sp.sympify(s,locals={'D':g2.Dn})
@@ -92,7 +92,7 @@ def main(rp0=1.0,seed=7,masses=(1.3,0.7),verbose=True):
     aa2=sum(x*x for x in g2.A[2]); nadot=sum(nA[i]*g2.A[2][i] for i in range(3))/g2.Dn**2          # a_a^2,  (n.a_a)/r^2
     S2=sector(-aa2,3,0,m); S3=sector(-nadot,3,1,m)                                                   # shift structures (coefficient kappa)
     L2pole=add(sector(load(gd.POLE[6]),2,1,m),sector(-sp.Rational(11,3)*aa2,3,0,m))
-    res=json.load(open(os.path.join(HERE,'accepted/g3_m2m2.json')))
+    res=registry.load('g3_m2m2')
     L6=sum(sp.Float(c,40)*load(k) for k,c in res['L6_monomials'].items())
     f34,p34=load(od.SECTOR[(3,4)]['finite']),load(od.SECTOR[(3,4)]['pole']); f36,p36=load(od.SECTOR[(3,6)]['finite']),load(od.SECTOR[(3,6)]['pole'])
     L3fin={2:add(sector(f34-3*p34*lnD,3,1,m),sector(load(res['L4']),2,2,m,sym=True)),
@@ -134,4 +134,15 @@ if __name__=='__main__':
     for N in range(4): print(f'G^3 c^-{2*N}: residual {o[N][0]:.1e}   (scale of the reference term M a3: {o[N][1]:.1e})')
     print(f'pole part at 3PN: residual {o["pole"][0]:.1e}   (scale: EL of the G^3 pole term alone {o["pole"][1]:.1e})')
     print(f'3PN residual before fitting the two shift constants: {o["nofit"]:.1e}')
+    ok3=o[3][0]<1e-9*o[3][1] and o[2][0]<1e-9*o[2][1] and o['pole'][0]<1e-9*o['pole'][1] and max(o[0][0],o[1][0])<1e-12
+    Bc=[float(b_)+22/3*np.log(rp0) for b_ in o['B']]; okB=abs(Bc[0]-Bc[1])<1e-8
+    checks=[('O(G^3) residuals at c^0, c^-2 vanish',max(o[0][0],o[1][0])<1e-12,'%.1e, %.1e'%(o[0][0],o[1][0])),
+            ('O(G^3) residual at c^-4 (2PN)',o[2][0]<1e-9*o[2][1],'%.1e, scale %.1e'%o[2]),('O(G^3) residual at c^-6 (3PN) after fitting the two shift constants',o[3][0]<1e-9*o[3][1],'%.1e, scale %.1e'%o[3]),
+            ('pole part cancels',o['pole'][0]<1e-9*o['pole'][1],'%.1e, scale %.1e'%o['pole']),('the two shift constants agree',okB,'B + (22/3) ln r\' = %.12f, %.12f'%tuple(Bc))]
+    name='check_eom_G3_rp%s_seed%d_m%s_%s'%(str(rp0).replace('.','p'),seed,str(masses[0]).replace('.','p'),str(masses[1]).replace('.','p'))
+    registry.register(name,{'rp0':rp0,'seed':seed,'masses':list(masses),'residuals':{str(N):[float(o[N][0]),float(o[N][1])] for N in range(4)},'pole':[float(x) for x in o['pole']],
+                      'B':[float(b_) for b_ in o['B']],'unfitted_3PN_residual':float(o['nofit'])},checks,
+                      ['g3_eom_check.py','../../sims/two_body/lrr339.py','pm1.py','g2_check.py','accepted/g2_m2m1.json','accepted/onebody.json','accepted/g3_m2m2.json'],' '.join(['g3_eom_check.py']+sys.argv[1:]),
+                      'comparison with Living Review (arXiv:1310.1528v6) eq. (339)')
+    print('registered: accepted/%s.json'%name)
     print(f'   B_a + (22/3) ln r\' = {o["B"][0]+22/3*np.log(rp0):.12f}, {o["B"][1]+22/3*np.log(rp0):.12f};   -(11/3)(3/2 + 327/1540) = {-11/3*(1.5+327/1540):.12f}')

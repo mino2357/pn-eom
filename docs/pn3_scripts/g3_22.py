@@ -6,15 +6,15 @@ A result is printed as accepted only if every check passes:
   4 overlap: the v_a^2 terms from the sectors (va,aa) and (va,vb) agree; the same for v_b^2
   5 exchange symmetry a <-> b: sector (vb,ab) = sector (va,aa) with the particles exchanged; the cross terms are symmetric
   6 Lorentz-boost invariance of {3/r^3, 3PN terms} (generalized Euler-Lagrange expression of the variation vanishes)
-Usage: python3 g3_22.py vaaa.pkl vbab.pkl vavb.pkl [out.json]   (the result is written only if every check passes)"""
+Usage: python3 g3_22.py vaaa.pkl vbab.pkl vavb.pkl      (the result is registered in accepted/ only if every check passes)"""
 import sys, pickle, sympy as sp, mpmath as mp
 import feyn as F, g2
 mp.mp.dps=140
 load=lambda s: sp.sympify(s,locals={'D':g2.Dn})
 va,vb,aa,ab=g2.A[1],g2.B[1],g2.A[2],g2.B[2]; dv=g2.dvec; Dn=g2.Dn
-OK=[]
+OK=[]; CHECKS=[]
 def report(name,ok,info=''):
-    print(('PASS  ' if ok else 'FAIL  ')+name+('   '+info if info else ''),flush=True); OK.append(bool(ok))
+    print(('PASS  ' if ok else 'FAIL  ')+name+('   '+info if info else ''),flush=True); OK.append(bool(ok)); CHECKS.append((name.strip(),bool(ok),info))
 def laurent(vals):
     """x_j = A/j^2 + B/j + F  (j = 1,2,3; A = P2/delta^2, B = P1/delta)  ->  (A, B, F)"""
     M=mp.matrix([[mp.mpf(1)/j**2,mp.mpf(1)/j,1] for j in (1,2,3)]); sol=mp.lu_solve(M,mp.matrix([[mp.mpc(str(v).replace('*I','j').replace(' ','')) if 'I' in str(v) else mp.mpf(str(v))] for v in vals]))
@@ -81,18 +81,15 @@ for k,c in zip(basis,cf):
     coef[k]=(-sp.Rational(rel[1],rel[0])-sp.Rational(rel[2],rel[0])*sp.pi**2) if rel else sp.N(c,30)
 # boost invariance
 import boost_check as bc
-import io, contextlib
-buf=io.StringIO()
-with contextlib.redirect_stdout(buf): bc.check('G^3 m_a^2 m_b^2',[sp.sympify(L4),L6])
-lines=buf.getvalue().strip().splitlines(); print('\n'.join('      '+l for l in lines))
-vals=[float(l.split('= ')[1].split()[0]) for l in lines]; gal=[float(l.split('alone: ')[1].rstrip(')')) for l in lines]
-report('6  Lorentz-boost invariance through 3PN',all(v<1e-9*max(g,1) for v,g in zip(vals,gal)))
+bres=bc.check('      G^3 m_a^2 m_b^2',[sp.sympify(L4),L6])
+report('6  Lorentz-boost invariance through 3PN',all(v<1e-9*max(g,1) for v,g in bres),'(residual %.1e, Galilean piece alone %.1e)'%bres[-1])
 print()
 if all(OK):
     print('ACCEPTED.  Coefficient of G^3 m_a^2 m_b^2 / c^6:'); [print(f'   {str(v):>8s}  {k}') for k,v in coef.items()]
-    if len(sys.argv)>4:
-        import json
-        mono={str(k):str(sp.N(v,40)) for k,v in L6.as_coefficients_dict().items()}
-        json.dump({'sector':'G^3 m_a^2 m_b^2','checks_passed':len(OK),'L4':str(L4),'L6_monomials':mono,'L6_invariant_form':{k:str(v) for k,v in coef.items()},
-                   'symbols':'a1_i, b1_i: velocities; a2_i, b2_i: accelerations; d_i = y_a - y_b; D = |d|'},open(sys.argv[4],'w'),indent=1,sort_keys=True)
+    import registry
+    mono={str(k):str(sp.N(v,40)) for k,v in L6.as_coefficients_dict().items()}
+    registry.register('g3_m2m2',{'sector':'G^3 m_a^2 m_b^2','L4':str(L4),'L6_monomials':mono,'L6_invariant_form':{k:str(v) for k,v in coef.items()},
+                       'symbols':'a1_i, b1_i: velocities; a2_i, b2_i: accelerations; d_i = y_a - y_b; D = |d|'},CHECKS,
+                      ['feyn.py','feyn2.py','kite.py','feyn_g3.py','g3_22.py','boost_check.py','g2.py'],'feyn_g3.py 2 {va,aa | vb,ab | va,vb}; g3_22.py')
+    print('registered: accepted/g3_m2m2.json')
 else: print('REJECTED: %d check(s) failed'%OK.count(False)); sys.exit(1)
