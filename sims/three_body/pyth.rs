@@ -12,6 +12,9 @@
 //   --tol    relative and absolute tolerance per step   [1e-22]
 //   --tend   end time [100],  --dt-out  spacing of the checkpoints [0.0625]
 //   --dy i:delta   add delta to component i (0..8) of the initial positions (for sensitivity studies)
+//   --m a,b,c            masses [3,4,5];  --y0 x1,y1,z1,...,z3  initial positions [1,3,0,-2,-1,0,1,-1,0];
+//   --v0 vx1,...,vz3     initial velocities [all 0]   (decimal strings, read in the number type of the run;
+//                        the 1PN/2PN code and the closest-approach labels assume three bodies)
 //   --out    prefix of the output files; without it only the summary is printed
 //   --ref file.dat   compare the final state with the checkpoint of the same time in another run (in the number type
 //                    of this run) and print the largest position and velocity differences
@@ -41,6 +44,9 @@ struct Opt {
     out: Option<String>,
     dy: Vec<(usize, String)>,
     reference: Option<String>,
+    masses: Vec<String>,
+    y0: Vec<String>,
+    v0: Vec<String>,
 }
 
 // quintic Hermite interpolation from position, velocity, acceleration at both ends of a step (s in 0..1)
@@ -57,14 +63,16 @@ fn hermite5(s: f64, h: f64, p0: f64, v0: f64, a0: f64, p1: f64, v1: f64, a1: f64
 }
 
 fn run<T: Real>(o: &Opt) {
-    let int = |k: i64| T::int(k);
-    let m = vec![int(3), int(4), int(5)];
-    let mut y0: Vec<T> = [1, 3, 0, -2, -1, 0, 1, -1, 0].iter().map(|k| int(*k)).collect();
+    let parse = |v: &Vec<String>| -> Vec<T> { v.iter().map(|z| T::parse_decimal(z)).collect() };
+    let m = parse(&o.masses);
+    let mut y0 = parse(&o.y0);
     for (i, d) in &o.dy {
         y0[*i] = y0[*i].clone() + T::parse_decimal(d);
     }
     let mut state = y0;
-    state.extend((0..9).map(|_| T::zero()));
+    state.extend(parse(&o.v0));
+    assert!(m.len() == 3 && state.len() == 18, "three masses, nine positions and nine velocities are expected");
+    let mass_f: Vec<f64> = m.iter().map(|z| z.to_f64()).collect();
     let sys: System<T> = System::new(m, T::one(), o.c.map(T::from_f64), o.model);
     let rhs = |x: &SmpVector<T>| sys.rhs(x);
     let energy = |x: &SmpVector<T>| sys.energy(&x.vec[..9], &x.vec[9..]);
@@ -94,7 +102,6 @@ fn run<T: Real>(o: &Opt) {
     // osculating two-body elements of each pair at the accepted step where the pair was closest:
     // (distance at that step, periapsis distance q, signed angular momentum h_z per unit reduced mass, time)
     let mut osc = [(f64::INFINITY, 0.0f64, 0.0f64, 0.0f64); 3];
-    let mass_f = [3.0f64, 4.0, 5.0];
     let mut vmax = (0.0f64, 0.0f64);
     let mut de_max = 0.0f64;
     let mut stopped: Option<String> = None;
@@ -187,12 +194,12 @@ fn run<T: Real>(o: &Opt) {
     );
     println!("  max |E - E0|/|E0| = {:.3e}   (E0 = {:.12})", de_max, e0.to_f64());
     for (q, (a, b)) in pairs.iter().enumerate() {
-        println!("  closest approach of bodies {} and {} (masses {} and {}): r = {:.6e} at t = {:.6}", a, b, a + 3, b + 3, rmin[q].0, rmin[q].1);
+        println!("  closest approach of bodies {} and {} (masses {} and {}): r = {:.6e} at t = {:.6}", a, b, mass_f[*a], mass_f[*b], rmin[q].0, rmin[q].1);
     }
     for (q, (a, b)) in pairs.iter().enumerate() {
         println!(
             "  osculating orbit of masses {} and {} at their closest step (t = {:.6}, r = {:.3e}): periapsis q = {:.6e}, h_z = {:.6e}",
-            a + 3, b + 3, osc[q].3, osc[q].0, osc[q].1, osc[q].2
+            mass_f[*a], mass_f[*b], osc[q].3, osc[q].0, osc[q].1, osc[q].2
         );
     }
     println!("  largest speed {:.6} at t = {:.6}", vmax.0, vmax.1);
@@ -248,6 +255,9 @@ fn main() {
         out: kv.get("out").cloned(),
         dy,
         reference: kv.get("ref").cloned(),
+        masses: get("m", "3,4,5").split(',').map(|z| z.to_string()).collect(),
+        y0: get("y0", "1,3,0,-2,-1,0,1,-1,0").split(',').map(|z| z.to_string()).collect(),
+        v0: get("v0", "0,0,0,0,0,0,0,0,0").split(',').map(|z| z.to_string()).collect(),
     };
     match get("type", "dd").as_str() {
         "f64" => run::<f64>(&o),
