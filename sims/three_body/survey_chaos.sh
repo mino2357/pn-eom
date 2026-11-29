@@ -15,7 +15,7 @@ one() {  # name T masses y0 v0
      r="none"; for (i=0;i<3;i++){j=(i+1)%3;k=(i+2)%3; mb=m[j+1]+m[k+1]
        rx=X[i]-(m[j+1]*X[j]+m[k+1]*X[k])/mb; ry=Y[i]-(m[j+1]*Y[j]+m[k+1]*Y[k])/mb; vx=U[i]-(m[j+1]*U[j]+m[k+1]*U[k])/mb; vy=W[i]-(m[j+1]*W[j]+m[k+1]*W[k])/mb
        R=sqrt(rx*rx+ry*ry); e=0.5*(vx*vx+vy*vy)-(m[i+1]+mb)/R; bx=X[j]-X[k]; by=Y[j]-Y[k]; bu=U[j]-U[k]; bw=W[j]-W[k]; eb=0.5*(bu*bu+bw*bw)-mb/sqrt(bx*bx+by*by)
-       if (e>0 && rx*vx+ry*vy>0 && eb<0) r=sprintf("body %d (mass %s) escapes: distance %.1f, v_inf %.3f, binary semi-major axis %.3f", i, m[i+1], R, sqrt(2*e), -mb/(2*eb)) }
+       if (e>0 && rx*vx+ry*vy>0 && eb<0 && sqrt(bx*bx+by*by)<R/3) r=sprintf("body %d (mass %s) escapes: distance %.1f, v_inf %.3f, binary semi-major axis %.3f", i, m[i+1], R, sqrt(2*e), -mb/(2*eb)) }
      print "  outcome at T: " r }' $OUT/$name.log
   printf "  amplification of a 1e-20 displacement at t = T/10 .. T:"
   for k in 1 2 3 4 5 6 7 8 9 10; do

@@ -6,7 +6,9 @@
 #   14 escaping mass (3, 4, 5; 0 = none)  15 time at which it is farther than 20 from both others
 #   16 direction of the escaper seen from the centre of mass of the other two at TEND (degrees)
 #   17 escaping mass by the energy criterion at TEND (0 = none): the body recedes from the centre of mass of the other
-#      two on a hyperbolic relative orbit (energy > 0, radial velocity > 0, distance > 10) and the other two are bound
+#      two on a hyperbolic relative orbit (energy > 0, radial velocity > 0, distance > 10), the other two are bound,
+#      and their separation is less than a third of that distance (without the last condition a far-away escaper makes
+#      the remaining pair look unbound from the point of view of another assignment at some orbital phases)
 #   18 its distance  19 its asymptotic speed sqrt(2 E_rel / mu)  20 its direction of motion (degrees)
 #   21 semi-major axis of the remaining binary
 # Optional 4th argument: tolerance (default 1e-24).
@@ -35,7 +37,7 @@ awk -v d=$d -v esc="$esc" '
           R=sqrt(rx*rx+ry*ry); erel=0.5*(vx*vx+vy*vy)-(M[i]+mb)/R
           bx=X[j]-X[k]; by=Y[j]-Y[k]; bu=U[j]-U[k]; bv=V[j]-V[k]
           eb_=0.5*(bu*bu+bv*bv)-mb/sqrt(bx*bx+by*by)
-          if (erel>0 && rx*vx+ry*vy>0 && R>10 && eb_<0) { ee=M[i]; eR=R; ev=sqrt(2*erel); ea=atan2(vy,vx)*57.29577951308232; eb=-mb/(2*eb_) } }
+          if (erel>0 && rx*vx+ry*vy>0 && R>10 && eb_<0 && sqrt(bx*bx+by*by)<R/3) { ee=M[i]; eR=R; ev=sqrt(2*erel); ea=atan2(vy,vx)*57.29577951308232; eb=-mb/(2*eb_) } }
         printf "%s %.12f %s %s %s %s %.12e %.12e %.12e %.12e %.12e %.12e %s %s %s %.6f %d %.6f %.8f %.6f %.8f\n", d, 3+d, q, h, t, v, x3, y3, x4, y4, x5, y5, e, s[1], s[2], ang*57.29577951308232, ee, eR, ev, ea, eb}' $OUT/tmp_$d.log > $OUT/r_$d.txt
 rm -f $OUT/tmp_$d.dat $OUT/tmp_$d.orb $OUT/tmp_$d.steps $OUT/tmp_$d.log
 EOS

@@ -11,7 +11,7 @@ xargs -P 8 -L 1 sh -c './target/release/pyth --model N --type dd --tol 1e-22 --t
     for(a=0;a<3;a++){p=(a+1)%3;q=(a+2)%3; mb=m[p]+m[q]; rx=X[a]-(m[p]*X[p]+m[q]*X[q])/mb; ry=Y[a]-(m[p]*Y[p]+m[q]*Y[q])/mb
       vx=U[a]-(m[p]*U[p]+m[q]*U[q])/mb; vy=W[a]-(m[p]*W[p]+m[q]*W[q])/mb; R=sqrt(rx*rx+ry*ry); en=0.5*(vx*vx+vy*vy)-12/R
       bx=X[p]-X[q]; by=Y[p]-Y[q]; bu=U[p]-U[q]; bw=W[p]-W[q]; eb=0.5*(bu*bu+bw*bw)-mb/sqrt(bx*bx+by*by)
-      if(en>0 && rx*vx+ry*vy>0 && R>10 && eb<0){es=m[a]; vi=sqrt(2*en)} } ok=1 }
+      if(en>0 && rx*vx+ry*vy>0 && R>10 && eb<0 && sqrt(bx*bx+by*by)<R/3){es=m[a]; vi=sqrt(2*en)} } ok=1 }
   END { if(!ok){es=-1} printf \"%s %s %d %.5f %s %s\\n\", x, y, es+0, vi+0, v+0, e+0 > \"'$TMP'/p_\" i \"_\" j }"'
 for i in $(seq 0 $N); do for j in $(seq 0 $N); do cat $TMP/p_${i}_$j 2>/dev/null; done; echo; done > $OUT
 rm -rf $TMP
