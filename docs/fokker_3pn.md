@@ -1525,3 +1525,39 @@ $$
 3. 3 体の 3PN の運動方程式（次数低下），保存量，Pythagoras の 3 体問題の軌道の図．
 
 Pythagoras の 3 体問題の長時間積分（Newton・1PN・2PN と，2 体の 3PN 項だけを加えた近似）は [`pyth_long.md`](pyth_long.md) にある．3 体に固有の 3PN の項（上の 2.）はそこでも使っていない．
+
+## 19. 3 体の項に向けて：$G^2$ の 3 点積分の閉じた形
+
+§18 の 2.（3 体の項）の最初の部分として，$G^2$ の $m_am_bm_c$ の項（頂点の 3 本が別々の粒子）を考える．§8 の 2 体型との違いは，3 本の脚 (8.7) がすべて別の粒子の微分演算子をもつので，**微分をすべて積分の外に出せる**ことである．必要な積分は
+
+$$
+T(p,q,s):=\int d^3x\;r_a^p\,r_b^q\,r_c^s
+$$
+
+だけで，3PN（頂点の重みと $k$ の勘定は §8.5）では $(p,q,s)=(-1,-1,-1)$，$(1,-1,-1)$，$(3,-1,-1)$，$(1,1,-1)$ とその並べ替えで足りる．
+
+**求め方**（[`tri3pt.py`](pn3_scripts/tri3pt.py)）．$T$ は次の Poisson 方程式を満たす：
+
+$$
+\Delta_{y_a}T(p+2,q,s)=(p+2)(p+3)\,T(p,q,s),\qquad \Delta_{y_b}T(p,-1,s)=-4\pi\,\big[r_a^pr_c^s\big]_{\boldsymbol x=\boldsymbol y_b}.
+$$
+
+出発点は Fock の関数 $T(-1,-1,-1)=-4\pi\ln S$，$S=r_{ab}+r_{ac}+r_{bc}$（$\Delta_{y_a}\ln S=1/(r_{ab}r_{ac})$）．$T=-4\pi U$，$U=P\ln S+Q$（$P,Q$ は 3 辺の多項式）と置き，3 つの方程式を有理数で厳密に解くと，どれも解が一意に決まる（$x=r_{bc}$，$y=r_{ab}$，$z=r_{ac}$）：
+
+$$
+\begin{aligned}
+U(1,-1,-1)&=\tfrac16(y^2+z^2-x^2)\ln S+\tfrac1{18}x^2-\tfrac1{18}(y^2+z^2)+\tfrac16x(y+z)-\tfrac16yz,\\
+U(3,-1,-1)&=\Big[\tfrac3{40}(x^4+y^4+z^4)-\tfrac3{20}x^2(y^2+z^2)+\tfrac1{20}y^2z^2\Big]\ln S
+-\tfrac{21}{400}(x^4+y^4+z^4)+\tfrac{21}{200}x^2(y^2+z^2)-\tfrac1{600}y^2z^2\\
+&\quad-\tfrac3{40}x^3(y+z)+\tfrac18x(y^3+z^3)+\tfrac3{40}xyz(x+y+z)-\tfrac3{40}yz(y^2+z^2),\\
+U(1,1,-1)&=\Big[-\tfrac1{40}(x^4+z^4)+\tfrac1{60}y^2(x^2+z^2)+\tfrac1{20}x^2z^2+\tfrac1{120}y^4\Big]\ln S
++\tfrac7{400}(x^4+z^4)-\tfrac7{200}x^2z^2-\tfrac{31}{1800}y^2(x^2+z^2)-\tfrac1{3600}y^4\\
+&\quad+(\text{4 次の多項式．全項は tri3pt.py の出力}).
+\end{aligned}
+$$
+
+**検査**（[`tri3pt_check.py`](pn3_scripts/tri3pt_check.py)）．収束する 3 階・4 階の微分（例：$\partial_{y_a^0}\,\partial_{y_b^i}\partial_{y_c^i}T(1,-1,-1)=\int(-n_a^0)(\boldsymbol n_b\cdot\boldsymbol n_c)/(r_b^2r_c^2)$）を 3 次元の数値積分（`kint.py`）と比べ，3 つの関数すべてで 12 桁一致した．
+
+**赤外発散**．$T(-1,-1,-1)$ 自体は無限遠で対数発散し，閉じた形は定数を除いて決まる（次元正則化では極と定数）．その定数 $\kappa$ は上の Poisson 方程式を通して $U(1,-1,-1)$ に $\frac\kappa6(y^2+z^2-x^2)$ などの多項式として伝わる．これらの多項式は粒子の座標の多項式なので，Lagrangian では速度・加速度の多項式（極の留数と同じ形）として現れる．§8.9 の極の構造（$-\frac{11}3[M(\sum m_a\boldsymbol a_a)^2-\sum m_a^3a_a^2]$）から，3 体の極の留数は $-\frac{22}3\sum_am_a\sum_{b<c;\,b,c\neq a}m_bm_c\,\boldsymbol a_b\cdot\boldsymbol a_c$ になるはずで，これが組み立ての検査になる．
+
+**次の手順**．(8.6)–(8.8) の 3 本の脚をそれぞれ別の粒子に割り当て，微分演算子を上の $T$ に作用させて頂点の寄与を組み立てる．これに粒子 $a$ の質点の作用の $h$ について 2 次の部分（$h_bh_c$，粒子位置での値なので積分は不要）を加える．受入検査は (i) 2PN の次数で [`fokker_2pn.md`](fokker_2pn.md) の $G^2$ の 3 体項と Euler–Lagrange 式が一致すること，(ii) 3PN で Lorentz 不変性 (13.2)，(iii) 極の留数が上の予言と一致すること．
