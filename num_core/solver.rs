@@ -85,6 +85,20 @@ impl<T: Real> Solver<T> {
         x: &SmpVector<T>,
         mut observe: impl FnMut(&SmpVector<T>, &SmpVector<T>),
     ) -> SmpVector<T> {
+        self.solve_to_end_time_until(end_time, func, x, |a, b| {
+            observe(a, b);
+            false
+        })
+    }
+
+    // The same, but the integration stops early (at the end of the current step) as soon as `observe` returns true.
+    pub fn solve_to_end_time_until(
+        &mut self,
+        end_time: T,
+        func: impl Fn(&SmpVector<T>) -> SmpVector<T> + Copy,
+        x: &SmpVector<T>,
+        mut observe: impl FnMut(&SmpVector<T>, &SmpVector<T>) -> bool,
+    ) -> SmpVector<T> {
         let mut y_old = x.clone();
         let tiny = 100.0 * T::epsilon() * end_time.to_f64().abs().max(1.0);
         loop {
@@ -106,8 +120,11 @@ impl<T: Real> Solver<T> {
                         self.set_delta_t(dt_free);
                     }
                 }
-                observe(&y_old, &y_new);
+                let stop = observe(&y_old, &y_new);
                 y_old = y_new;
+                if stop {
+                    break;
+                }
             } else if self.get_delta_t().to_f64() < 1.0e-300 {
                 panic!("step size underflow at t = {}", y_old.time);
             }

@@ -15,6 +15,8 @@
 //   --m a,b,c            masses [3,4,5];  --y0 x1,y1,z1,...,z3  initial positions [1,3,0,-2,-1,0,1,-1,0];
 //   --v0 vx1,...,vz3     initial velocities [all 0]   (decimal strings, read in the number type of the run;
 //                        the 1PN/2PN code and the closest-approach labels assume three bodies)
+//   --escape-stop 1      stop as soon as one body has escaped (see `escape_state`); the summary always ends with a
+//                        line `outcome: ...` giving the escaper, its asymptotic speed and direction, and the time
 //   --out    prefix of the output files; without it only the summary is printed
 //   --ref file.dat   compare the final state with the checkpoint of the same time in another run (in the number type
 //                    of this run) and print the largest position and velocity differences
@@ -47,6 +49,39 @@ struct Opt {
     masses: Vec<String>,
     y0: Vec<String>,
     v0: Vec<String>,
+    escape_stop: bool,
+}
+
+// Escape test on a state (positions p[0..9], velocities p[9..18], planar motion assumed for the direction).
+// Body i has escaped if, relative to the centre of mass of the other two,
+//   - its two-body energy is positive and it is receding,
+//   - its distance R exceeds 15 and five times the separation of the other two,
+//   - the other two are bound to each other with apocentre distance below R/5.
+// Under these conditions the pair acts on the third body nearly as a point mass (the neglected tidal term is of
+// relative order (pair size / R)^2 < 0.04 and decreasing), so the hyperbolic escape is final for practical purposes.
+// Returns (index of the escaper, asymptotic speed, direction of motion in degrees, semi-major axis of the pair, R).
+fn escape_state(m: &[f64], p: &[f64]) -> Option<(usize, f64, f64, f64, f64)> {
+    for i in 0..3 {
+        let (j, k) = ((i + 1) % 3, (i + 2) % 3);
+        let mb = m[j] + m[k];
+        let rel = |c: usize| p[3 * i + c] - (m[j] * p[3 * j + c] + m[k] * p[3 * k + c]) / mb;
+        let vel = |c: usize| p[9 + 3 * i + c] - (m[j] * p[9 + 3 * j + c] + m[k] * p[9 + 3 * k + c]) / mb;
+        let r = (rel(0).powi(2) + rel(1).powi(2) + rel(2).powi(2)).sqrt();
+        let v2 = vel(0).powi(2) + vel(1).powi(2) + vel(2).powi(2);
+        let e = 0.5 * v2 - (m[i] + mb) / r;
+        let rv = rel(0) * vel(0) + rel(1) * vel(1) + rel(2) * vel(2);
+        let d: Vec<f64> = (0..3).map(|c| p[3 * j + c] - p[3 * k + c]).collect();
+        let w: Vec<f64> = (0..3).map(|c| p[9 + 3 * j + c] - p[9 + 3 * k + c]).collect();
+        let sep = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+        let eb = 0.5 * (w[0] * w[0] + w[1] * w[1] + w[2] * w[2]) - mb / sep;
+        if e > 0.0 && rv > 0.0 && eb < 0.0 && r > 15.0 && sep < r / 5.0 {
+            let a = -mb / (2.0 * eb);
+            if 2.0 * a < r / 5.0 {
+                return Some((i, (2.0 * e).sqrt(), vel(1).atan2(vel(0)).to_degrees(), a, r));
+            }
+        }
+    }
+    None
 }
 
 // quintic Hermite interpolation from position, velocity, acceleration at both ends of a step (s in 0..1)
@@ -105,6 +140,7 @@ fn run<T: Real>(o: &Opt) {
     let mut vmax = (0.0f64, 0.0f64);
     let mut de_max = 0.0f64;
     let mut stopped: Option<String> = None;
+    let mut escaped: Option<(usize, f64, f64, f64, f64, f64)> = None;
     let write_dat = |dat: &mut BufWriter<File>, x: &SmpVector<T>| {
         let mut s = x.time.to_decimal();
         for z in &x.vec {
@@ -121,9 +157,9 @@ fn run<T: Real>(o: &Opt) {
     let c_stop = o.c.unwrap_or(f64::INFINITY);
     'outer: for k in 1..=n_out {
         let t_next = T::from_f64(o.dt_out) * T::int(k);
-        x = solver.solve_to_end_time_with(t_next, rhs, &x, |old, new| {
+        x = solver.solve_to_end_time_until(t_next, rhs, &x, |old, new| {
             if stopped.is_some() {
-                return;
+                return true;
             }
             let (f0, f1) = (rhs(old), rhs(new));
             let g = |v: &SmpVector<T>| -> Vec<f64> { v.vec.iter().map(|z| z.to_f64()).collect() };
@@ -174,6 +210,15 @@ fn run<T: Real>(o: &Opt) {
             if vm >= c_stop {
                 stopped = Some(format!("a speed reached c at t = {:.6}", t1));
             }
+            if escaped.is_none() {
+                if let Some((i, vinf, dir, a, r)) = escape_state(&mass_f, &p1) {
+                    escaped = Some((i, vinf, dir, a, r, t1));
+                    if o.escape_stop {
+                        stopped = Some(format!("body {} escaped, detected at t = {:.6}", i, t1));
+                    }
+                }
+            }
+            stopped.is_some()
         });
         if let Some((dat, _, _)) = files.as_mut() {
             write_dat(dat, &x);
@@ -220,6 +265,13 @@ fn run<T: Real>(o: &Opt) {
             println!("  no checkpoint at t = {} in {}", x.time.to_f64(), path);
         }
     }
+    match escaped {
+        Some((i, vinf, dir, a, r, t)) => println!(
+            "  outcome: escape body {} mass {} v_inf {:.6} direction {:.3} pair_a {:.6} R {:.3} t_detect {:.4}",
+            i, mass_f[i], vinf, dir, a, r, t
+        ),
+        None => println!("  outcome: none"),
+    }
     println!("  final state: {}", x.vec.iter().map(|z| z.to_decimal()).collect::<Vec<_>>().join(" "));
 }
 
@@ -258,6 +310,7 @@ fn main() {
         masses: get("m", "3,4,5").split(',').map(|z| z.to_string()).collect(),
         y0: get("y0", "1,3,0,-2,-1,0,1,-1,0").split(',').map(|z| z.to_string()).collect(),
         v0: get("v0", "0,0,0,0,0,0,0,0,0").split(',').map(|z| z.to_string()).collect(),
+        escape_stop: get("escape-stop", "0") == "1",
     };
     match get("type", "dd").as_str() {
         "f64" => run::<f64>(&o),
