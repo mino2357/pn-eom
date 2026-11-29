@@ -91,6 +91,10 @@ fn run<T: Real>(o: &Opt) {
     let mut solver: Solver<T> = Solver::new(&o.method, T::from_f64(1.0e-3), 1.0, o.tol, o.tol);
     let pairs = [(0usize, 1usize), (0, 2), (1, 2)];
     let mut rmin = [(f64::INFINITY, 0.0f64); 3];
+    // osculating two-body elements of each pair at the accepted step where the pair was closest:
+    // (distance at that step, periapsis distance q, signed angular momentum h_z per unit reduced mass, time)
+    let mut osc = [(f64::INFINITY, 0.0f64, 0.0f64, 0.0f64); 3];
+    let mass_f = [3.0f64, 4.0, 5.0];
     let mut vmax = (0.0f64, 0.0f64);
     let mut de_max = 0.0f64;
     let mut stopped: Option<String> = None;
@@ -135,6 +139,21 @@ fn run<T: Real>(o: &Opt) {
                     writeln!(orb, "{:.10} {:.9e} {:.9e} {:.9e} {:.9e} {:.9e} {:.9e}", t0 + s * h, pos[0], pos[1], pos[3], pos[4], pos[6], pos[7]).unwrap();
                 }
             }
+            for (q, (a, b)) in pairs.iter().enumerate() {
+                // relative position and velocity in the number type of the run (h suffers cancellation)
+                let dx = new.vec[3 * a].clone() - new.vec[3 * b].clone();
+                let dy = new.vec[3 * a + 1].clone() - new.vec[3 * b + 1].clone();
+                let dvx = new.vec[9 + 3 * a].clone() - new.vec[9 + 3 * b].clone();
+                let dvy = new.vec[10 + 3 * a].clone() - new.vec[10 + 3 * b].clone();
+                let r = (dx.clone() * dx.clone() + dy.clone() * dy.clone()).sqrt().to_f64();
+                if r < osc[q].0 {
+                    let h = (dx * dvy.clone() - dy * dvx.clone()).to_f64();
+                    let v2 = (dvx.clone() * dvx + dvy.clone() * dvy).to_f64();
+                    let mu = mass_f[*a] + mass_f[*b];
+                    let ecc = (1.0 + 2.0 * (0.5 * v2 - mu / r) * h * h / (mu * mu)).max(0.0).sqrt();
+                    osc[q] = (r, h * h / (mu * (1.0 + ecc)), h, t1);
+                }
+            }
             let vm = (0..3).map(|b| (p1[9 + 3 * b].powi(2) + p1[10 + 3 * b].powi(2) + p1[11 + 3 * b].powi(2)).sqrt()).fold(0.0, f64::max);
             if vm > vmax.0 {
                 vmax = (vm, t1);
@@ -169,6 +188,12 @@ fn run<T: Real>(o: &Opt) {
     println!("  max |E - E0|/|E0| = {:.3e}   (E0 = {:.12})", de_max, e0.to_f64());
     for (q, (a, b)) in pairs.iter().enumerate() {
         println!("  closest approach of bodies {} and {} (masses {} and {}): r = {:.6e} at t = {:.6}", a, b, a + 3, b + 3, rmin[q].0, rmin[q].1);
+    }
+    for (q, (a, b)) in pairs.iter().enumerate() {
+        println!(
+            "  osculating orbit of masses {} and {} at their closest step (t = {:.6}, r = {:.3e}): periapsis q = {:.6e}, h_z = {:.6e}",
+            a + 3, b + 3, osc[q].3, osc[q].0, osc[q].1, osc[q].2
+        );
     }
     println!("  largest speed {:.6} at t = {:.6}", vmax.0, vmax.1);
     if let Some(path) = &o.reference {
