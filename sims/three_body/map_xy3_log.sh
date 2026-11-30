@@ -10,7 +10,8 @@ cat > $OUT.one.sh <<'EOS'
 #!/bin/sh
 LOG=$1; T=$2; i=$3; j=$4; x=$5; y=$6
 ulimit -v 1000000   # 1 GB per run (a run needs about 40 MB)
-r=$(./target/release/pyth --model N --type dd --tol 1e-22 --tend $T --dt-out $T --y0 $x,$y,0,-2,-1,0,1,-1,0 --escape-stop 1 2>/dev/null | awk -v x=$x -v y=$y '
+# a run longer than 15 min (step size collapsing at a near-collision) is recorded as failed (escaper -1)
+r=$(timeout 900 ./target/release/pyth --model N --type dd --tol 1e-22 --tend $T --dt-out $T --y0 $x,$y,0,-2,-1,0,1,-1,0 --escape-stop 1 2>/dev/null | awk -v x=$x -v y=$y '
   /largest speed/ {v=$3} /max \|E/ {e=$6}
   /outcome: escape/ {es=$6; vi=$8; td=$NF; ok=1}
   /outcome: none/ {es=0; vi=0; td=0; ok=1}

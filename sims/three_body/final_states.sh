@@ -8,7 +8,7 @@ cat > $OUT.one.sh <<'EOS'
 #!/bin/sh
 ulimit -v 1000000
 OUT=$1; T=$2; x=$3; y=$4
-r=$(./target/release/pyth --model N --type dd --tol 1e-22 --tend $T --dt-out $T --y0 $x,$y,0,-2,-1,0,1,-1,0 --escape-stop 1 2>/dev/null |
+r=$(timeout 900 ./target/release/pyth --model N --type dd --tol 1e-22 --tend $T --dt-out $T --y0 $x,$y,0,-2,-1,0,1,-1,0 --escape-stop 1 2>/dev/null |
   awk '/t_end =/ {t=$3} /outcome: escape/ {es=$6} /outcome: none/ {es=0} /final state:/ {$1=""; $2=""; s=$0} END {printf "%s %d %s", t, es, s}')
 echo "$x $y $r" >> $OUT
 EOS
