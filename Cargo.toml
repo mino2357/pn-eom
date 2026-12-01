@@ -17,6 +17,10 @@ path = "main.rs"
 name = "pyth"
 path = "sims/three_body/pyth.rs"
 
+[[bin]]
+name = "pyth_lc"
+path = "sims/three_body/pyth_lc.rs"
+
 [dependencies]
 yaml-rust = "0.4"
 serde_yaml = "0.8"
