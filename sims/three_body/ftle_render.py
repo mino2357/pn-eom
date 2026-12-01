@@ -2,7 +2,7 @@
 levels by bilinear interpolation, as the adaptive scheme does).
   python3 ftle_render.py OUT X0 X1 NX Y0 Y1 NY DEST [STEP (1)] [SCALE (1)]
 Writes DEST/frame_XXXX.png (pixel images, ln sigma), DEST/ftle_t20.png and DEST/lnsigma_t20.png (with axes), and
-DEST/movie.mp4 (if imageio-ffmpeg is available) or DEST/movie.webp (960 x 540).  STEP: use every STEP-th time;  SCALE: shrink the
+DEST/movie.mp4 (ffmpeg, if installed) and DEST/movie.webp (960 x 540).  STEP: use every STEP-th time;  SCALE: shrink the
 pixel frames by this integer factor (for quick previews)."""
 import sys, os, numpy as np, matplotlib
 matplotlib.use('Agg')
@@ -59,15 +59,14 @@ for name, data, lab, vmax in (('lnsigma_t20', last, 'ln(sigma) at t = 20', lmax)
     fig.savefig(f'{DEST}/{name}.png', dpi=100, bbox_inches='tight'); plt.close(fig)
 # computed-point map (adaptivity)
 plt.imsave(f'{DEST}/computed.png', computed[::-1], cmap='gray')
-try:
-    import imageio.v2 as iio
-    w = iio.get_writer(f'{DEST}/movie.mp4', fps=20, codec='libx264', quality=8, macro_block_size=1)
-    for p in paths: w.append_data(iio.imread(p))
-    w.close(); print('movie.mp4')
-except Exception as e:
-    # no ffmpeg: animated WebP (960 x 540, lossy) instead
-    from PIL import Image
-    ims = [Image.open(p).convert('RGB').resize((960, 540), Image.LANCZOS) for p in paths]
-    ims[0].save(f'{DEST}/movie.webp', save_all=True, append_images=ims[1:], duration=50 * STEP, loop=0, quality=80, method=4)
-    print('movie.webp (', e, ')')
+# movie: MP4 (H.264, 1920 x 1080 / SCALE) with the ffmpeg command, and an animated WebP (960 x 540) for web pages
+import shutil, subprocess
+if shutil.which('ffmpeg'):
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(20 // STEP if STEP < 20 else 1), '-pattern_type', 'glob',
+                    '-i', f'{DEST}/frame_*.png', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', f'{DEST}/movie.mp4'], check=True)
+    print('movie.mp4')
+from PIL import Image
+ims = [Image.open(p).convert('RGB').resize((960, 540), Image.LANCZOS) for p in paths]
+ims[0].save(f'{DEST}/movie.webp', save_all=True, append_images=ims[1:], duration=50 * STEP, loop=0, quality=80, method=4)
+print('movie.webp')
 print('points', n, 'frames', len(paths))
