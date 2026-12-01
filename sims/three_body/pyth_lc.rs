@@ -15,7 +15,7 @@
 //
 // Options [defaults]: --type f64|dd|mp [dd] (--digits [100]), --method [gbs], --tol [1e-22], --tend [100],
 //   --dt-out [= tend], --m a,b,c [3,4,5], --y0 x1,y1,z1,...  (z must be 0), --v0 [0],  --lc-r [0.05],
-//   --escape-stop 0|1 [0],  --peri-rmax [0.1]: list every pericentre passage with distance below this
+//   --escape-stop 0|1 [0],  --dump 0|1 [0]: print `dump: t state(18)` (f64) at every multiple of dt-out,  --peri-rmax [0.1]: list every pericentre passage with distance below this
 //   (line `peri: t pair_a pair_b h_z q` (q: pericentre distance of the osculating orbit at the step after the passage) where h_z = (r_a - r_b) x (v_a - v_b) is the signed relative angular
 //   momentum, smooth across a collision),  --out prefix [none]: <out>.orb (t x0 y0 x1 y1 x2 y2 at every step).
 // Summary: same `outcome:` and `final state:` lines as pyth (final state: 9 positions, 9 velocities).
@@ -41,6 +41,7 @@ struct Opt {
     v0: Vec<String>,
     lc_r: f64,
     escape_stop: bool,
+    dump: bool,
     peri_rmax: f64,
     out: Option<String>,
 }
@@ -439,6 +440,13 @@ fn run<T: Real>(o: &Opt) {
                 }
             }
         }
+        if o.dump {
+            let xc = match mode {
+                Mode::Cart => x.clone(),
+                Mode::Reg(i, j, k) => from_reg(&m, &x, i, j, k),
+            };
+            println!("  dump: {:.6} {}", target.to_f64(), xc.vec.iter().map(|z| format!("{:.17e}", z.to_f64())).collect::<Vec<_>>().join(" "));
+        }
     }
     let xc = match mode {
         Mode::Cart => x.clone(),
@@ -495,6 +503,7 @@ fn main() {
         v0: list(get("v0", "0,0,0,0,0,0,0,0,0")),
         lc_r: get("lc-r", "0.05").parse().unwrap(),
         escape_stop: get("escape-stop", "0") == "1",
+        dump: get("dump", "0") == "1",
         peri_rmax: get("peri-rmax", "0.1").parse().unwrap(),
         out: kv.get("out").cloned(),
     };
