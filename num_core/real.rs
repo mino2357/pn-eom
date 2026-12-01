@@ -59,6 +59,11 @@ pub trait Real: Field + PartialOrd + Display {
     fn to_decimal(&self) -> String;
     // short name used in output file headers
     fn type_name() -> String;
+    // the number without its derivative parts (identity except for dual numbers, see dual.rs); used to move a
+    // derivative from one variable to another, e.g. from the time to the state, without changing any value
+    fn value(&self) -> Self {
+        self.clone()
+    }
     // from a decimal string such as "-0.12345678901234567890123456789e-3" (all the digits the type can hold are used)
     fn parse_decimal(s: &str) -> Self {
         let s = s.trim();

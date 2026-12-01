@@ -15,11 +15,12 @@
 //
 // Options [defaults]: --type f64|dd|mp [dd] (--digits [100]), --method [gbs], --tol [1e-22], --tend [100],
 //   --dt-out [= tend], --m a,b,c [3,4,5], --y0 x1,y1,z1,...  (z must be 0), --v0 [0],  --lc-r [0.05],
-//   --escape-stop 0|1 [0],  --dump 0|1 [0]: print `dump: t state(18)` (f64) at every multiple of dt-out,  --peri-rmax [0.1]: list every pericentre passage with distance below this
+//   --batch 1: FTLE mode, see batch_ftle,  --escape-stop 0|1 [0],  --dump 0|1 [0]: print `dump: t state(18)` (f64) at every multiple of dt-out,  --peri-rmax [0.1]: list every pericentre passage with distance below this
 //   (line `peri: t pair_a pair_b h_z q` (q: pericentre distance of the osculating orbit at the step after the passage) where h_z = (r_a - r_b) x (v_a - v_b) is the signed relative angular
 //   momentum, smooth across a collision),  --out prefix [none]: <out>.orb (t x0 y0 x1 y1 x2 y2 at every step).
 // Summary: same `outcome:` and `final state:` lines as pyth (final state: 9 positions, 9 velocities).
 use pn_eom::num_core::dd::DD;
+use pn_eom::num_core::dual::Dual2;
 use pn_eom::num_core::mp::Mp;
 use pn_eom::num_core::real::Real;
 use pn_eom::num_core::solver::Solver;
@@ -31,6 +32,7 @@ use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::time::Instant;
 
+#[derive(Clone)]
 struct Opt {
     method: String,
     tol: f64,
@@ -261,7 +263,21 @@ fn wanted_mode(cur: Mode, p: &[f64; 6], lc_r: f64) -> Mode {
     }
 }
 
+// Time derivative moved into the state: a Cartesian state whose time carries a derivative (it came from the regularized
+// time t(s)) is replaced by the state at the fixed time value, X - tau dX/dt with tau = t - value(t).
+fn fix_time<T: Real>(m: &[T], xc: SmpVector<T>) -> SmpVector<T> {
+    let tau = xc.time.clone() - xc.time.value();
+    let d = rhs_cart(m, &xc);
+    let v: Vec<T> = xc.vec.iter().zip(d.vec.iter()).map(|(a, b)| a.clone() - tau.clone() * b.clone()).collect();
+    SmpVector::from_parts(xc.time.value(), v)
+}
+
 fn run<T: Real>(o: &Opt) {
+    integrate::<T>(o, &|_| {}, false, &mut |_, _| {});
+}
+
+// seed: modifies the initial state (e.g. seeds derivatives); sink(t, Cartesian state) at every multiple of dt-out
+fn integrate<T: Real>(o: &Opt, seed: &dyn Fn(&mut Vec<T>), quiet: bool, sink: &mut dyn FnMut(f64, &[T])) {
     let parse = |v: &Vec<String>| -> Vec<T> { v.iter().map(|z| T::parse_decimal(z)).collect() };
     let m = parse(&o.masses);
     let mut state = parse(&o.y0);
@@ -270,6 +286,7 @@ fn run<T: Real>(o: &Opt) {
     for b in 0..3 {
         assert!(state[3 * b + 2].to_f64() == 0.0 && state[11 + 3 * b].to_f64() == 0.0, "planar motion only");
     }
+    seed(&mut state);
     let mf: Vec<f64> = m.iter().map(|z| z.to_f64()).collect();
     let energy = |x: &SmpVector<T>| newton_energy(&m, &T::one(), &x.vec[..9], &x.vec[9..]);
     let mut x = SmpVector::from_parts(T::zero(), state);
@@ -414,7 +431,8 @@ fn run<T: Real>(o: &Opt) {
                             s_try = c(&s_lo) + (c(&s_hi) - c(&s_lo)) * (c(&target) - c(&t_lo)) / (c(&t_hi) - c(&t_lo));
                         }
                         x = best;
-                        x.vec[0] = target.clone();
+                        // set the value of t to the target, keeping its derivative (dual numbers)
+                        x.vec[0] = x.vec[0].clone() - (x.vec[0].value() - target.clone());
                     }
                 }
             }
@@ -426,7 +444,7 @@ fn run<T: Real>(o: &Opt) {
                 // switch representation
                 let xc = match mode {
                     Mode::Cart => x.clone(),
-                    Mode::Reg(i, j, k) => from_reg(&m, &x, i, j, k),
+                    Mode::Reg(i, j, k) => fix_time(&m, from_reg(&m, &x, i, j, k)),
                 };
                 x = match next_mode {
                     Mode::Cart => xc,
@@ -440,17 +458,23 @@ fn run<T: Real>(o: &Opt) {
                 }
             }
         }
-        if o.dump {
+        {
             let xc = match mode {
                 Mode::Cart => x.clone(),
-                Mode::Reg(i, j, k) => from_reg(&m, &x, i, j, k),
+                Mode::Reg(i, j, k) => fix_time(&m, from_reg(&m, &x, i, j, k)),
             };
+            sink(target.to_f64(), &xc.vec);
+            if o.dump {
             println!("  dump: {:.6} {}", target.to_f64(), xc.vec.iter().map(|z| format!("{:.17e}", z.to_f64())).collect::<Vec<_>>().join(" "));
+            }
         }
+    }
+    if quiet {
+        return;
     }
     let xc = match mode {
         Mode::Cart => x.clone(),
-        Mode::Reg(i, j, k) => from_reg(&m, &x, i, j, k),
+        Mode::Reg(i, j, k) => fix_time(&m, from_reg(&m, &x, i, j, k)),
     };
     let de = ((energy(&xc) - e0.clone()) / e0.abs()).to_f64();
     println!("# Pythagorean problem, Newton, Levi-Civita regularization of close pairs, numbers {}, method {}, tol {:e}, lc-r {}", T::type_name(), o.method, o.tol, o.lc_r);
@@ -507,6 +531,10 @@ fn main() {
         peri_rmax: get("peri-rmax", "0.1").parse().unwrap(),
         out: kv.get("out").cloned(),
     };
+    if get("batch", "0") == "1" {
+        batch_ftle(&o);
+        return;
+    }
     match get("type", "dd").as_str() {
         "f64" => run::<f64>(&o),
         "dd" => run::<DD>(&o),
@@ -516,5 +544,57 @@ fn main() {
             run::<Mp>(&o)
         }
         t => panic!("unknown type {}", t),
+    }
+}
+
+// --batch 1: read lines "i j x3 y3" from standard input; for each, integrate with dual numbers seeded with
+// d/dx3 and d/dy3 and write to standard output (binary, little endian): i (u32), j (u32), then for every multiple of
+// dt-out ln(sigma) (f32), sigma = largest singular value of d(planar positions and velocities)/d(x3, y3).
+// A failed run gives NaN.
+fn batch_ftle(o: &Opt) {
+    use std::io::BufRead;
+    let n_out = (o.tend / o.dt_out).round().max(1.0) as usize;
+    let stdout = std::io::stdout();
+    let mut out = std::io::BufWriter::new(stdout.lock());
+    let idx = [0usize, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16];
+    for line in std::io::stdin().lock().lines() {
+        let line = line.unwrap();
+        let w: Vec<&str> = line.split_whitespace().collect();
+        if w.len() < 4 {
+            continue;
+        }
+        let (i, j): (u32, u32) = (w[0].parse().unwrap(), w[1].parse().unwrap());
+        let mut oo = o.clone();
+        oo.y0[0] = w[2].to_string();
+        oo.y0[1] = w[3].to_string();
+        let mut vals: Vec<f32> = Vec::with_capacity(n_out);
+        let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let mut v: Vec<f32> = Vec::with_capacity(n_out);
+            integrate::<Dual2>(&oo, &|st: &mut Vec<Dual2>| {
+                st[0] = Dual2::seed(st[0].v, 0);
+                st[1] = Dual2::seed(st[1].v, 1);
+            }, true, &mut |_t, xs: &[Dual2]| {
+                let (mut a, mut b, mut c) = (0.0f64, 0.0f64, 0.0f64);
+                for &q in idx.iter() {
+                    let (u, z) = (xs[q].d[0], xs[q].d[1]);
+                    a += u * u;
+                    b += u * z;
+                    c += z * z;
+                }
+                let s2 = 0.5 * (a + c) + (0.25 * (a - c) * (a - c) + b * b).sqrt();
+                v.push((0.5 * s2.ln()) as f32);
+            });
+            v
+        }));
+        if let Ok(v) = res {
+            vals = v;
+        }
+        vals.resize(n_out, f32::NAN);
+        out.write_all(&i.to_le_bytes()).unwrap();
+        out.write_all(&j.to_le_bytes()).unwrap();
+        for v in vals {
+            out.write_all(&v.to_le_bytes()).unwrap();
+        }
+        out.flush().unwrap();
     }
 }
