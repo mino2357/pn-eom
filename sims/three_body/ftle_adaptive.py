@@ -33,11 +33,18 @@ if os.path.exists(OUT + '.bin'):
     G[r['j'], r['i']] = r['v'][:, SAMPLE]; C[r['j'], r['i']] = True
     status(f'restart with {len(r)} computed points')
 
-def compute(points):
+def compute(points, s):
     """integrate a list of (i, j) with JOBS processes, CHUNK points per call, append to OUT.bin; the points are taken
-    in a random order (fixed seed) so that a partial level is spread evenly over the picture"""
+    in a hierarchical order (bit-reversed Morton code of the position within the level, a two-dimensional van der
+    Corput sequence), so that any prefix of a level covers the picture evenly, with no long-lived holes"""
     pts = list(points)
-    np.random.default_rng(12345).shuffle(pts)
+    if pts:
+        def key(p):
+            a, b = p[0] // s, p[1] // s; m = 0
+            for bit in range(12):
+                m |= ((a >> bit) & 1) << (2 * bit) | ((b >> bit) & 1) << (2 * bit + 1)
+            return int('{:024b}'.format(m)[::-1], 2)
+        pts.sort(key=key)
     for c0 in range(0, len(pts), CHUNK * JOBS):
         block = pts[c0:c0 + CHUNK * JOBS]
         parts = [block[k::JOBS] for k in range(JOBS)]
@@ -69,7 +76,7 @@ def level_points(s):
 ii, jj = level_points(8)
 todo = [(i, j) for i, j in zip(ii, jj) if not C[j, i]]
 status(f'level 8: {len(ii)} points, {len(todo)} to compute')
-compute(todo)
+compute(todo, 8)
 for s in (4, 2, 1):
     ii, jj = level_points(s)
     i0 = ii - ii % (2 * s); j0 = jj - jj % (2 * s)
@@ -85,6 +92,6 @@ for s in (4, 2, 1):
     fill = (1 - fx) * (1 - fy) * corners[0] + fx * (1 - fy) * corners[1] + (1 - fx) * fy * corners[2] + fx * fy * corners[3]
     sm = ~rough & ~C[jj, ii]
     G[jj[sm], ii[sm]] = fill[sm]
-    compute(todo)
+    compute(todo, s)
 status('DONE')
 print('DONE')
