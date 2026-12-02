@@ -26,6 +26,19 @@ def fill(vals):
     k = vals.shape[1]
     A = np.full((NY + 1, NX + 1, k), np.nan, dtype=np.float32)
     A[J, I] = vals
+    # coarse (stride 8) points not computed yet: fill from computed neighbours by repeated averaging, so that a
+    # partial first level still gives a complete picture
+    Cg = A[::8, ::8]
+    for _ in range(400):
+        miss = np.isnan(Cg[:, :, 0])
+        if not miss.any() or miss.all(): break
+        P = np.pad(Cg, ((1, 1), (1, 1), (0, 0)), constant_values=np.nan)
+        nb = np.stack([P[:-2, 1:-1], P[2:, 1:-1], P[1:-1, :-2], P[1:-1, 2:]])
+        cnt = (~np.isnan(nb[:, :, :, 0])).sum(0)
+        avg = np.nansum(nb, axis=0) / np.maximum(cnt, 1)[:, :, None]
+        upd = miss & (cnt > 0)
+        Cg[upd] = avg[upd]
+    A[::8, ::8] = Cg
     for s in (4, 2, 1):
         jj, ii = np.mgrid[0:NY + 1:s, 0:NX + 1:s]
         m = ~((ii % (2 * s) == 0) & (jj % (2 * s) == 0))
