@@ -51,8 +51,10 @@ def fill(vals):
     return A
 
 computed = np.zeros((NY + 1, NX + 1), dtype=bool); computed[J, I] = True
-cmap = plt.get_cmap('inferno')
-lmax = 25.0 if NT <= 200 else 40.0
+from matplotlib.colors import LinearSegmentedColormap
+# green colour scale: black -> dark green -> green -> pale yellow-green
+cmap = LinearSegmentedColormap.from_list('greens', ['#000a05', '#06361b', '#0d6b33', '#25a84e', '#7fdc6a', '#e8ffc8'])
+lmax = 25.0
 paths = []
 for c0 in range(0, len(frames), 20):
     fr = frames[c0:c0 + 20]
@@ -69,7 +71,7 @@ ext = [X0, X1, Y0, Y1]
 TE = int(round(TEND))
 for name, data, lab, vmax in ((f'lnsigma_t{TE}', last, f'ln(sigma) at t = {TE}', lmax), (f'ftle_t{TE}', last / TEND, f'FTLE at t = {TE} = ln(sigma)/{TE}', lmax / 20)):
     fig, ax = plt.subplots(figsize=(19.2, 11.6))
-    im = ax.imshow(data, origin='lower', extent=ext, aspect='auto', cmap='inferno', vmin=0, vmax=vmax, interpolation='nearest')
+    im = ax.imshow(data, origin='lower', extent=ext, aspect='auto', cmap=cmap, vmin=0, vmax=vmax, interpolation='nearest')
     fig.colorbar(im, ax=ax, label=lab, fraction=0.03)
     ax.set_xlabel('initial x of mass 3'); ax.set_ylabel('initial y of mass 3')
     ax.set_title(f'Newtonian Pythagorean problem: {lab} ({n} of {(NX + 1) * (NY + 1)} points integrated, the rest interpolated)')
