@@ -34,8 +34,10 @@ if os.path.exists(OUT + '.bin'):
     status(f'restart with {len(r)} computed points')
 
 def compute(points):
-    """integrate a list of (i, j) with JOBS processes, CHUNK points per call, append to OUT.bin"""
+    """integrate a list of (i, j) with JOBS processes, CHUNK points per call, append to OUT.bin; the points are taken
+    in a random order (fixed seed) so that a partial level is spread evenly over the picture"""
     pts = list(points)
+    np.random.default_rng(12345).shuffle(pts)
     for c0 in range(0, len(pts), CHUNK * JOBS):
         block = pts[c0:c0 + CHUNK * JOBS]
         parts = [block[k::JOBS] for k in range(JOBS)]
