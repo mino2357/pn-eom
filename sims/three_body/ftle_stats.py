@@ -10,6 +10,9 @@ OUT = sys.argv[1]
 X0, X1, NX, Y0, Y1, NY = float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]), int(sys.argv[7])
 DEST = sys.argv[8]; os.makedirs(DEST, exist_ok=True)
 NT, DT = 200, 0.1
+if os.path.exists(OUT + '.meta'):
+    NT = int(open(OUT + '.meta').read().split()[0])
+TEND = NT * DT
 REC = np.dtype([('i', '<u4'), ('j', '<u4'), ('v', '<f4', (NT,))])
 r = np.memmap(OUT + '.bin', dtype=REC, mode='r'); I = np.array(r['i']); J = np.array(r['j'])
 
@@ -55,11 +58,11 @@ fig.suptitle('Newtonian Pythagorean problem, initial position of mass 3 in [0.5,
 fig.savefig(f'{DEST}/stats.png', dpi=100, bbox_inches='tight'); plt.close(fig)
 fig, axs = plt.subplots(1, 2, figsize=(19, 5.8))
 for ax, th in zip(axs, (5, 10)):
-    im = ax.imshow(first[th], origin='lower', extent=[X0, X1, Y0, Y1], aspect='auto', cmap='turbo', vmin=0, vmax=20, interpolation='nearest')
-    fig.colorbar(im, ax=ax, label='t'); ax.set_title(f'first time with ln(sigma) > {th} (blank: not by t = 20)')
+    im = ax.imshow(first[th], origin='lower', extent=[X0, X1, Y0, Y1], aspect='auto', cmap='turbo', vmin=0, vmax=TEND, interpolation='nearest')
+    fig.colorbar(im, ax=ax, label='t'); ax.set_title(f'first time with ln(sigma) > {th} (blank: not by t = {TEND:g})')
     ax.set_xlabel('initial x of mass 3'); ax.set_ylabel('initial y of mass 3')
 fig.savefig(f'{DEST}/first_time.png', dpi=100, bbox_inches='tight'); plt.close(fig)
-for k in (49, 99, 149, 199):
+for k in [int(round(tt / DT)) - 1 for tt in range(5, int(round(TEND)) + 1, 5)]:
     print(f't = {t[k]:4.1f}: mean ln sigma {mean[k]:.2f}, median {qs[k, 1]:.2f}, 90% {qs[k, 2]:.2f}, 99% {qs[k, 3]:.2f};'
           f' area ln sigma > 5: {100 * frac[5][k]:.1f}%, > 10: {100 * frac[10][k]:.1f}%, > 15: {100 * frac[15][k]:.1f}%')
 g = np.diff(mean) / DT

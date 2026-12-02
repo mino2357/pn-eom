@@ -6,15 +6,17 @@ Levels: every 8th point first, then strides 4, 2, 1.  At each finer level a new 
 corner is missing / failed.  Otherwise it is filled by bilinear interpolation (by the renderer, ftle_render.py, in the
 same way).  Restartable: points already in OUT.bin are not recomputed and the decisions are made again from them.
 
-  python3 ftle_adaptive.py OUT X0 X1 NX Y0 Y1 NY [JOBS (2)] [THR (0.3)]
-OUT.bin: records  i (u32), j (u32), ln sigma (f32 x NT);  OUT.status: progress lines."""
+  python3 ftle_adaptive.py OUT X0 X1 NX Y0 Y1 NY [JOBS (2)] [THR (0.3)] [TEND (20)]
+OUT.bin: records  i (u32), j (u32), ln sigma (f32 x NT), NT = TEND/0.1;  OUT.meta: 'NT TEND DT';  OUT.status: progress lines."""
 import sys, os, subprocess, time, numpy as np
 OUT = sys.argv[1]
 X0, X1, NX, Y0, Y1, NY = float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]), int(sys.argv[7])
 JOBS = int(sys.argv[8]) if len(sys.argv) > 8 else 2
 THR = float(sys.argv[9]) if len(sys.argv) > 9 else 0.3
-NT, TEND, DT = 200, 20.0, 0.1
-SAMPLE = np.arange(9, NT, 10)                      # t = 1, 2, ..., 20 for the decisions
+TEND = float(sys.argv[10]) if len(sys.argv) > 10 else 20.0
+DT = 0.1; NT = int(round(TEND / DT))
+SAMPLE = np.arange(9, NT, 10)                      # t = 1, 2, ..., TEND for the decisions
+open(OUT + '.meta', 'w').write(f'{NT} {TEND} {DT}\n')
 EXE = './target/release/pyth_lc'
 REC = np.dtype([('i', '<u4'), ('j', '<u4'), ('v', '<f4', (NT,))])
 CHUNK = 4000

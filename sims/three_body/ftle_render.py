@@ -11,6 +11,9 @@ OUT = sys.argv[1]
 X0, X1, NX, Y0, Y1, NY = float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]), int(sys.argv[7])
 DEST = sys.argv[8]; STEP = int(sys.argv[9]) if len(sys.argv) > 9 else 1; SCALE = int(sys.argv[10]) if len(sys.argv) > 10 else 1
 NT, DT = 200, 0.1
+if os.path.exists(OUT + '.meta'):
+    NT = int(open(OUT + '.meta').read().split()[0])
+TEND = NT * DT
 REC = np.dtype([('i', '<u4'), ('j', '<u4'), ('v', '<f4', (NT,))])
 os.makedirs(DEST, exist_ok=True)
 r = np.memmap(OUT + '.bin', dtype=REC, mode='r')
@@ -36,7 +39,7 @@ def fill(vals):
 
 computed = np.zeros((NY + 1, NX + 1), dtype=bool); computed[J, I] = True
 cmap = plt.get_cmap('inferno')
-lmax = 25.0
+lmax = 25.0 if NT <= 200 else 40.0
 paths = []
 for c0 in range(0, len(frames), 20):
     fr = frames[c0:c0 + 20]
@@ -50,7 +53,8 @@ for c0 in range(0, len(frames), 20):
     if NT - 1 in fr:
         last = A[:, :, fr.index(NT - 1)]
 ext = [X0, X1, Y0, Y1]
-for name, data, lab, vmax in (('lnsigma_t20', last, 'ln(sigma) at t = 20', lmax), ('ftle_t20', last / 20, 'FTLE at t = 20 = ln(sigma)/20', lmax / 20)):
+TE = int(round(TEND))
+for name, data, lab, vmax in ((f'lnsigma_t{TE}', last, f'ln(sigma) at t = {TE}', lmax), (f'ftle_t{TE}', last / TEND, f'FTLE at t = {TE} = ln(sigma)/{TE}', lmax / 20)):
     fig, ax = plt.subplots(figsize=(19.2, 11.6))
     im = ax.imshow(data, origin='lower', extent=ext, aspect='auto', cmap='inferno', vmin=0, vmax=vmax, interpolation='nearest')
     fig.colorbar(im, ax=ax, label=lab, fraction=0.03)
