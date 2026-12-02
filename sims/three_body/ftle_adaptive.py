@@ -46,9 +46,11 @@ def compute(points):
             if not part: continue
             inp = ''.join('%d %d %.15f %.15f\n' % (i, j, X0 + (X1 - X0) * i / NX, Y0 + (Y1 - Y0) * j / NY) for i, j in part)
             f = open(f'{OUT}.part{k}', 'wb')
+            # the input goes through a file: writing it to a pipe would block until the process has read most of it,
+            # and the next process would start only then
+            with open(f'{OUT}.in{k}', 'w') as fi: fi.write(inp)
             p = subprocess.Popen(['nice', '-n', '5', EXE, '--batch', '1', '--type', 'f64', '--tol', '1e-13', '--tend', str(TEND),
-                                  '--dt-out', str(DT)], stdin=subprocess.PIPE, stdout=f)
-            p.stdin.write(inp.encode()); p.stdin.close()
+                                  '--dt-out', str(DT)], stdin=open(f'{OUT}.in{k}'), stdout=f)
             procs.append((p, f, k))
         for p, f, k in procs:
             p.wait(); f.close()
