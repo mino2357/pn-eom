@@ -13,7 +13,8 @@
 // than half its distance to the third body; it is released when its distance exceeds 2 lc-r or 0.8 times the
 // distance to the third body.
 //
-// Options [defaults]: --type f64|dd|mp [dd] (--digits [100]), --method [gbs], --tol [1e-22], --tend [100],
+// Options [defaults]: --type f64|dd|mp [dd] (--digits [100]),  --c speed of light: adds the 1PN (EIH) accelerations
+//   (in the regularized equations they enter the perturbation P), --method [gbs], --tol [1e-22], --tend [100],
 //   --dt-out [= tend], --m a,b,c [3,4,5], --y0 x1,y1,z1,...  (z must be 0), --v0 [0],  --lc-r [0.05],
 //   --batch 1: FTLE mode, see batch_ftle,  --escape-stop 0|1 [0],  --dump 0|1 [0]: print `dump: t state(18)` (f64) at every multiple of dt-out,  --peri-rmax [0.1]: list every pericentre passage with distance below this
 //   (line `peri: t pair_a pair_b h_z q` (q: pericentre distance of the osculating orbit at the step after the passage) where h_z = (r_a - r_b) x (v_a - v_b) is the signed relative angular
@@ -44,6 +45,8 @@ struct Opt {
     lc_r: f64,
     escape_stop: bool,
     dump: bool,
+    // call the sink after every accepted step as well (batch mode with --frame-dt)
+    every_step: bool,
     peri_rmax: f64,
     out: Option<String>,
 }
@@ -134,8 +137,71 @@ fn from_reg<T: Real>(m: &[T], x: &SmpVector<T>, i: usize, j: usize, k: usize) ->
 }
 
 // ---------- right-hand sides ----------
+// 1/c^2 (0: Newtonian).  Set once from --c.
+static C2INV: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
+fn c2inv() -> f64 {
+    *C2INV.get().unwrap_or(&0.0)
+}
+
+// 1PN (Einstein-Infeld-Hoffmann, harmonic gauge) part of the accelerations, multiplied by 1/c^2 (G = 1):
+//   a_a^(1PN) = sum_b (m_b/r_ab^2) n_ab [-v_a^2 - 2 v_b^2 + 4 v_a.v_b + 3/2 (n_ab.v_b)^2 + 5 m_a/r_ab + 4 m_b/r_ab
+//                                         + sum_{c != a,b} m_c (4/r_ac + 1/r_bc - r_ab/(2 r_bc^2) n_ab.n_bc)]
+//             + sum_b (m_b/r_ab^2) [n_ab.(4 v_a - 3 v_b)] (v_a - v_b)
+//             - 7/2 sum_b sum_{c != a,b} m_b m_c/(r_ab r_bc^2) n_bc,           n_ab = (x_a - x_b)/r_ab
+fn eih_1pn<T: Real>(m: &[T], p: &[[T; 2]; 3], v: &[[T; 2]; 3], k2: f64) -> [[T; 2]; 3] {
+    let dot = |a: &[T; 2], b: &[T; 2]| c(&a[0]) * c(&b[0]) + c(&a[1]) * c(&b[1]);
+    // pair quantities for the three unordered pairs, signs for the ordered ones
+    let mut r: [[T; 3]; 3] = std::array::from_fn(|_| std::array::from_fn(|_| T::one()));
+    let mut n: [[[T; 2]; 3]; 3] = std::array::from_fn(|_| std::array::from_fn(|_| [T::zero(), T::zero()]));
+    for a in 0..3 {
+        for b in (a + 1)..3 {
+            let d = [c(&p[a][0]) - c(&p[b][0]), c(&p[a][1]) - c(&p[b][1])];
+            let rr = dot(&d, &d).sqrt();
+            let nn = [c(&d[0]) / c(&rr), c(&d[1]) / c(&rr)];
+            r[a][b] = c(&rr);
+            r[b][a] = rr;
+            n[b][a] = [-c(&nn[0]), -c(&nn[1])];
+            n[a][b] = nn;
+        }
+    }
+    let vv: [[T; 3]; 3] = std::array::from_fn(|a| std::array::from_fn(|b| dot(&v[a], &v[b])));
+    let k = T::from_f64(k2);
+    let mut out: [[T; 2]; 3] = std::array::from_fn(|_| [T::zero(), T::zero()]);
+    for a in 0..3 {
+        let mut acc = [T::zero(), T::zero()];
+        for b in 0..3 {
+            if b == a {
+                continue;
+            }
+            let cc = 3 - a - b; // the third body
+            let w = c(&m[b]) / (c(&r[a][b]) * c(&r[a][b]));
+            let nv = dot(&n[a][b], &v[b]);
+            let br = -c(&vv[a][a]) - vv[b][b].mul_ratio(2, 1) + vv[a][b].mul_ratio(4, 1) + (c(&nv) * c(&nv)).mul_ratio(3, 2)
+                + c(&m[a]).mul_ratio(5, 1) / c(&r[a][b]) + c(&m[b]).mul_ratio(4, 1) / c(&r[a][b])
+                + c(&m[cc]) * (T::int(4) / c(&r[a][cc]) + T::one() / c(&r[b][cc])
+                    - c(&r[a][b]) / (c(&r[b][cc]) * c(&r[b][cc])).mul_ratio(2, 1) * dot(&n[a][b], &n[b][cc]));
+            let w2 = (c(&m[b]) * c(&m[cc]) / (c(&r[a][b]) * c(&r[b][cc]) * c(&r[b][cc]))).mul_ratio(7, 2);
+            let g = c(&n[a][b][0]) * (v[a][0].mul_ratio(4, 1) - v[b][0].mul_ratio(3, 1)) + c(&n[a][b][1]) * (v[a][1].mul_ratio(4, 1) - v[b][1].mul_ratio(3, 1));
+            for q in 0..2 {
+                acc[q] = c(&acc[q]) + c(&w) * (c(&br) * c(&n[a][b][q]) + c(&g) * (c(&v[a][q]) - c(&v[b][q]))) - c(&w2) * c(&n[b][cc][q]);
+            }
+        }
+        out[a] = [c(&acc[0]) * c(&k), c(&acc[1]) * c(&k)];
+    }
+    out
+}
 fn rhs_cart<T: Real>(m: &[T], x: &SmpVector<T>) -> SmpVector<T> {
-    let acc = newton_acc(m, &T::one(), &x.vec[..9]);
+    let mut acc = newton_acc(m, &T::one(), &x.vec[..9]);
+    let k2 = c2inv();
+    if k2 > 0.0 {
+        let p: [[T; 2]; 3] = std::array::from_fn(|b| [c(&x.vec[3 * b]), c(&x.vec[3 * b + 1])]);
+        let v: [[T; 2]; 3] = std::array::from_fn(|b| [c(&x.vec[9 + 3 * b]), c(&x.vec[10 + 3 * b])]);
+        let a1 = eih_1pn(m, &p, &v, k2);
+        for b in 0..3 {
+            acc[3 * b] = c(&acc[3 * b]) + c(&a1[b][0]);
+            acc[3 * b + 1] = c(&acc[3 * b + 1]) + c(&a1[b][1]);
+        }
+    }
     let mut d = x.vec[9..].to_vec();
     d.extend(acc);
     SmpVector::from_parts(T::one(), d)
@@ -154,10 +220,28 @@ fn rhs_reg<T: Real>(m: &[T], x: &SmpVector<T>, i: usize, j: usize, k: usize) -> 
         let w = c(&m[b]) / (c(&r2) * r2.sqrt());
         [c(&w) * dx, w * dy]
     };
-    let (ai, aj, aki, akj) = (pull(i, k), pull(j, k), pull(k, i), pull(k, j));
+    let (mut ai, mut aj, aki, akj) = (pull(i, k), pull(j, k), pull(k, i), pull(k, j));
+    let mut ak = [c(&aki[0]) + c(&akj[0]), c(&aki[1]) + c(&akj[1])];
+    let mb = c(&m[i]) + c(&m[j]);
+    let k2 = c2inv();
+    if k2 > 0.0 {
+        // 1PN accelerations of all three bodies enter as perturbations (velocities from the regular variables)
+        let vx = (c(&ur) * c(&upr) - c(&ui) * c(&upi)).mul_ratio(2, 1) / c(&rho);
+        let vy = (c(&ur) * c(&upi) + c(&ui) * c(&upr)).mul_ratio(2, 1) / c(&rho);
+        let (fi, fj) = (c(&m[j]) / c(&mb), c(&m[i]) / c(&mb));
+        let mut vel: [[T; 2]; 3] = std::array::from_fn(|_| [T::zero(), T::zero()]);
+        vel[i] = [c(&y[8]) + c(&fi) * c(&vx), c(&y[9]) + c(&fi) * c(&vy)];
+        vel[j] = [c(&y[8]) - c(&fj) * c(&vx), c(&y[9]) - c(&fj) * c(&vy)];
+        vel[k] = [c(&y[12]), c(&y[13])];
+        let a1 = eih_1pn(m, &pos, &vel, k2);
+        for q in 0..2 {
+            ai[q] = c(&ai[q]) + c(&a1[i][q]);
+            aj[q] = c(&aj[q]) + c(&a1[j][q]);
+            ak[q] = c(&ak[q]) + c(&a1[k][q]);
+        }
+    }
     let px = c(&ai[0]) - c(&aj[0]);
     let py = c(&ai[1]) - c(&aj[1]);
-    let mb = c(&m[i]) + c(&m[j]);
     let acx = (c(&m[i]) * c(&ai[0]) + c(&m[j]) * c(&aj[0])) / c(&mb);
     let acy = (c(&m[i]) * c(&ai[1]) + c(&m[j]) * c(&aj[1])) / c(&mb);
     // conj(u) P
@@ -175,7 +259,7 @@ fn rhs_reg<T: Real>(m: &[T], x: &SmpVector<T>, i: usize, j: usize, k: usize) -> 
         c(&rho), upr, upi, uppr, uppi, hp,
         c(&rho) * c(&y[8]), c(&rho) * c(&y[9]), c(&rho) * acx, c(&rho) * acy,
         c(&rho) * c(&y[12]), c(&rho) * c(&y[13]),
-        c(&rho) * (c(&aki[0]) + c(&akj[0])), c(&rho) * (c(&aki[1]) + c(&akj[1])),
+        c(&rho) * c(&ak[0]), c(&rho) * c(&ak[1]),
     ];
     SmpVector::from_parts(T::one(), d)
 }
@@ -371,6 +455,9 @@ fn integrate<T: Real>(o: &Opt, seed: &dyn Fn(&mut Vec<T>), quiet: bool, sink: &m
                     let rhs = |z: &SmpVector<T>| rhs_cart(&m, z);
                     x = sol_c.solve_to_end_time_until(target.clone(), rhs, &x, |a, b| {
                         n_steps += 1;
+                        if o.every_step {
+                            sink(b.time.to_f64(), &b.vec);
+                        }
                         let (stop, w) = check(mode, a, b, &mut escaped, &mut orb, &mut rmin);
                         if stop {
                             next_mode = w;
@@ -391,6 +478,10 @@ fn integrate<T: Real>(o: &Opt, seed: &dyn Fn(&mut Vec<T>), quiet: bool, sink: &m
                             passed = true;
                             last_old = Some(a.clone());
                             return true;
+                        }
+                        if o.every_step {
+                            let xc = fix_time(&m, from_reg(&m, b, i, j, k));
+                            sink(xc.time.to_f64(), &xc.vec);
                         }
                         let (stop, w) = check(mode, a, b, &mut escaped, &mut orb, &mut rmin);
                         if stop {
@@ -517,6 +608,10 @@ fn main() {
     let get = |k: &str, d: &str| kv.get(k).cloned().unwrap_or_else(|| d.to_string());
     let list = |s: String| -> Vec<String> { s.split(',').map(|z| z.trim().to_string()).collect() };
     let tend: f64 = get("tend", "100").parse().unwrap();
+    if let Some(cs) = kv.get("c") {
+        let cv: f64 = cs.parse().expect("--c");
+        C2INV.set(1.0 / (cv * cv)).unwrap();
+    }
     let o = Opt {
         method: get("method", "gbs"),
         tol: get("tol", "1e-22").parse().unwrap(),
@@ -528,11 +623,13 @@ fn main() {
         lc_r: get("lc-r", "0.05").parse().unwrap(),
         escape_stop: get("escape-stop", "0") == "1",
         dump: get("dump", "0") == "1",
+        every_step: false,
         peri_rmax: get("peri-rmax", "0.1").parse().unwrap(),
         out: kv.get("out").cloned(),
     };
     if get("batch", "0") == "1" {
-        batch_ftle(&o);
+        let fdt: f64 = get("frame-dt", &o.dt_out.to_string()).parse().unwrap();
+        batch_ftle(&o, fdt, get("u16", "0") == "1");
         return;
     }
     match get("type", "dd").as_str() {
@@ -548,12 +645,14 @@ fn main() {
 }
 
 // --batch 1: read lines "i j x3 y3" from standard input; for each, integrate with dual numbers seeded with
-// d/dx3 and d/dy3 and write to standard output (binary, little endian): i (u32), j (u32), then for every multiple of
-// dt-out ln(sigma) (f32), sigma = largest singular value of d(planar positions and velocities)/d(x3, y3).
-// A failed run gives NaN.
-fn batch_ftle(o: &Opt) {
+// d/dx3 and d/dy3 and write to standard output (binary, little endian): i (u32), j (u32), then ln(sigma) at
+// t = F, 2F, ..., tend with F = --frame-dt [dt-out], sigma = largest singular value of d(planar positions and
+// velocities)/d(x3, y3).  ln(sigma) is evaluated after every accepted step and interpolated linearly in t to the
+// frame times (so that a fine frame spacing does not shorten the steps).  Values: f32, or with --u16 1 as
+// u16 = round((ln sigma + 5) * 1000) (65535 = missing).  A failed run gives NaN / 65535 from the failure on.
+fn batch_ftle(o: &Opt, frame_dt: f64, as_u16: bool) {
     use std::io::BufRead;
-    let n_out = (o.tend / o.dt_out).round().max(1.0) as usize;
+    let n_out = (o.tend / frame_dt).round().max(1.0) as usize;
     let stdout = std::io::stdout();
     let mut out = std::io::BufWriter::new(stdout.lock());
     let idx = [0usize, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16];
@@ -567,13 +666,15 @@ fn batch_ftle(o: &Opt) {
         let mut oo = o.clone();
         oo.y0[0] = w[2].to_string();
         oo.y0[1] = w[3].to_string();
-        let mut vals: Vec<f32> = Vec::with_capacity(n_out);
-        let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            let mut v: Vec<f32> = Vec::with_capacity(n_out);
+        oo.dt_out = oo.tend;
+        oo.every_step = true;
+        // (t, ln sigma) after every step
+        let samples: std::cell::RefCell<Vec<(f64, f64)>> = std::cell::RefCell::new(vec![(0.0, 0.0)]);
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             integrate::<Dual2>(&oo, &|st: &mut Vec<Dual2>| {
                 st[0] = Dual2::seed(st[0].v, 0);
                 st[1] = Dual2::seed(st[1].v, 1);
-            }, true, &mut |_t, xs: &[Dual2]| {
+            }, true, &mut |t, xs: &[Dual2]| {
                 let (mut a, mut b, mut c) = (0.0f64, 0.0f64, 0.0f64);
                 for &q in idx.iter() {
                     let (u, z) = (xs[q].d[0], xs[q].d[1]);
@@ -582,18 +683,39 @@ fn batch_ftle(o: &Opt) {
                     c += z * z;
                 }
                 let s2 = 0.5 * (a + c) + (0.25 * (a - c) * (a - c) + b * b).sqrt();
-                v.push((0.5 * s2.ln()) as f32);
+                let mut sm = samples.borrow_mut();
+                if t > sm.last().unwrap().0 {
+                    sm.push((t, 0.5 * s2.ln()));
+                }
             });
-            v
         }));
-        if let Ok(v) = res {
-            vals = v;
+        let sm = samples.into_inner();
+        let mut vals: Vec<f32> = Vec::with_capacity(n_out);
+        let mut q = 0usize;
+        for k in 1..=n_out {
+            let t = frame_dt * k as f64;
+            while q + 1 < sm.len() && sm[q + 1].0 < t {
+                q += 1;
+            }
+            if q + 1 >= sm.len() {
+                // beyond the last sample: exact end point or a failed run
+                let last = sm[sm.len() - 1];
+                vals.push(if (last.0 - t).abs() < 1e-9 * t.max(1.0) { last.1 as f32 } else { f32::NAN });
+                continue;
+            }
+            let (t0, v0) = sm[q];
+            let (t1, v1) = sm[q + 1];
+            vals.push((v0 + (v1 - v0) * (t - t0) / (t1 - t0)) as f32);
         }
-        vals.resize(n_out, f32::NAN);
         out.write_all(&i.to_le_bytes()).unwrap();
         out.write_all(&j.to_le_bytes()).unwrap();
         for v in vals {
-            out.write_all(&v.to_le_bytes()).unwrap();
+            if as_u16 {
+                let u: u16 = if v.is_finite() { ((v as f64 + 5.0) * 1000.0).round().clamp(0.0, 65534.0) as u16 } else { 65535 };
+                out.write_all(&u.to_le_bytes()).unwrap();
+            } else {
+                out.write_all(&v.to_le_bytes()).unwrap();
+            }
         }
         out.flush().unwrap();
     }

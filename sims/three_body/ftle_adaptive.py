@@ -6,19 +6,27 @@ Levels: every 8th point first, then strides 4, 2, 1.  At each finer level a new 
 corner is missing / failed.  Otherwise it is filled by bilinear interpolation (by the renderer, ftle_render.py, in the
 same way).  Restartable: points already in OUT.bin are not recomputed and the decisions are made again from them.
 
-  python3 ftle_adaptive.py OUT X0 X1 NX Y0 Y1 NY [JOBS (2)] [THR (0.3)] [TEND (20)]
-OUT.bin: records  i (u32), j (u32), ln sigma (f32 x NT), NT = TEND/0.1;  OUT.meta: 'NT TEND DT';  OUT.status: progress lines."""
+  python3 ftle_adaptive.py OUT X0 X1 NX Y0 Y1 NY [JOBS (2)] [THR (0.3)] [TEND (20)] [FRAME_DT (0.1)] [C (Newton)]
+OUT.bin: records  i (u32), j (u32), ln sigma at t = FRAME_DT, 2 FRAME_DT, ..., TEND: f32 for FRAME_DT = 0.1, otherwise
+u16 = (ln sigma + 5) * 1000 (65535 missing);  OUT.meta: 'NT TEND DT FMT C';  OUT.status: progress lines.
+C: speed of light for the 1PN (EIH) equations; 0 or absent: Newton."""
 import sys, os, subprocess, time, numpy as np
 OUT = sys.argv[1]
 X0, X1, NX, Y0, Y1, NY = float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]), int(sys.argv[7])
 JOBS = int(sys.argv[8]) if len(sys.argv) > 8 else 2
 THR = float(sys.argv[9]) if len(sys.argv) > 9 else 0.3
 TEND = float(sys.argv[10]) if len(sys.argv) > 10 else 20.0
-DT = 0.1; NT = int(round(TEND / DT))
-SAMPLE = np.arange(9, NT, 10)                      # t = 1, 2, ..., TEND for the decisions
-open(OUT + '.meta', 'w').write(f'{NT} {TEND} {DT}\n')
+DT = float(sys.argv[11]) if len(sys.argv) > 11 else 0.1
+CLIGHT = float(sys.argv[12]) if len(sys.argv) > 12 else 0.0
+NT = int(round(TEND / DT))
+FMT = 'f32' if abs(DT - 0.1) < 1e-12 else 'u16'
+SAMPLE = np.arange(int(round(1.0 / DT)) - 1, NT, int(round(1.0 / DT)))   # t = 1, 2, ..., TEND for the decisions
+open(OUT + '.meta', 'w').write(f'{NT} {TEND} {DT} {FMT} {CLIGHT}\n')
 EXE = './target/release/pyth_lc'
-REC = np.dtype([('i', '<u4'), ('j', '<u4'), ('v', '<f4', (NT,))])
+REC = np.dtype([('i', '<u4'), ('j', '<u4'), ('v', '<f4' if FMT == 'f32' else '<u2', (NT,))])
+def decode(v):
+    if FMT == 'f32': return v.astype(np.float32)
+    out = v.astype(np.float32) / 1000 - 5; out[v == 65535] = np.nan; return out
 CHUNK = 4000
 
 def status(msg):
@@ -30,7 +38,7 @@ G = np.full((NY + 1, NX + 1, len(SAMPLE)), np.nan, dtype=np.float32)
 C = np.zeros((NY + 1, NX + 1), dtype=bool)
 if os.path.exists(OUT + '.bin'):
     r = np.fromfile(OUT + '.bin', dtype=REC)
-    G[r['j'], r['i']] = r['v'][:, SAMPLE]; C[r['j'], r['i']] = True
+    G[r['j'], r['i']] = decode(r['v'][:, SAMPLE]); C[r['j'], r['i']] = True
     status(f'restart with {len(r)} computed points')
 
 def compute(points, s):
@@ -57,13 +65,13 @@ def compute(points, s):
             # and the next process would start only then
             with open(f'{OUT}.in{k}', 'w') as fi: fi.write(inp)
             p = subprocess.Popen(['nice', '-n', '5', EXE, '--batch', '1', '--type', 'f64', '--tol', '1e-13', '--tend', str(TEND),
-                                  '--dt-out', str(DT)], stdin=open(f'{OUT}.in{k}'), stdout=f)
+                                  '--frame-dt', str(DT)] + (['--u16', '1'] if FMT == 'u16' else []) + (['--c', str(CLIGHT)] if CLIGHT > 0 else []), stdin=open(f'{OUT}.in{k}'), stdout=f)
             procs.append((p, f, k))
         for p, f, k in procs:
             p.wait(); f.close()
             r = np.fromfile(f'{OUT}.part{k}', dtype=REC)
             with open(OUT + '.bin', 'ab') as g: g.write(r.tobytes())
-            G[r['j'], r['i']] = r['v'][:, SAMPLE]; C[r['j'], r['i']] = True
+            G[r['j'], r['i']] = decode(r['v'][:, SAMPLE]); C[r['j'], r['i']] = True
             os.remove(f'{OUT}.part{k}')
         status(f'computed {int(C.sum())} points in total')
 
