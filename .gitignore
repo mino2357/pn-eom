@@ -19,3 +19,11 @@ result*/
 *.dat
 *.mlx
 *.png
+__pycache__/
+# figures produced by the scripts under sims/ are tracked
+!sims/**/fig/*.png
+# coefficient tables and test reference data are source files
+!num_core/tableaus/*.txt
+!pn/testdata/*.txt
+# output of the simulation binaries
+/run/

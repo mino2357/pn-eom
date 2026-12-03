@@ -2,18 +2,35 @@
 name = "pn-eom"
 version = "0.1.0"
 edition = "2018"
+default-run = "pn-eom"
 authors = ["Takaaki MINOMO <mino2357@gmail.com>"]
+
+[lib]
+name = "pn_eom"
+path = "lib.rs"
 
 [[bin]]
 name = "pn-eom"
 path = "main.rs"
 
+[[bin]]
+name = "pyth"
+path = "sims/three_body/pyth.rs"
+
+[[bin]]
+name = "pyth_lc"
+path = "sims/three_body/pyth_lc.rs"
+
 [dependencies]
-approx = "0.5.0"
-plotters = "0.3.1"
 yaml-rust = "0.4"
 serde_yaml = "0.8"
 serde = { version = "1.0", features = ["derive"] }
+dashu-float = "0.4"
+dashu-base = "0.4"
+dashu-int = "0.4"
+
+[dev-dependencies]
+approx = "0.5.0"
 
 [profile.dev]
 opt-level = 0

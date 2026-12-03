@@ -1,4 +1,12 @@
+pub mod dd;
+pub mod dual;
 pub mod dop54;
+pub mod erk;
+pub mod gbs;
 pub mod io_config;
-pub mod smp_vector;
+pub mod jet;
+pub mod mp;
 pub mod n_body;
+pub mod real;
+pub mod smp_vector;
+pub mod solver;

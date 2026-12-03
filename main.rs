@@ -1,13 +1,10 @@
 extern crate serde_yaml;
 extern crate yaml_rust;
 use std::process;
-use crate::num_core::{
-    smp_vector::SmpVector,
-    n_body::NBody,
+use pn_eom::num_core::{
     io_config::{self, *},
+    n_body::NBody,
 };
-
-mod num_core;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // read file

@@ -1,0 +1,132 @@
+{
+ "checks": [
+  {
+   "name": "O(G^3) residual at c^-0",
+   "passed": true,
+   "value": "0.0e+00, scale 1.0e-300"
+  },
+  {
+   "name": "O(G^3) residual at c^-2",
+   "passed": true,
+   "value": "0.0e+00, scale 1.0e-300"
+  },
+  {
+   "name": "O(G^3) residual at c^-4",
+   "passed": true,
+   "value": "4.4e-15, scale 2.6e+00"
+  },
+  {
+   "name": "O(G^3) residual at c^-6",
+   "passed": true,
+   "value": "9.3e-15, scale 1.7e+00"
+  },
+  {
+   "name": "pole part cancels",
+   "passed": true,
+   "value": "1.8e-15, scale 1.0e+00"
+  },
+  {
+   "name": "the two shift constants agree",
+   "passed": true,
+   "value": "2.967483145707, 2.967483145712"
+  }
+ ],
+ "command": "eom_check.py 3 0.6 21 0.4 2.3",
+ "data": {
+  "K": 3,
+  "R": [
+   0.021248460714395623,
+   -0.018009079926130128,
+   0.015100888021589376,
+   -0.7025272323686357,
+   0.5954252050561945,
+   -0.49927311021276244
+  ],
+  "beta": [
+   2.967483145707363,
+   2.967483145712311
+  ],
+  "columns": [
+   [
+    0.008390254413663048,
+    0.0,
+    -0.030764266183431192
+   ],
+   [
+    -0.007111139219308661,
+    0.0,
+    0.026074177137465272
+   ],
+   [
+    0.005962798626982957,
+    0.0,
+    -0.021863594965604242
+   ],
+   [
+    0.0,
+    -0.27740278655173445,
+    1.0171435506896929
+   ],
+   [
+    0.0,
+    0.23511204043839262,
+    -0.8620774816074392
+   ],
+   [
+    0.0,
+    -0.1971450296046239,
+    0.7228651085502882
+   ]
+  ],
+  "fitted_constants": 2,
+  "free_fit": [
+   -0.09080737724794295,
+   -0.09080737724298504,
+   0.6659207664667371
+  ],
+  "free_rank": 2,
+  "masses": [
+   0.4,
+   2.3
+  ],
+  "pole": [
+   1.7970052439887904e-15,
+   1.0171435506896929
+  ],
+  "residuals": {
+   "0": [
+    0.0,
+    1e-300
+   ],
+   "1": [
+    0.0,
+    1e-300
+   ],
+   "2": [
+    4.440892098500626e-15,
+    2.5685890249599046
+   ],
+   "3": [
+    9.284240043427872e-15,
+    1.6933666469443736
+   ]
+  },
+  "rp0": 0.6,
+  "seed": 21,
+  "unshifted_3PN_residual": 0.7025272323686357
+ },
+ "data_sha256": "c21c3de6d968a55a4b67523dbd1af01dd8805a43100b9a022812aab3134b3355",
+ "name": "check_eom_G3_rp0p6_seed21_m0p4_2p3",
+ "note": "comparison with Living Review (arXiv:1310.1528v6) eq. (339)",
+ "sources": {
+  "../../sims/two_body/lrr339.py": "68832142c836bcea6d61471e65c1374ba3d23c9caf3c715c704c73ddffc0eda3",
+  "accepted/auto_static.json": "c0c5a147033dcea6be344d1b8a2db10b69a77832b1ba1b864729e764caa1c4dc",
+  "accepted/g2_m2m1.json": "418d3d728b575711ce1f20bddd364686a9b3df5209a4df5b99691c074cf02743",
+  "accepted/g3_m2m2.json": "37e1524f76b3830657c16a3bb6e4bd383a0e6e6bf797f744f5de4705368e2906",
+  "accepted/onebody.json": "657d2db05cac4db2fab9eee9eedb5350f2057c658f45eaea9db027b978963eec",
+  "eom_check.py": "ad32da1167ff969c866ee74c173508055459e91253870d81cebffa058a96a20c",
+  "g2_check.py": "c4d5c8b2b650b577e67850d26342cf0925f82e9f91dd7b4064a988b406a50ba2",
+  "onshell.py": "0c2d02db30c49e07200f4933f6ba16ac0cbe3987ed3f8f0721d5d67c0db07ce4",
+  "pm1.py": "043f1221eb203bb60855588496d5f46b9973749187e8dfaf85f2792a480ed4b7"
+ }
+}
