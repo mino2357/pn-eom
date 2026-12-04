@@ -57,9 +57,17 @@ ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '
                        '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', f'{DEST}/movie.mp4'], stdin=subprocess.PIPE)
 keys = {int(round(k / DT)) - 1: k for k in (5, 10, 20, 30, 40) if k <= TEND}
 CH = 8          # frames per block: the peak memory grows with it
+# Read the chosen frames of all points in one pass over the file (block by block), as u16/f32 in memory, when that fits
+# in about 3 GB; otherwise every block of frames is read from the file again (one pass per block).
+fr_all = np.array(frames)
+V = None
+if n * len(frames) * np.dtype(REC['v'].base).itemsize < 3e9:
+    V = np.empty((n, len(frames)), dtype=REC['v'].base)
+    for b0 in range(0, n, 50000):
+        V[b0:b0 + 50000] = np.asarray(r['v'][b0:b0 + 50000][:, fr_all])
 for c0 in range(0, len(frames), CH):
     fr = frames[c0:c0 + CH]
-    A = fill(decode(r['v'][:, fr]))
+    A = fill(decode(V[:, c0:c0 + len(fr)] if V is not None else r['v'][:, fr]))
     for q, k in enumerate(fr):
         img = A[:-1, :-1, q][::-1][:H * SCALE:SCALE, :W * SCALE:SCALE]
         idx = np.clip(np.nan_to_num(img, nan=0) / VMAX * 255, 0, 255).astype(np.uint8)
