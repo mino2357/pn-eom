@@ -9,14 +9,16 @@
 #     -s SWAP  swap limit of this job (default 1G)
 #     -l LOG   file for the /usr/bin/time -v report (default: heavy-<time>.time in the current directory)
 #     -b       run in the background, detached from the terminal (output to LOG.out)
+#     -c CPUS  restrict the job and its children to these CPUs (taskset list, e.g. 1,3)
 # At the end the Maximum resident set size and the exit status are printed (foreground) or left in LOG.
-MEM=4G; SWAP=1G; LOG=""; BG=0
+MEM=4G; SWAP=1G; LOG=""; BG=0; CPUS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -m) MEM=$2; shift 2 ;;
     -s) SWAP=$2; shift 2 ;;
     -l) LOG=$2; shift 2 ;;
     -b) BG=1; shift ;;
+    -c) CPUS=$2; shift 2 ;;
     --) shift; break ;;
     *) break ;;
   esac
@@ -24,6 +26,7 @@ done
 [ $# -gt 0 ] || { echo "usage: tools/heavy.sh [-m MEM] [-s SWAP] [-l LOG] [-b] -- command ..." >&2; exit 2; }
 [ -n "$LOG" ] || LOG="heavy-$(date +%Y%m%d-%H%M%S).time"
 systemctl --user start heavy.slice 2>/dev/null
+[ -n "$CPUS" ] && set -- taskset -c "$CPUS" "$@"
 run() {
   systemd-run --user --scope --quiet --slice=heavy.slice -p MemoryMax="$MEM" -p MemorySwapMax="$SWAP" -p OOMPolicy=continue -- \
     /usr/bin/time -v -o "$LOG" "$@"
