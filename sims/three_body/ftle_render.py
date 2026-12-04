@@ -46,7 +46,7 @@ def fill(vals):
         miss = np.isnan(A[jj, ii]).any(axis=1)
         ii, jj = ii[miss], jj[miss]
         i0 = ii - ii % (2 * s); j0 = jj - jj % (2 * s); i1 = np.minimum(i0 + 2 * s, NX); j1 = np.minimum(j0 + 2 * s, NY)
-        fx = ((ii - i0) / (2 * s))[:, None]; fy = ((jj - j0) / (2 * s))[:, None]
+        fx = ((ii - i0) / (2 * s)).astype(np.float32)[:, None]; fy = ((jj - j0) / (2 * s)).astype(np.float32)[:, None]   # float32: no float64 temporaries
         A[jj, ii] = (1 - fx) * (1 - fy) * A[j0, i0] + fx * (1 - fy) * A[j0, i1] + (1 - fx) * fy * A[j1, i0] + fx * fy * A[j1, i1]
     return A
 

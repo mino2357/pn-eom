@@ -1,0 +1,36 @@
+# pn-eom: notes for Claude
+
+## 重い計算の実行ルール
+
+- 1 GB 以上のメモリを使う可能性がある Python 実行は，必ず次の形式で起動する．
+  `systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=6G -- /usr/bin/time -v python <script> ...`
+  実際には，これに上限つきスライスと終了状態の扱いを足した `tools/heavy.sh` を使う：
+  `tools/heavy.sh -m <1本の上限> -s <swap 上限> -l <報告ファイル> [-b] -- python <script> ...`
+  （`-b` はバックグラウンド実行．終了すると報告ファイルに /usr/bin/time -v の結果と `exit status` が残る）
+- 実行前に，主要な配列のサイズからピークメモリを見積もる．MemoryMax の 7 割を超えそうなら，実行前に削減策を検討する．
+- Exit code 137 が出たら OOM とみなす．同じ条件で再実行せず，原因を調べてから対処する．
+- 実行後は `/usr/bin/time -v` の Maximum resident set size を記録し，見積もりと比較する．
+
+## OOM を防ぐ仕組み（2026-12-05 に用意）
+
+- `~/.config/systemd/user/heavy.slice`：重い計算をまとめて入れるユーザー単位のスライス．
+  全ジョブの合計に上限（MemoryMax，MemorySwapMax）がかかる．超えるとカーネルがスライスの中のジョブだけを止め，
+  VM 全体の OOM（systemd の OOMPolicy=stop で全セッションが停止する）にはならない．
+  - 上限は VM の総メモリから約 4 GB を引いた値にする．VM 11 GiB の間は MemoryMax=7G / MemorySwapMax=2G．
+    `.wslconfig` で 14 GB / swap 16 GB にした後は MemoryMax=10G / MemorySwapMax=6G に上げる．
+  - MemoryHigh は付けない（infinity）．swap を禁じたジョブに MemoryHigh をかけると，止まらずに D 状態で固まり，
+    メモリを抱えたまま残る（2026-12-05 のテストで確認）．
+- `tools/heavy.sh`：ジョブをこのスライスに入れて起動するラッパー．1 本ごとの上限もかける（`-p OOMPolicy=continue`
+  で，強制終了されたジョブの終了状態 137 がそのまま返る）．
+- 確認済みの動作：1 本が自分の上限を超えると 137 で止まる．2 本の合計がスライスの上限を超えると 1 本だけが 137 で止まり，
+  もう 1 本と Claude のセッションは生き残る．
+- 複数の重い計算を同時に動かすときは，1 本ごとの上限の合計がスライスの上限以下になるように決める．
+
+## 2026-12-05 の障害
+
+- `sims/three_body/ftle_adaptive.py` の再開処理と段階の判定が，4K 格子（2161×3841 点 × 40 標本）で
+  float64 の一時配列（4 隅の値の stack，nanmax/nanmin のコピー，補間の積）を大量に作り，anon-rss 9.3 GiB で
+  VM 全体が OOM になった．判定は 20 万点ずつの float32 処理に，再開時の読み込みは memmap のブロック読みに直した
+  （判定結果は元の処理と同じ，補間値の差は 4.8e-7）．
+- FTLE の結果ファイル（`run/**/*.bin`）は 10 GB を超えることがある．`np.fromfile` で丸ごと読まず，`np.memmap` を使って
+  ブロックごとに処理する．

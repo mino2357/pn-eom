@@ -38,29 +38,38 @@ def status(msg):
 G = np.full((NY + 1, NX + 1, len(SAMPLE)), np.nan, dtype=np.float32)
 C = np.zeros((NY + 1, NX + 1), dtype=bool)
 if os.path.exists(OUT + '.bin'):
-    r = np.fromfile(OUT + '.bin', dtype=REC)
-    G[r['j'], r['i']] = decode(r['v'][:, SAMPLE]); C[r['j'], r['i']] = True
+    # read through a memory map in blocks (the file can be much larger than the memory)
+    r = np.memmap(OUT + '.bin', dtype=REC, mode='r')
+    for b0 in range(0, len(r), 100000):
+        b = r[b0:b0 + 100000]
+        G[b['j'], b['i']] = decode(np.asarray(b['v'][:, SAMPLE])); C[b['j'], b['i']] = True
     status(f'restart with {len(r)} computed points')
+    del r
 
-def compute(points, s):
-    """integrate a list of (i, j) with JOBS processes, CHUNK points per call, append to OUT.bin; the points are taken
-    in a hierarchical order (bit-reversed Morton code of the position within the level, a two-dimensional van der
-    Corput sequence), so that any prefix of a level covers the picture evenly, with no long-lived holes"""
-    pts = list(points)
-    if pts:
-        def key(p):
-            a, b = p[0] // s, p[1] // s; m = 0
-            for bit in range(12):
-                m |= ((a >> bit) & 1) << (2 * bit) | ((b >> bit) & 1) << (2 * bit + 1)
-            return int('{:024b}'.format(m)[::-1], 2)
-        pts.sort(key=key)
-    for c0 in range(0, len(pts), CHUNK * JOBS):
-        block = pts[c0:c0 + CHUNK * JOBS]
-        parts = [block[k::JOBS] for k in range(JOBS)]
+def morton_key(ii, jj, s):
+    """bit-reversed Morton code of the position within the level (vectorized)"""
+    a = (ii // s).astype(np.int64); b = (jj // s).astype(np.int64); m = np.zeros_like(a)
+    for bit in range(12):
+        m |= ((a >> bit) & 1) << (2 * bit) | ((b >> bit) & 1) << (2 * bit + 1)
+    rev = np.zeros_like(m)
+    for bit in range(24):
+        rev |= ((m >> bit) & 1) << (23 - bit)
+    return rev
+
+def compute(ii, jj, s):
+    """integrate the points (ii, jj) (integer arrays) with JOBS processes, CHUNK points per call, append to OUT.bin;
+    the points are taken in a hierarchical order (bit-reversed Morton code of the position within the level, a
+    two-dimensional van der Corput sequence), so that any prefix of a level covers the picture evenly"""
+    if len(ii) == 0: return
+    order = np.argsort(morton_key(ii, jj, s), kind='stable')
+    ii = ii[order]; jj = jj[order]
+    for c0 in range(0, len(ii), CHUNK * JOBS):
+        bi = ii[c0:c0 + CHUNK * JOBS]; bj = jj[c0:c0 + CHUNK * JOBS]
         procs = []
-        for k, part in enumerate(parts):
-            if not part: continue
-            inp = ''.join('%d %d %.15f %.15f\n' % (i, j, X0 + (X1 - X0) * i / NX, Y0 + (Y1 - Y0) * j / NY) for i, j in part)
+        for k in range(JOBS):
+            pi, pj = bi[k::JOBS], bj[k::JOBS]
+            if len(pi) == 0: continue
+            inp = ''.join('%d %d %.15f %.15f\n' % (i, j, X0 + (X1 - X0) * i / NX, Y0 + (Y1 - Y0) * j / NY) for i, j in zip(pi, pj))
             f = open(f'{OUT}.part{k}', 'wb')
             # the input goes through a file: writing it to a pipe would block until the process has read most of it,
             # and the next process would start only then
@@ -81,26 +90,41 @@ def level_points(s):
     m = ~((ii % (2 * s) == 0) & (jj % (2 * s) == 0)) if s < 8 else np.ones_like(ii, dtype=bool)
     return ii[m], jj[m]
 
-# level 8: everything
-ii, jj = level_points(8)
-todo = [(i, j) for i, j in zip(ii, jj) if not C[j, i]]
-status(f'level 8: {len(ii)} points, {len(todo)} to compute')
-compute(todo, 8)
-for s in (4, 2, 1):
-    ii, jj = level_points(s)
-    i0 = ii - ii % (2 * s); j0 = jj - jj % (2 * s)
-    i1 = np.minimum(i0 + 2 * s, NX); j1 = np.minimum(j0 + 2 * s, NY)
-    corners = np.stack([G[j0, i0], G[j0, i1], G[j1, i0], G[j1, i1]])          # (4, n, ns)
-    bad = np.isnan(corners).any(axis=(0, 2))
-    spread = np.nanmax(corners, axis=0) - np.nanmin(corners, axis=0)        # (n, ns)
-    rough = bad | (np.nan_to_num(spread, nan=1e9).max(axis=1) > THR)
-    todo = [(i, j) for i, j, r in zip(ii, jj, rough) if r and not C[j, i]]
-    status(f'level {s}: {len(ii)} new points, {int(rough.sum())} rough ({100 * rough.mean():.1f}%), {len(todo)} to compute')
-    # fill the smooth ones (bilinear in the 2s-cell) for the decisions of the next level
-    fx = ((ii - i0) / (2 * s))[:, None]; fy = ((jj - j0) / (2 * s))[:, None]
-    fill = (1 - fx) * (1 - fy) * corners[0] + fx * (1 - fy) * corners[1] + (1 - fx) * fy * corners[2] + fx * fy * corners[3]
-    sm = ~rough & ~C[jj, ii]
-    G[jj[sm], ii[sm]] = fill[sm]
-    compute(todo, s)
-status('DONE')
-print('DONE')
+def decide(G, C, s, thr, block=200000):
+    """level-s decisions in blocks (bounded memory, float32): a new point is rough if its 2s-cell corners are missing
+    or differ by more than thr at a sample time; smooth points that were not computed are filled bilinearly in G.
+    Returns the rough points not computed yet (ii, jj) and the counts (new points, rough)."""
+    ii_all, jj_all = level_points(s)
+    todo_i, todo_j = [], []; n_rough = 0
+    for b0 in range(0, len(ii_all), block):
+        ii = ii_all[b0:b0 + block]; jj = jj_all[b0:b0 + block]
+        i0 = ii - ii % (2 * s); j0 = jj - jj % (2 * s)
+        i1 = np.minimum(i0 + 2 * s, NX); j1 = np.minimum(j0 + 2 * s, NY)
+        c00 = G[j0, i0]; c10 = G[j0, i1]; c01 = G[j1, i0]; c11 = G[j1, i1]          # (n, ns) float32 each
+        bad = np.isnan(c00).any(1) | np.isnan(c10).any(1) | np.isnan(c01).any(1) | np.isnan(c11).any(1)
+        hi = np.maximum(np.maximum(c00, c10), np.maximum(c01, c11))
+        lo = np.minimum(np.minimum(c00, c10), np.minimum(c01, c11))
+        hi -= lo; del lo
+        rough = bad | (np.nan_to_num(hi, nan=1e9).max(axis=1) > thr); del hi
+        n_rough += int(rough.sum())
+        todo = rough & ~C[jj, ii]
+        todo_i.append(ii[todo]); todo_j.append(jj[todo])
+        sm = ~rough & ~C[jj, ii]
+        if sm.any():
+            fx = ((ii[sm] - i0[sm]) / (2 * s)).astype(np.float32)[:, None]; fy = ((jj[sm] - j0[sm]) / (2 * s)).astype(np.float32)[:, None]
+            G[jj[sm], ii[sm]] = (1 - fx) * (1 - fy) * c00[sm] + fx * (1 - fy) * c10[sm] + (1 - fx) * fy * c01[sm] + fx * fy * c11[sm]
+        del c00, c10, c01, c11
+    return np.concatenate(todo_i), np.concatenate(todo_j), len(ii_all), n_rough
+
+if __name__ == '__main__':
+    # level 8: everything
+    ii, jj = level_points(8)
+    m = ~C[jj, ii]
+    status(f'level 8: {len(ii)} points, {int(m.sum())} to compute')
+    compute(ii[m], jj[m], 8)
+    for s in (4, 2, 1):
+        ti, tj, nnew, nrough = decide(G, C, s, THR)
+        status(f'level {s}: {nnew} new points, {nrough} rough ({100 * nrough / nnew:.1f}%), {len(ti)} to compute')
+        compute(ti, tj, s)
+    status('DONE')
+    print('DONE')

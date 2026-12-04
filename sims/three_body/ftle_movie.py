@@ -42,7 +42,7 @@ def fill(vals):
         m = ~((ii % (2 * s) == 0) & (jj % (2 * s) == 0)); ii, jj = ii[m], jj[m]
         miss = np.isnan(A[jj, ii]).any(axis=1); ii, jj = ii[miss], jj[miss]
         i0 = ii - ii % (2 * s); j0 = jj - jj % (2 * s); i1 = np.minimum(i0 + 2 * s, NX); j1 = np.minimum(j0 + 2 * s, NY)
-        fx = ((ii - i0) / (2 * s))[:, None]; fy = ((jj - j0) / (2 * s))[:, None]
+        fx = ((ii - i0) / (2 * s)).astype(np.float32)[:, None]; fy = ((jj - j0) / (2 * s)).astype(np.float32)[:, None]   # float32: no float64 temporaries
         A[jj, ii] = (1 - fx) * (1 - fy) * A[j0, i0] + fx * (1 - fy) * A[j0, i1] + (1 - fx) * fy * A[j1, i0] + fx * fy * A[j1, i1]
     return A
 
@@ -56,7 +56,7 @@ fps = int(min(100, max(10, round(1 / (DT * STEP)))))
 ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
                        '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', f'{DEST}/movie.mp4'], stdin=subprocess.PIPE)
 keys = {int(round(k / DT)) - 1: k for k in (5, 10, 20, 30, 40) if k <= TEND}
-CH = 16
+CH = 8          # frames per block: the peak memory grows with it
 for c0 in range(0, len(frames), CH):
     fr = frames[c0:c0 + CH]
     A = fill(decode(r['v'][:, fr]))
