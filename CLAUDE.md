@@ -5,8 +5,9 @@
 - 1 GB 以上のメモリを使う可能性がある Python 実行は，必ず次の形式で起動する．
   `systemd-run --user --scope -p MemoryMax=10G -p MemorySwapMax=6G -- /usr/bin/time -v python <script> ...`
   実際には，これに上限つきスライスと終了状態の扱いを足した `tools/heavy.sh` を使う：
-  `tools/heavy.sh -m <1本の上限> -s <swap 上限> -l <報告ファイル> [-b] [-c 1,3] -- python <script> ...`
-  （CPU 0 と 2 はユーザーが別の用途に使っているので，重い計算は `-c 1,3` で CPU 1 と 3 に限る）
+  `tools/heavy.sh -m <1本の上限> -s <swap 上限> -l <報告ファイル> [-b] [-c 4,6] -- python <script> ...`
+  （CPU 0 と 2 はユーザーが別の用途に使っている．CPU 1, 3 はその同じ物理コアの組なので避け，重い計算は
+  空いている物理コアの `-c 4,6`（コア 2 と 3）で動かす．使う前に各 CPU の負荷を確かめる）
   （`-b` はバックグラウンド実行．終了すると報告ファイルに /usr/bin/time -v の結果と `exit status` が残る）
 - 実行前に，主要な配列のサイズからピークメモリを見積もる．MemoryMax の 7 割を超えそうなら，実行前に削減策を検討する．
 - Exit code 137 が出たら OOM とみなす．同じ条件で再実行せず，原因を調べてから対処する．
