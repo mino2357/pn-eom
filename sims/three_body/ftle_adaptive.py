@@ -44,7 +44,7 @@ if os.path.exists(OUT + '.bin'):
         b = r[b0:b0 + 100000]
         G[b['j'], b['i']] = decode(np.asarray(b['v'][:, SAMPLE])); C[b['j'], b['i']] = True
     status(f'restart with {len(r)} computed points')
-    del r
+    del r, b      # b is a view of the map: keeping it would keep the whole file mapped (and its pages resident)
 
 def morton_key(ii, jj, s):
     """bit-reversed Morton code of the position within the level (vectorized)"""
