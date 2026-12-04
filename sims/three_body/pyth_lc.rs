@@ -16,7 +16,8 @@
 // Options [defaults]: --type f64|dd|mp [dd] (--digits [100]),  --c speed of light: adds the 1PN (EIH) accelerations
 //   (in the regularized equations they enter the perturbation P), --method [gbs], --tol [1e-22], --tend [100],
 //   --dt-out [= tend], --m a,b,c [3,4,5], --y0 x1,y1,z1,...  (z must be 0), --v0 [0],  --lc-r [0.05],
-//   --batch 1: FTLE mode, see batch_ftle,  --escape-stop 0|1 [0],  --dump 0|1 [0]: print `dump: t state(18)` (f64) at every multiple of dt-out,  --peri-rmax [0.1]: list every pericentre passage with distance below this
+//   --batch 1: FTLE mode, see batch_ftle,  --pn-limit [0.05]: stop when 2M/(r c^2) of a pair exceeds it (1PN),
+//   --max-wall seconds [0 = none]: stop a run after this wall-clock time,  --escape-stop 0|1 [0],  --dump 0|1 [0]: print `dump: t state(18)` (f64) at every multiple of dt-out,  --peri-rmax [0.1]: list every pericentre passage with distance below this
 //   (line `peri: t pair_a pair_b h_z q` (q: pericentre distance of the osculating orbit at the step after the passage) where h_z = (r_a - r_b) x (v_a - v_b) is the signed relative angular
 //   momentum, smooth across a collision),  --out prefix [none]: <out>.orb (t x0 y0 x1 y1 x2 y2 at every step).
 // Summary: same `outcome:` and `final state:` lines as pyth (final state: 9 positions, 9 velocities).
@@ -47,6 +48,9 @@ struct Opt {
     dump: bool,
     // call the sink after every accepted step as well (batch mode with --frame-dt)
     every_step: bool,
+    // stop when 2 M / (r c^2) exceeds this for a pair (1PN only) [0.05], and after this many seconds (0: no limit)
+    pn_limit: f64,
+    max_wall: f64,
     peri_rmax: f64,
     out: Option<String>,
 }
@@ -391,6 +395,8 @@ fn integrate<T: Real>(o: &Opt, seed: &dyn Fn(&mut Vec<T>), quiet: bool, sink: &m
     let mut rmin = [(f64::INFINITY, 0.0f64); 3];
     let mut escaped: Option<(usize, f64, f64, f64, f64, f64)> = None;
     let t_start = Instant::now();
+    // stop for the post-Newtonian validity limit or the wall-clock limit (batch mode)
+    let abort: std::cell::Cell<Option<String>> = std::cell::Cell::new(None);
     let pairs = [(0usize, 1usize), (0, 2), (1, 2)];
     let n_out = (o.tend / o.dt_out).round().max(1.0) as i64;
     let dt0 = T::from_f64(1.0e-3);
@@ -432,6 +438,20 @@ fn integrate<T: Real>(o: &Opt, seed: &dyn Fn(&mut Vec<T>), quiet: bool, sink: &m
                     return (true, mode);
                 }
             }
+        }
+        let k2 = c2inv();
+        if k2 > 0.0 {
+            for &(a, b) in pairs.iter() {
+                let r = (p1[2 * a] - p1[2 * b]).hypot(p1[2 * a + 1] - p1[2 * b + 1]);
+                if 2.0 * (mf[a] + mf[b]) * k2 / r > o.pn_limit {
+                    abort.set(Some(format!("1PN limit 2M/(r c^2) > {} for bodies {} and {} at t = {:.6}", o.pn_limit, a, b, t1)));
+                    return (true, mode);
+                }
+            }
+        }
+        if o.max_wall > 0.0 && t_start.elapsed().as_secs_f64() > o.max_wall {
+            abort.set(Some(format!("wall-clock limit at t = {:.6}", t1)));
+            return (true, mode);
         }
         let w = wanted_mode(mode, &p1, o.lc_r);
         (w != mode, w)
@@ -527,6 +547,14 @@ fn integrate<T: Real>(o: &Opt, seed: &dyn Fn(&mut Vec<T>), quiet: bool, sink: &m
                     }
                 }
             }
+            {
+                let ab = abort.take();
+                if let Some(msg) = ab {
+                    abort.set(Some(msg));
+                    stop_all = true;
+                    break 'outer;
+                }
+            }
             if o.escape_stop && escaped.is_some() {
                 stop_all = true;
                 break 'outer;
@@ -572,7 +600,7 @@ fn integrate<T: Real>(o: &Opt, seed: &dyn Fn(&mut Vec<T>), quiet: bool, sink: &m
     println!(
         "  t_end = {:.4}{}  steps {} (regularized {})  mode switches {}  wall time {:.1} s",
         xc.time.to_f64(),
-        if stop_all { " (STOPPED: escape)" } else { "" },
+        if stop_all { match abort.take() { Some(m) => format!(" (STOPPED: {})", m), None => " (STOPPED: escape)".to_string() } } else { String::new() },
         n_steps,
         n_reg,
         n_switch,
@@ -624,6 +652,8 @@ fn main() {
         escape_stop: get("escape-stop", "0") == "1",
         dump: get("dump", "0") == "1",
         every_step: false,
+        pn_limit: get("pn-limit", "0.05").parse().unwrap(),
+        max_wall: get("max-wall", "0").parse().unwrap(),
         peri_rmax: get("peri-rmax", "0.1").parse().unwrap(),
         out: kv.get("out").cloned(),
     };

@@ -9,7 +9,8 @@ same way).  Restartable: points already in OUT.bin are not recomputed and the de
   python3 ftle_adaptive.py OUT X0 X1 NX Y0 Y1 NY [JOBS (2)] [THR (0.3)] [TEND (20)] [FRAME_DT (0.1)] [C (Newton)]
 OUT.bin: records  i (u32), j (u32), ln sigma at t = FRAME_DT, 2 FRAME_DT, ..., TEND: f32 for FRAME_DT = 0.1, otherwise
 u16 = (ln sigma + 5) * 1000 (65535 missing);  OUT.meta: 'NT TEND DT FMT C';  OUT.status: progress lines.
-C: speed of light for the 1PN (EIH) equations; 0 or absent: Newton."""
+C: speed of light for the 1PN (EIH) equations; 0 or absent: Newton.  A 1PN run stops where 2M/(r c^2) > 0.05 for a pair
+(1PN no longer valid); every run stops after 120 s of wall-clock time; later frames are missing (grey)."""
 import sys, os, subprocess, time, numpy as np
 OUT = sys.argv[1]
 X0, X1, NX, Y0, Y1, NY = float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]), int(sys.argv[7])
@@ -65,7 +66,7 @@ def compute(points, s):
             # and the next process would start only then
             with open(f'{OUT}.in{k}', 'w') as fi: fi.write(inp)
             p = subprocess.Popen(['nice', '-n', '5', EXE, '--batch', '1', '--type', 'f64', '--tol', '1e-13', '--tend', str(TEND),
-                                  '--frame-dt', str(DT)] + (['--u16', '1'] if FMT == 'u16' else []) + (['--c', str(CLIGHT)] if CLIGHT > 0 else []), stdin=open(f'{OUT}.in{k}'), stdout=f)
+                                  '--frame-dt', str(DT)] + (['--u16', '1'] if FMT == 'u16' else []) + (['--c', str(CLIGHT)] if CLIGHT > 0 else []) + ['--max-wall', '120'], stdin=open(f'{OUT}.in{k}'), stdout=f)
             procs.append((p, f, k))
         for p, f, k in procs:
             p.wait(); f.close()
