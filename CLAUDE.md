@@ -16,8 +16,8 @@
 - `~/.config/systemd/user/heavy.slice`：重い計算をまとめて入れるユーザー単位のスライス．
   全ジョブの合計に上限（MemoryMax，MemorySwapMax）がかかる．超えるとカーネルがスライスの中のジョブだけを止め，
   VM 全体の OOM（systemd の OOMPolicy=stop で全セッションが停止する）にはならない．
-  - 上限は VM の総メモリから約 4 GB を引いた値にする．VM 11 GiB の間は MemoryMax=7G / MemorySwapMax=2G．
-    `.wslconfig` で 14 GB / swap 16 GB にした後は MemoryMax=10G / MemorySwapMax=6G に上げる．
+  - 上限は VM の総メモリから約 4 GB を引いた値にする．現在（2026-12-05 以降，VM 14 GB / swap 16 GB，OOMPolicy=continue）は MemoryMax=10G / MemorySwapMax=6G．
+    （VM 11 GiB の間は 7G / 2G だった）．
   - MemoryHigh は付けない（infinity）．swap を禁じたジョブに MemoryHigh をかけると，止まらずに D 状態で固まり，
     メモリを抱えたまま残る（2026-12-05 のテストで確認）．
 - `tools/heavy.sh`：ジョブをこのスライスに入れて起動するラッパー．1 本ごとの上限もかける（`-p OOMPolicy=continue`
