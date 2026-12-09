@@ -14,9 +14,10 @@
 // distance to the third body.
 //
 // Options [defaults]: --type f64|dd|mp [dd] (--digits [100]),  --c speed of light: adds the 1PN (EIH) accelerations
-//   (in the regularized equations they enter the perturbation P), --method [gbs], --tol [1e-22], --tend [100],
+//   (in the regularized equations they enter the perturbation P),  --pn-order 1|2 [1]: with --c, 1PN (EIH) or
+//   1PN + 2PN (order-reduced N-body Lagrangian of pn::System), --method [gbs], --tol [1e-22], --tend [100],
 //   --dt-out [= tend], --m a,b,c [3,4,5], --y0 x1,y1,z1,...  (z must be 0), --v0 [0],  --lc-r [0.05],
-//   --batch 1: FTLE mode, see batch_ftle,  --pn-limit [0.05]: stop when 2M/(r c^2) of a pair exceeds it (1PN),
+//   --grid 1: maps on a grid with four colourings, see grid_maps,  --batch 1: FTLE mode, see batch_ftle,  --pn-limit [0.05]: stop when 2M/(r c^2) of a pair exceeds it (1PN),
 //   --max-wall seconds [0 = none]: stop a run after this wall-clock time,  --escape-stop 0|1 [0],  --dump 0|1 [0]: print `dump: t state(18)` (f64) at every multiple of dt-out,  --peri-rmax [0.1]: list every pericentre passage with distance below this
 //   (line `peri: t pair_a pair_b h_z q` (q: pericentre distance of the osculating orbit at the step after the passage) where h_z = (r_a - r_b) x (v_a - v_b) is the signed relative angular
 //   momentum, smooth across a collision),  --out prefix [none]: <out>.orb (t x0 y0 x1 y1 x2 y2 at every step).
@@ -26,7 +27,7 @@ use pn_eom::num_core::dual::Dual2;
 use pn_eom::num_core::mp::Mp;
 use pn_eom::num_core::real::Real;
 use pn_eom::num_core::solver::Solver;
-use pn_eom::pn::{newton_acc, newton_energy};
+use pn_eom::pn::{newton_acc, newton_energy, Model, System};
 use pn_eom::SmpVector;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -143,8 +144,45 @@ fn from_reg<T: Real>(m: &[T], x: &SmpVector<T>, i: usize, j: usize, k: usize) ->
 // ---------- right-hand sides ----------
 // 1/c^2 (0: Newtonian).  Set once from --c.
 static C2INV: std::sync::OnceLock<f64> = std::sync::OnceLock::new();
+thread_local! {
+    // (1/c^2, PN order) override for the unit tests (each test runs in its own thread)
+    static TEST_PN: std::cell::Cell<Option<(f64, usize)>> = std::cell::Cell::new(None);
+}
 fn c2inv() -> f64 {
+    if let Some((k2, _)) = TEST_PN.with(|t| t.get()) {
+        return k2;
+    }
     *C2INV.get().unwrap_or(&0.0)
+}
+fn pn_order() -> usize {
+    if let Some((_, o)) = TEST_PN.with(|t| t.get()) {
+        return o;
+    }
+    *PN_ORDER.get().unwrap_or(&1)
+}
+
+// post-Newtonian order of the corrections (1: EIH formula below; 2: 1PN + 2PN from the order-reduced N-body Lagrangian
+// of pn::System, generated code).  Set once from --pn-order.
+static PN_ORDER: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+
+// post-Newtonian part of the accelerations (everything beyond Newton) of the three bodies, planar components
+fn pn_corr<T: Real>(m: &[T], p: &[[T; 2]; 3], v: &[[T; 2]; 3], k2: f64) -> [[T; 2]; 3] {
+    if pn_order() < 2 {
+        return eih_1pn(m, p, v, k2);
+    }
+    let sys: System<T> = System { m: m.to_vec(), g: T::one(), eps2: T::from_f64(k2), model: Model::PN2, rp0: T::one() };
+    let mut y = vec![T::zero(); 9];
+    let mut w = vec![T::zero(); 9];
+    for b in 0..3 {
+        for q in 0..2 {
+            y[3 * b + q] = c(&p[b][q]);
+            w[3 * b + q] = c(&v[b][q]);
+        }
+    }
+    let pc = sys.pieces(&y, &w, 2);
+    let e2 = T::from_f64(k2);
+    let e4 = T::from_f64(k2 * k2);
+    std::array::from_fn(|b| std::array::from_fn(|q| c(&e2) * c(&pc.a1[3 * b + q]) + c(&e4) * c(&pc.a2[3 * b + q])))
 }
 
 // 1PN (Einstein-Infeld-Hoffmann, harmonic gauge) part of the accelerations, multiplied by 1/c^2 (G = 1):
@@ -200,7 +238,7 @@ fn rhs_cart<T: Real>(m: &[T], x: &SmpVector<T>) -> SmpVector<T> {
     if k2 > 0.0 {
         let p: [[T; 2]; 3] = std::array::from_fn(|b| [c(&x.vec[3 * b]), c(&x.vec[3 * b + 1])]);
         let v: [[T; 2]; 3] = std::array::from_fn(|b| [c(&x.vec[9 + 3 * b]), c(&x.vec[10 + 3 * b])]);
-        let a1 = eih_1pn(m, &p, &v, k2);
+        let a1 = pn_corr(m, &p, &v, k2);
         for b in 0..3 {
             acc[3 * b] = c(&acc[3 * b]) + c(&a1[b][0]);
             acc[3 * b + 1] = c(&acc[3 * b + 1]) + c(&a1[b][1]);
@@ -237,7 +275,7 @@ fn rhs_reg<T: Real>(m: &[T], x: &SmpVector<T>, i: usize, j: usize, k: usize) -> 
         vel[i] = [c(&y[8]) + c(&fi) * c(&vx), c(&y[9]) + c(&fi) * c(&vy)];
         vel[j] = [c(&y[8]) - c(&fj) * c(&vx), c(&y[9]) - c(&fj) * c(&vy)];
         vel[k] = [c(&y[12]), c(&y[13])];
-        let a1 = eih_1pn(m, &pos, &vel, k2);
+        let a1 = pn_corr(m, &pos, &vel, k2);
         for q in 0..2 {
             ai[q] = c(&ai[q]) + c(&a1[i][q]);
             aj[q] = c(&aj[q]) + c(&a1[j][q]);
@@ -639,6 +677,7 @@ fn main() {
     if let Some(cs) = kv.get("c") {
         let cv: f64 = cs.parse().expect("--c");
         C2INV.set(1.0 / (cv * cv)).unwrap();
+        PN_ORDER.set(get("pn-order", "1").parse().expect("--pn-order")).unwrap();
     }
     let o = Opt {
         method: get("method", "gbs"),
@@ -657,6 +696,14 @@ fn main() {
         peri_rmax: get("peri-rmax", "0.1").parse().unwrap(),
         out: kv.get("out").cloned(),
     };
+    if get("grid", "0") == "1" {
+        let nums = |k: &str| -> Vec<f64> { get(k, "").split(',').map(|z| z.trim().parse().expect("number")).collect() };
+        let (gx, gy) = (nums("gx"), nums("gy"));
+        assert!(gx.len() == 3 && gy.len() == 3, "--gx X0,X1,NX --gy Y0,Y1,NY");
+        grid_maps(&o, [gx[0], gx[1]], gx[2] as usize, [gy[0], gy[1]], gy[2] as usize, get("threads", "2").parse().unwrap(),
+                  &get("out", "grid"), get("px", "8").parse().unwrap(), get("vmax", "25").parse().unwrap(), get("render-only", "0") == "1");
+        return;
+    }
     if get("batch", "0") == "1" {
         let fdt: f64 = get("frame-dt", &o.dt_out.to_string()).parse().unwrap();
         batch_ftle(&o, fdt, get("u16", "0") == "1");
@@ -748,5 +795,326 @@ fn batch_ftle(o: &Opt, frame_dt: f64, as_u16: bool) {
             }
         }
         out.flush().unwrap();
+    }
+}
+
+// --grid 1: maps on a grid of initial positions of mass 3, computed and drawn here (no scripts).
+//   --gx X0,X1,NX --gy Y0,Y1,NY   grid of (NX+1) x (NY+1) points,   --threads N [2],   --out PREFIX,
+//   --tend T --dt-out D            frames at t = D, 2D, ..., T (hit exactly),
+//   --px P [8]                     pixels per grid point in the pictures,   --vmax [25] top of the FTLE scale,
+//   --render-only 1                draw the pictures from PREFIX.pts without computing.
+// Every point is integrated with dual numbers (d/dx3, d/dy3).  PREFIX.pts (text, appended, restartable) has one row
+// per point: i j, then per frame ln(sigma) x0 y0 x1 y1 x2 y2 ("nan" after a stopped run).
+// Pictures (binary PPM, one per frame and colouring; the y axis points up):
+//   PREFIX_ftle_tNN.ppm   ln(sigma), green scale 0..vmax
+//   PREFIX_pos3_tNN.ppm   position of mass 3: direction from the centre of mass -> hue, distance -> brightness
+//   PREFIX_shape_tNN.ppm  shape of the triangle on the shape sphere: longitude -> hue, latitude -> lightness
+//   PREFIX_pair_tNN.ppm   which pair is close: (r_min / r_pair)^2 as R = masses 3-4, G = 3-5, B = 4-5
+// Grey: no value (run stopped by the 1PN validity limit or the wall-clock limit, or not computed yet).
+fn grid_maps(o: &Opt, gx: [f64; 2], nx: usize, gy: [f64; 2], ny: usize, threads: usize, out: &str, px: usize, vmax: f64, render_only: bool) {
+    use std::io::BufRead;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Mutex;
+    let nf = (o.tend / o.dt_out).round().max(1.0) as usize;
+    let npt = (nx + 1) * (ny + 1);
+    const W: usize = 7;
+    let mut data = vec![f32::NAN; npt * nf * W];
+    let mut done = vec![false; npt];
+    let pts = format!("{}.pts", out);
+    if let Ok(f) = File::open(&pts) {
+        for line in std::io::BufReader::new(f).lines() {
+            let line = line.unwrap();
+            let w: Vec<&str> = line.split_whitespace().collect();
+            if w.len() != 2 + nf * W {
+                continue;
+            }
+            let (i, j): (usize, usize) = (w[0].parse().unwrap(), w[1].parse().unwrap());
+            if i > nx || j > ny {
+                continue;
+            }
+            let k = j * (nx + 1) + i;
+            for q in 0..nf * W {
+                data[k * nf * W + q] = w[2 + q].parse().unwrap_or(f32::NAN);
+            }
+            done[k] = true;
+        }
+    }
+    let todo: Vec<usize> = (0..npt).filter(|&k| !done[k]).collect();
+    eprintln!("grid {} x {}, {} frames, {} points to compute ({} done)", nx + 1, ny + 1, nf, todo.len(), npt - todo.len());
+    if !render_only && !todo.is_empty() {
+        if let Some(dir) = std::path::Path::new(out).parent() {
+            std::fs::create_dir_all(dir).ok();
+        }
+        let log = Mutex::new(std::fs::OpenOptions::new().create(true).append(true).open(&pts).expect("cannot open the .pts file"));
+        let results: Mutex<Vec<(usize, Vec<f32>)>> = Mutex::new(Vec::new());
+        let next = AtomicUsize::new(0);
+        let t0 = Instant::now();
+        let idx = [0usize, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16];
+        std::thread::scope(|sc| {
+            for _ in 0..threads.max(1) {
+                sc.spawn(|| loop {
+                    let q = next.fetch_add(1, Ordering::SeqCst);
+                    if q >= todo.len() {
+                        break;
+                    }
+                    let k = todo[q];
+                    let (i, j) = (k % (nx + 1), k / (nx + 1));
+                    let x = gx[0] + (gx[1] - gx[0]) * i as f64 / nx.max(1) as f64;
+                    let y = gy[0] + (gy[1] - gy[0]) * j as f64 / ny.max(1) as f64;
+                    let mut oo = o.clone();
+                    oo.y0[0] = format!("{:.15}", x);
+                    oo.y0[1] = format!("{:.15}", y);
+                    oo.every_step = false;
+                    oo.out = None; // no orbit files for the grid points
+                    let vals: std::cell::RefCell<Vec<f32>> = std::cell::RefCell::new(Vec::with_capacity(nf * W));
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        integrate::<Dual2>(&oo, &|st: &mut Vec<Dual2>| {
+                            st[0] = Dual2::seed(st[0].v, 0);
+                            st[1] = Dual2::seed(st[1].v, 1);
+                        }, true, &mut |_t, xs: &[Dual2]| {
+                            let (mut a, mut b, mut c) = (0.0f64, 0.0f64, 0.0f64);
+                            for &q in idx.iter() {
+                                let (u, z) = (xs[q].d[0], xs[q].d[1]);
+                                a += u * u;
+                                b += u * z;
+                                c += z * z;
+                            }
+                            let s2 = 0.5 * (a + c) + (0.25 * (a - c) * (a - c) + b * b).sqrt();
+                            let mut v = vals.borrow_mut();
+                            v.push((0.5 * s2.ln()) as f32);
+                            for &q in &[0usize, 1, 3, 4, 6, 7] {
+                                v.push(xs[q].v as f32);
+                            }
+                        });
+                    }));
+                    let mut v = vals.into_inner();
+                    v.resize(nf * W, f32::NAN);
+                    let line = format!("{} {} {}\n", i, j, v.iter().map(|z| format!("{:.6e}", z)).collect::<Vec<_>>().join(" "));
+                    log.lock().unwrap().write_all(line.as_bytes()).unwrap();
+                    results.lock().unwrap().push((k, v));
+                    if (q + 1) % 50 == 0 || q + 1 == todo.len() {
+                        let el = t0.elapsed().as_secs_f64();
+                        eprintln!("  {} / {} points, {:.0} s elapsed, about {:.0} s left", q + 1, todo.len(), el, el / (q + 1) as f64 * (todo.len() - q - 1) as f64);
+                    }
+                });
+            }
+        });
+        for (k, v) in results.into_inner().unwrap() {
+            data[k * nf * W..(k + 1) * nf * W].copy_from_slice(&v);
+            done[k] = true;
+        }
+    }
+    // ---------- pictures ----------
+    let masses: Vec<f64> = o.masses.iter().map(|z| z.parse().unwrap()).collect();
+    let mt: f64 = masses.iter().sum();
+    let stops: [[f64; 3]; 6] = [[0.0, 10.0, 5.0], [6.0, 54.0, 27.0], [13.0, 107.0, 51.0], [37.0, 168.0, 78.0], [127.0, 220.0, 106.0], [232.0, 255.0, 200.0]];
+    let green = |v: f64| -> [u8; 3] {
+        let z = (v / vmax).clamp(0.0, 1.0) * 5.0;
+        let i = (z.floor() as usize).min(4);
+        let f = z - i as f64;
+        std::array::from_fn(|c| (stops[i][c] + f * (stops[i + 1][c] - stops[i][c])).round() as u8)
+    };
+    // hue in [0, 1), HSV and HLS to RGB
+    let hsv = |h: f64, s: f64, v: f64| -> [u8; 3] {
+        let h6 = (h - h.floor()) * 6.0;
+        let (i, f) = (h6.floor() as i32 % 6, h6 - h6.floor());
+        let (p, q, t) = (v * (1.0 - s), v * (1.0 - s * f), v * (1.0 - s * (1.0 - f)));
+        let rgb = match i { 0 => [v, t, p], 1 => [q, v, p], 2 => [p, v, t], 3 => [p, q, v], 4 => [t, p, v], _ => [v, p, q] };
+        std::array::from_fn(|c| (rgb[c] * 255.0).round().clamp(0.0, 255.0) as u8)
+    };
+    let hls = |h: f64, l: f64, s: f64| -> [u8; 3] {
+        let v = if l <= 0.5 { l * (1.0 + s) } else { l + s - l * s };
+        if v <= 0.0 {
+            return [0, 0, 0];
+        }
+        hsv(h, 2.0 * (v - l) / v, v)
+    };
+    let tau = 2.0 * std::f64::consts::PI;
+    let (wpx, hpx) = ((nx + 1) * px, (ny + 1) * px);
+    for f in 0..nf {
+        let t = o.dt_out * (f + 1) as f64;
+        let mut img = vec![vec![128u8; wpx * hpx * 3]; 4];
+        for j in 0..=ny {
+            for i in 0..=nx {
+                let d = &data[(j * (nx + 1) + i) * nf * W + f * W..(j * (nx + 1) + i) * nf * W + (f + 1) * W];
+                if !d[0].is_finite() {
+                    continue;
+                }
+                let p: [[f64; 2]; 3] = std::array::from_fn(|b| [d[1 + 2 * b] as f64, d[2 + 2 * b] as f64]);
+                let com: [f64; 2] = std::array::from_fn(|c| (0..3).map(|b| masses[b] * p[b][c]).sum::<f64>() / mt);
+                // 1 position of mass 3
+                let (rx, ry) = (p[0][0] - com[0], p[0][1] - com[1]);
+                let r3 = rx.hypot(ry);
+                let c_pos = hsv(ry.atan2(rx) / tau, 0.85, 0.25 + 0.75 * ((1.0 + r3).ln() / 21.0f64.ln()).clamp(0.0, 1.0));
+                // 2 shape sphere (mass-weighted Jacobi vectors z1, z2)
+                let mu1 = masses[0] * masses[1] / (masses[0] + masses[1]);
+                let mu2 = (masses[0] + masses[1]) * masses[2] / mt;
+                let z1 = [mu1.sqrt() * (p[1][0] - p[0][0]), mu1.sqrt() * (p[1][1] - p[0][1])];
+                let c01 = [(masses[0] * p[0][0] + masses[1] * p[1][0]) / (masses[0] + masses[1]), (masses[0] * p[0][1] + masses[1] * p[1][1]) / (masses[0] + masses[1])];
+                let z2 = [mu2.sqrt() * (p[2][0] - c01[0]), mu2.sqrt() * (p[2][1] - c01[1])];
+                let (n1, n2) = (z1[0] * z1[0] + z1[1] * z1[1], z2[0] * z2[0] + z2[1] * z2[1]);
+                let w = [(n1 - n2) / (n1 + n2), 2.0 * (z1[0] * z2[0] + z1[1] * z2[1]) / (n1 + n2), 2.0 * (z1[0] * z2[1] - z1[1] * z2[0]) / (n1 + n2)];
+                let c_shape = hls(w[1].atan2(w[0]) / tau, 0.5 + 0.4 * w[2], 0.9);
+                // 3 which pair is close
+                let dist = |a: usize, b: usize| (p[a][0] - p[b][0]).hypot(p[a][1] - p[b][1]);
+                let dd = [dist(0, 1), dist(0, 2), dist(1, 2)];
+                let rmin = dd[0].min(dd[1]).min(dd[2]);
+                let c_pair: [u8; 3] = std::array::from_fn(|c| ((rmin / dd[c]).powi(2) * 255.0).round() as u8);
+                let cols = [green(d[0] as f64), c_pos, c_shape, c_pair];
+                for (m, col) in cols.iter().enumerate() {
+                    for yy in 0..px {
+                        let row = (ny - j) * px + yy;
+                        for xx in 0..px {
+                            let o3 = (row * wpx + i * px + xx) * 3;
+                            img[m][o3..o3 + 3].copy_from_slice(col);
+                        }
+                    }
+                }
+            }
+        }
+        for (m, name) in ["ftle", "pos3", "shape", "pair"].iter().enumerate() {
+            let path = format!("{}_{}_t{:05.1}.ppm", out, name, t);
+            let mut fo = BufWriter::new(File::create(&path).expect("cannot create the picture"));
+            write!(fo, "P6\n{} {}\n255\n", wpx, hpx).unwrap();
+            fo.write_all(&img[m]).unwrap();
+        }
+    }
+    eprintln!("pictures written: {}_{{ftle,pos3,shape,pair}}_tNNN.N.ppm ({} x {} pixels, {} frames)", out, wpx, hpx, nf);
+}
+
+// Checks of the formulas of docs/lc_regularization.md (cargo test --release --bin pyth_lc).
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pn_eom::num_core::real::Field;
+
+    // deterministic pseudo-random numbers in (-1, 1)
+    struct Rng(u64);
+    impl Rng {
+        fn next(&mut self) -> f64 {
+            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((self.0 >> 11) as f64) / ((1u64 << 53) as f64) * 2.0 - 1.0
+        }
+    }
+
+    // a planar Cartesian state with the pair (i, j) close together
+    fn state(rng: &mut Rng, i: usize, j: usize, k: usize, sep: f64) -> Vec<f64> {
+        let mut x = vec![0.0; 18];
+        let (cx, cy) = (rng.next(), rng.next());
+        let (dx, dy) = (sep * rng.next(), sep * (0.3 + rng.next().abs()));
+        x[3 * i] = cx + 0.5 * dx;
+        x[3 * i + 1] = cy + 0.5 * dy;
+        x[3 * j] = cx - 0.5 * dx;
+        x[3 * j + 1] = cy - 0.5 * dy;
+        x[3 * k] = cx + 2.0 + rng.next();
+        x[3 * k + 1] = cy - 1.5 + rng.next();
+        for b in 0..3 {
+            x[9 + 3 * b] = 2.0 * rng.next();
+            x[10 + 3 * b] = 2.0 * rng.next();
+        }
+        x
+    }
+
+    // The regularized equations are the Cartesian ones in other variables: for a regularized state y,
+    // d/ds [Cartesian state(y)] = |u|^2 * rhs_cart(Cartesian state(y)),  dt/ds = |u|^2,
+    // and h stays equal to the Kepler energy v^2/2 - (m_i + m_j)/r of the pair along the flow.
+    // The derivative along the flow is taken exactly with dual numbers (y + eps y').
+    fn check_reg_vs_cart(pn: Option<(f64, usize)>, tol: f64) {
+        TEST_PN.with(|t| t.set(pn));
+        let m = [3.0, 4.0, 5.0];
+        let md: Vec<Dual2> = m.iter().map(|&z| Dual2::from_f64(z)).collect();
+        let mut rng = Rng(12345);
+        let mut worst = 0.0f64;
+        for trial in 0..60 {
+            let (i, j, k) = [(0, 1, 2), (0, 2, 1), (1, 2, 0), (2, 1, 0)][trial % 4];
+            let xc = SmpVector::from_parts(0.7, state(&mut rng, i, j, k, 0.05));
+            let xr = to_reg(&m, &xc, i, j, k);
+            let dr = rhs_reg(&m, &xr, i, j, k);
+            let rho = xr.vec[1] * xr.vec[1] + xr.vec[2] * xr.vec[2];
+            let yd: Vec<Dual2> = xr.vec.iter().zip(dr.vec.iter()).map(|(&v, &d)| Dual2 { v, d: [d, 0.0] }).collect();
+            let cd = from_reg(&md, &SmpVector::from_parts(Dual2::from_f64(0.0), yd.clone()), i, j, k);
+            let fc = rhs_cart(&m, &xc);
+            let scale = fc.vec.iter().fold(1.0f64, |a, b| a.max(b.abs()));
+            for q in 0..18 {
+                assert!((cd.vec[q].v - xc.vec[q]).abs() < 1e-12, "round trip");
+                worst = worst.max((cd.vec[q].d[0] - rho * fc.vec[q]).abs() / (rho * scale));
+            }
+            // dt/ds = rho, and the time comes back
+            assert!((cd.time.d[0] - rho).abs() < 1e-14 && (cd.time.v - 0.7).abs() < 1e-15);
+            // h equals the Kepler energy and follows it along the flow
+            let (rx, ry) = (cd.vec[3 * i] - cd.vec[3 * j], cd.vec[3 * i + 1] - cd.vec[3 * j + 1]);
+            let (vx, vy) = (cd.vec[9 + 3 * i] - cd.vec[9 + 3 * j], cd.vec[10 + 3 * i] - cd.vec[10 + 3 * j]);
+            let kep = (vx * vx + vy * vy).mul_ratio(1, 2) - Dual2::from_f64(m[i] + m[j]) / (rx * rx + ry * ry).sqrt();
+            assert!((kep.v - yd[5].v).abs() < 1e-10 * kep.v.abs().max(1.0), "h = Kepler energy");
+            worst = worst.max((kep.d[0] - yd[5].d[0]).abs() / (rho * scale * 10.0));
+        }
+        TEST_PN.with(|t| t.set(None));
+        assert!(worst < tol, "largest relative difference {:e}", worst);
+    }
+
+    #[test]
+    fn regularized_equations_newton() {
+        check_reg_vs_cart(None, 1e-11);
+    }
+    #[test]
+    fn regularized_equations_1pn() {
+        check_reg_vs_cart(Some((1.0 / (30.0f64 * 30.0), 1)), 1e-11);
+    }
+    #[test]
+    fn regularized_equations_2pn() {
+        check_reg_vs_cart(Some((1.0 / (30.0f64 * 30.0), 2)), 1e-10);
+    }
+
+    // The EIH formula equals the 1PN acceleration of the order-reduced N-body Lagrangian (pn::System, generated from
+    // sims/three_body/fokker_L.py); and the 2PN path returns 1PN + 2PN of the same code.
+    #[test]
+    fn eih_equals_lagrangian_1pn() {
+        let m = vec![3.0, 4.0, 5.0];
+        let k2 = 1.0 / (50.0f64 * 50.0);
+        let mut rng = Rng(777);
+        for _ in 0..40 {
+            let x = state(&mut rng, 0, 1, 2, 1.5);
+            let p: [[f64; 2]; 3] = std::array::from_fn(|b| [x[3 * b], x[3 * b + 1]]);
+            let v: [[f64; 2]; 3] = std::array::from_fn(|b| [x[9 + 3 * b], x[10 + 3 * b]]);
+            let a = eih_1pn(&m, &p, &v, k2);
+            let sys: System<f64> = System { m: m.clone(), g: 1.0, eps2: k2, model: Model::PN1, rp0: 1.0 };
+            let pc = sys.pieces(&x[..9], &x[9..], 1);
+            let scale = pc.a1.iter().fold(0.0f64, |s, z| s.max(z.abs()));
+            for b in 0..3 {
+                for q in 0..2 {
+                    assert!((a[b][q] - k2 * pc.a1[3 * b + q]).abs() < 1e-12 * k2 * scale, "EIH vs Lagrangian: {} {}", a[b][q], k2 * pc.a1[3 * b + q]);
+                }
+            }
+            TEST_PN.with(|t| t.set(Some((k2, 2))));
+            let a2 = pn_corr(&m, &p, &v, k2);
+            TEST_PN.with(|t| t.set(None));
+            let pc2 = sys.pieces(&x[..9], &x[9..], 2);
+            for b in 0..3 {
+                for q in 0..2 {
+                    let r = k2 * pc2.a1[3 * b + q] + k2 * k2 * pc2.a2[3 * b + q];
+                    assert!((a2[b][q] - r).abs() < 1e-13 * r.abs().max(1e-300));
+                }
+            }
+        }
+    }
+
+    // fix_time: a Cartesian state X(p) given at a time t(p) that depends on the parameter is moved to the fixed time
+    // value: dX/dp at fixed t = dX/dp - (dt/dp) dX/dt.  Checked on free-fall-like data built from rhs_cart itself.
+    #[test]
+    fn time_derivative_moved_into_state() {
+        let m: Vec<Dual2> = [3.0, 4.0, 5.0].iter().map(|&z| Dual2::from_f64(z)).collect();
+        let mut rng = Rng(99);
+        let x0 = state(&mut rng, 0, 1, 2, 1.0);
+        // X(p) = x0 + p * w taken at time t(p) = 1 + 0.3 p  (p = dual parameter 0)
+        let w: Vec<f64> = (0..18).map(|q| if q % 3 == 2 { 0.0 } else { rng.next() }).collect();
+        let xs: Vec<Dual2> = x0.iter().zip(w.iter()).map(|(&v, &d)| Dual2 { v, d: [d, 0.0] }).collect();
+        let x = SmpVector::from_parts(Dual2 { v: 1.0, d: [0.3, 0.0] }, xs);
+        let f = rhs_cart(&m, &x);
+        let y = fix_time(&m, x.clone());
+        assert!(y.time.d[0] == 0.0 && y.time.v == 1.0);
+        for q in 0..18 {
+            assert!((y.vec[q].v - x0[q]).abs() < 1e-15);
+            assert!((y.vec[q].d[0] - (w[q] - 0.3 * f.vec[q].v)).abs() < 1e-12 * f.vec[q].v.abs().max(1.0));
+        }
     }
 }
