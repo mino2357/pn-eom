@@ -154,3 +154,4 @@ $$\sigma^2=\frac{a+c}2+\sqrt{\Big(\frac{a-c}2\Big)^2+b^2},\qquad J^{\mathsf T}J=
 速さの比較（EIH の加速度 1 回，`pyth_lc --bench-eih 1`）：微分なし 93 ns，dual 数 468 ns，生成した式 537 ns．
 **生成した式は dual 数より速くならなかった**（約 15% 遅い）．dual 数による計算は，2 方向の微分を求める手数としてすでに最短に近いためである．
 このため計算は dual 数のままとし，生成した式は dual 数の結果を独立に確かめる検査として残す．(9.2)，(9.3) は実装していない．
+値を並べた比較と，dual 数が速い理由の式による説明は [`dual_vs_symbolic.md`](dual_vs_symbolic.md) にある．
