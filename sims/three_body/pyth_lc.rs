@@ -161,6 +161,9 @@ fn pn_order() -> usize {
     *PN_ORDER.get().unwrap_or(&1)
 }
 
+// generated: EIH accelerations and their variations (docs/lc_scripts/gen_eih_var.py)
+include!("eih_var_gen.rs");
+
 // post-Newtonian order of the corrections (1: EIH formula below; 2: 1PN + 2PN from the order-reduced N-body Lagrangian
 // of pn::System, generated code).  Set once from --pn-order.
 static PN_ORDER: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
@@ -696,6 +699,56 @@ fn main() {
         peri_rmax: get("peri-rmax", "0.1").parse().unwrap(),
         out: kv.get("out").cloned(),
     };
+    if get("bench-eih", "0") == "1" {
+        // speed of the EIH accelerations with two variations: dual numbers against the generated formulas
+        let m = [3.0, 4.0, 5.0];
+        let md: Vec<Dual2> = m.iter().map(|&z| Dual2 { v: z, d: [0.0, 0.0] }).collect();
+        let p = [0.3, 1.1, -1.2, -0.4, 0.9, -0.8];
+        let v = [0.2, -0.5, 0.7, 0.1, -0.3, 0.4];
+        let dp = [[1.0, 0.0, 0.3, -0.2, 0.1, 0.5], [0.0, 1.0, -0.4, 0.6, 0.2, -0.1]];
+        let dv = [[0.2, 0.1, -0.3, 0.4, 0.0, 0.7], [-0.5, 0.3, 0.1, 0.0, 0.6, -0.2]];
+        let pd: [[Dual2; 2]; 3] = std::array::from_fn(|b| std::array::from_fn(|q| Dual2 { v: p[2 * b + q], d: [dp[0][2 * b + q], dp[1][2 * b + q]] }));
+        let vd: [[Dual2; 2]; 3] = std::array::from_fn(|b| std::array::from_fn(|q| Dual2 { v: v[2 * b + q], d: [dv[0][2 * b + q], dv[1][2 * b + q]] }));
+        let pf: [[f64; 2]; 3] = std::array::from_fn(|b| [p[2 * b], p[2 * b + 1]]);
+        let vf: [[f64; 2]; 3] = std::array::from_fn(|b| [v[2 * b], v[2 * b + 1]]);
+        let n = 2_000_000;
+        let mut acc = 0.0;
+        let t0 = Instant::now();
+        for i in 0..n {
+            let mut q = pf;
+            q[0][0] += 1e-9 * (i % 7) as f64;
+            let a = eih_1pn(&m, &q, &vf, 1.0);
+            acc += a[0][0];
+        }
+        let t_plain = t0.elapsed().as_secs_f64();
+        let t0 = Instant::now();
+        for i in 0..n {
+            let mut q = pd;
+            q[0][0].v += 1e-9 * (i % 7) as f64;
+            let a = eih_1pn(&md, &q, &vd, 1.0);
+            acc += a[0][0].d[0];
+        }
+        let t_dual = t0.elapsed().as_secs_f64();
+        let t0 = Instant::now();
+        for i in 0..n {
+            let mut q = p;
+            q[0] += 1e-9 * (i % 7) as f64;
+            let (_, d) = eih_var(&m, &q, &v, &dp, &dv);
+            acc += d[0][0];
+        }
+        let t_gen = t0.elapsed().as_secs_f64();
+        let a = eih_1pn(&md, &pd, &vd, 1.0);
+        let (af, d) = eih_var(&m, &p, &v, &dp, &dv);
+        let mut worst = 0.0f64;
+        for b in 0..3 {
+            for q in 0..2 {
+                worst = worst.max((a[b][q].v - af[2 * b + q]).abs()).max((a[b][q].d[0] - d[0][2 * b + q]).abs()).max((a[b][q].d[1] - d[1][2 * b + q]).abs());
+            }
+        }
+        println!("EIH per call: plain f64 {:.0} ns, dual numbers {:.0} ns, generated formulas {:.0} ns   (largest difference dual vs generated {:.1e}; checksum {})",
+                 t_plain / n as f64 * 1e9, t_dual / n as f64 * 1e9, t_gen / n as f64 * 1e9, worst, acc);
+        return;
+    }
     if get("grid", "0") == "1" {
         let nums = |k: &str| -> Vec<f64> { get(k, "").split(',').map(|z| z.trim().parse().expect("number")).collect() };
         let (gx, gy) = (nums("gx"), nums("gy"));
@@ -1115,6 +1168,34 @@ mod tests {
         for q in 0..18 {
             assert!((y.vec[q].v - x0[q]).abs() < 1e-15);
             assert!((y.vec[q].d[0] - (w[q] - 0.3 * f.vec[q].v)).abs() < 1e-12 * f.vec[q].v.abs().max(1.0));
+        }
+    }
+
+    // The generated variations of the EIH accelerations (eih_var_gen.rs, symbolic derivatives) equal the derivatives
+    // that the dual numbers carry through the EIH formula.
+    #[test]
+    fn eih_variations_equal_dual_numbers() {
+        let m = [3.0, 4.0, 5.0];
+        let md: Vec<Dual2> = m.iter().map(|&z| Dual2::from_f64(z)).collect();
+        let mut rng = Rng(4242);
+        for _ in 0..50 {
+            let x = state(&mut rng, 0, 1, 2, 1.2);
+            let p: [f64; 6] = std::array::from_fn(|q| x[3 * (q / 2) + q % 2]);
+            let v: [f64; 6] = std::array::from_fn(|q| x[9 + 3 * (q / 2) + q % 2]);
+            let dp: [[f64; 6]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| rng.next()));
+            let dv: [[f64; 6]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| rng.next()));
+            let pd: [[Dual2; 2]; 3] = std::array::from_fn(|b| std::array::from_fn(|q| Dual2 { v: p[2 * b + q], d: [dp[0][2 * b + q], dp[1][2 * b + q]] }));
+            let vd: [[Dual2; 2]; 3] = std::array::from_fn(|b| std::array::from_fn(|q| Dual2 { v: v[2 * b + q], d: [dv[0][2 * b + q], dv[1][2 * b + q]] }));
+            let a = eih_1pn(&md, &pd, &vd, 1.0);
+            let (af, d) = eih_var(&m, &p, &v, &dp, &dv);
+            let scale = af.iter().chain(d[0].iter()).chain(d[1].iter()).fold(1.0f64, |s, z| s.max(z.abs()));
+            for b in 0..3 {
+                for q in 0..2 {
+                    assert!((a[b][q].v - af[2 * b + q]).abs() < 1e-12 * scale);
+                    assert!((a[b][q].d[0] - d[0][2 * b + q]).abs() < 1e-11 * scale);
+                    assert!((a[b][q].d[1] - d[1][2 * b + q]).abs() < 1e-11 * scale);
+                }
+            }
         }
     }
 }

@@ -134,3 +134,23 @@ $$\sigma^2=\frac{a+c}2+\sqrt{\Big(\frac{a-c}2\Big)^2+b^2},\qquad J^{\mathsf T}J=
   小さい値へ変えていき，各 $c$ の地図を 1 コマとしてアニメーションにする．1PN の方程式を数学的な模型とみなし，打ち切りなしで積分する．
   32 点おき（68×121 点）で 1 コマ約 8 分（1 コア）なので，100 コマで約 13 コア時間．2PN では 1 コマに約 58 時間かかり，アニメーションは現実的でない．
   実行例はスクリプトの先頭に書いてある．
+
+## 9. 変分方程式を式として導く方式の検討（2026-12-10）
+
+微分 $\delta X=\partial X/\partial p$ は変分方程式 $\delta\dot X=(\partial F/\partial X)\,\delta X$ に従う．dual 数はこれを連鎖律で自動的に計算している．
+同じものを先に式として導くと，次のようになる．
+
+- ニュートンの部分：
+  $$\delta\ddot{\boldsymbol x}_a=-\sum_{b\ne a}m_b\Big[\frac{\delta\boldsymbol r_{ab}}{r_{ab}^3}-\frac{3\,\boldsymbol r_{ab}(\boldsymbol r_{ab}\!\cdot\!\delta\boldsymbol r_{ab})}{r_{ab}^5}\Big],\qquad \boldsymbol r_{ab}=\boldsymbol x_a-\boldsymbol x_b. \tag{9.1}$$
+- 正則化した変数（(2.2)，(2.4) の変分．$\rho=|u|^2$，$\delta\rho=2\,\mathrm{Re}(\bar u\,\delta u)$）：
+  $$\delta u''=\frac{\delta h}2u+\frac h2\delta u+\frac{\delta\rho}2\bar uP+\frac\rho2\big(\overline{\delta u}\,P+\bar u\,\delta P\big),\quad
+  \delta h'=2\,\mathrm{Re}\big(\overline{(\delta u\,u'+u\,\delta u')}\,P+\overline{u\,u'}\,\delta P\big),\quad \delta t'=\delta\rho, \tag{9.2}$$
+  $$\delta\boldsymbol X_c'=\delta\rho\,\boldsymbol V_c+\rho\,\delta\boldsymbol V_c,\qquad \delta\boldsymbol V_c'=\delta\rho\,\boldsymbol A_c+\rho\,\delta\boldsymbol A_c\quad(\boldsymbol x_k,\boldsymbol v_k\ \text{も同様}), \tag{9.3}$$
+  ここで $\delta P$，$\delta\boldsymbol A_c$ は加速度の変分で，位置の変分 $\delta r=2u\,\delta u$ と速度の変分 $\delta v=2(\delta u\,u'+u\,\delta u')/\rho-v\,\delta\rho/\rho$ から (9.1) と下の EIH の変分で求まる．
+- 1PN（EIH）の加速度の変分：(4.1) を位置と速度で記号的に微分し，2 方向の変分をまとめて計算する Rust のコードを生成した
+  （[`lc_scripts/gen_eih_var.py`](lc_scripts/gen_eih_var.py) → `sims/three_body/eih_var_gen.rs`，共通部分式 863 個）．
+  dual 数の結果と $10^{-11}$ の相対精度で一致する（単体テスト `eih_variations_equal_dual_numbers`）．
+
+速さの比較（EIH の加速度 1 回，`pyth_lc --bench-eih 1`）：微分なし 93 ns，dual 数 468 ns，生成した式 537 ns．
+**生成した式は dual 数より速くならなかった**（約 15% 遅い）．dual 数による計算は，2 方向の微分を求める手数としてすでに最短に近いためである．
+このため計算は dual 数のままとし，生成した式は dual 数の結果を独立に確かめる検査として残す．(9.2)，(9.3) は実装していない．
