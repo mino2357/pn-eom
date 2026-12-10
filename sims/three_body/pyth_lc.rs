@@ -792,7 +792,7 @@ fn main() {
         let (gx, gy) = (nums("gx"), nums("gy"));
         assert!(gx.len() == 3 && gy.len() == 3, "--gx X0,X1,NX --gy Y0,Y1,NY");
         grid_maps(&o, [gx[0], gx[1]], gx[2] as usize, [gy[0], gy[1]], gy[2] as usize, get("threads", "2").parse().unwrap(),
-                  &get("out", "grid"), get("px", "8").parse().unwrap(), get("vmax", "25").parse().unwrap(), get("render-only", "0") == "1");
+                  &get("out", "grid"), get("px", "8").parse().unwrap(), get("vmax", "25").parse().unwrap(), get("render-only", "0") == "1", get("lattice", "0").parse().unwrap(), get("vmin", "0").parse().unwrap());
         return;
     }
     if get("batch", "0") == "1" {
@@ -894,6 +894,12 @@ fn batch_ftle(o: &Opt, frame_dt: f64, as_u16: bool) {
 //   --tend T --dt-out D            frames at t = D, 2D, ..., T (hit exactly),
 //   --px P [8]                     pixels per grid point in the pictures,   --vmax [25] top of the FTLE scale,
 //   --render-only 1                draw the pictures from PREFIX.pts without computing.
+//   --lattice S                    progressive refinement on a fixed fine lattice: the grid is every S-th point of a
+//                                  lattice of NX*S by NY*S cells; the results are kept in PREFIX.bin (binary records:
+//                                  lattice indices i*S, j*S as u16, then the values as f32), so a run with a smaller S
+//                                  takes over the points of the coarser runs and computes only the points in between.
+//                                  The pictures always have NX*S by NY*S pixels; a point not yet computed is drawn
+//                                  with the value of the coarser point whose block contains it.
 // Every point is integrated with dual numbers (d/dx3, d/dy3).  PREFIX.pts (text, appended, restartable) has one row
 // per point: i j, then per frame ln(sigma) x0 y0 x1 y1 x2 y2 ("nan" after a stopped run).
 // Pictures (binary PPM, one per frame and colouring; the y axis points up):
@@ -902,7 +908,7 @@ fn batch_ftle(o: &Opt, frame_dt: f64, as_u16: bool) {
 //   PREFIX_shape_tNN.ppm  shape of the triangle on the shape sphere: longitude -> hue, latitude -> lightness
 //   PREFIX_pair_tNN.ppm   which pair is close: (r_min / r_pair)^2 as R = masses 3-4, G = 3-5, B = 4-5
 // Grey: no value (run stopped by the 1PN validity limit or the wall-clock limit, or not computed yet).
-fn grid_maps(o: &Opt, gx: [f64; 2], nx: usize, gy: [f64; 2], ny: usize, threads: usize, out: &str, px: usize, vmax: f64, render_only: bool) {
+fn grid_maps(o: &Opt, gx: [f64; 2], nx: usize, gy: [f64; 2], ny: usize, threads: usize, out: &str, px: usize, vmax: f64, render_only: bool, lattice: usize, vmin: f64) {
     use std::io::BufRead;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Mutex;
@@ -911,8 +917,26 @@ fn grid_maps(o: &Opt, gx: [f64; 2], nx: usize, gy: [f64; 2], ny: usize, threads:
     const W: usize = 7;
     let mut data = vec![f32::NAN; npt * nf * W];
     let mut done = vec![false; npt];
-    let pts = format!("{}.pts", out);
-    if let Ok(f) = File::open(&pts) {
+    let pts = if lattice > 0 { format!("{}.bin", out) } else { format!("{}.pts", out) };
+    let rec = 4 + 4 * nf * W;
+    if lattice > 0 {
+        use std::io::Read;
+        if let Ok(f) = File::open(&pts) {
+            let mut rd = std::io::BufReader::with_capacity(1 << 20, f);
+            let mut buf = vec![0u8; rec];
+            while rd.read_exact(&mut buf).is_ok() {
+                let (li, lj) = (u16::from_le_bytes([buf[0], buf[1]]) as usize, u16::from_le_bytes([buf[2], buf[3]]) as usize);
+                if li % lattice != 0 || lj % lattice != 0 || li / lattice > nx || lj / lattice > ny {
+                    continue;
+                }
+                let k = (lj / lattice) * (nx + 1) + li / lattice;
+                for q in 0..nf * W {
+                    data[k * nf * W + q] = f32::from_le_bytes([buf[4 + 4 * q], buf[5 + 4 * q], buf[6 + 4 * q], buf[7 + 4 * q]]);
+                }
+                done[k] = true;
+            }
+        }
+    } else if let Ok(f) = File::open(&pts) {
         for line in std::io::BufReader::new(f).lines() {
             let line = line.unwrap();
             let w: Vec<&str> = line.split_whitespace().collect();
@@ -937,7 +961,7 @@ fn grid_maps(o: &Opt, gx: [f64; 2], nx: usize, gy: [f64; 2], ny: usize, threads:
             std::fs::create_dir_all(dir).ok();
         }
         let log = Mutex::new(std::fs::OpenOptions::new().create(true).append(true).open(&pts).expect("cannot open the .pts file"));
-        let results: Mutex<Vec<(usize, Vec<f32>)>> = Mutex::new(Vec::new());
+        let results: Mutex<(&mut Vec<f32>, &mut Vec<bool>)> = Mutex::new((&mut data, &mut done));
         let next = AtomicUsize::new(0);
         let t0 = Instant::now();
         let idx = [0usize, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16];
@@ -980,27 +1004,37 @@ fn grid_maps(o: &Opt, gx: [f64; 2], nx: usize, gy: [f64; 2], ny: usize, threads:
                     }));
                     let mut v = vals.into_inner();
                     v.resize(nf * W, f32::NAN);
-                    let line = format!("{} {} {}\n", i, j, v.iter().map(|z| format!("{:.6e}", z)).collect::<Vec<_>>().join(" "));
-                    log.lock().unwrap().write_all(line.as_bytes()).unwrap();
-                    results.lock().unwrap().push((k, v));
-                    if (q + 1) % 50 == 0 || q + 1 == todo.len() {
+                    if lattice > 0 {
+                        let mut b = Vec::with_capacity(rec);
+                        b.extend_from_slice(&((i * lattice) as u16).to_le_bytes());
+                        b.extend_from_slice(&((j * lattice) as u16).to_le_bytes());
+                        for z in v.iter() {
+                            b.extend_from_slice(&z.to_le_bytes());
+                        }
+                        log.lock().unwrap().write_all(&b).unwrap();
+                    } else {
+                        let line = format!("{} {} {}\n", i, j, v.iter().map(|z| format!("{:.6e}", z)).collect::<Vec<_>>().join(" "));
+                        log.lock().unwrap().write_all(line.as_bytes()).unwrap();
+                    }
+                    {
+                        let mut r = results.lock().unwrap();
+                        r.0[k * nf * W..(k + 1) * nf * W].copy_from_slice(&v);
+                        r.1[k] = true;
+                    }
+                    if (q + 1) % (if todo.len() > 100000 { 20000 } else { 50 }) == 0 || q + 1 == todo.len() {
                         let el = t0.elapsed().as_secs_f64();
                         eprintln!("  {} / {} points, {:.0} s elapsed, about {:.0} s left", q + 1, todo.len(), el, el / (q + 1) as f64 * (todo.len() - q - 1) as f64);
                     }
                 });
             }
         });
-        for (k, v) in results.into_inner().unwrap() {
-            data[k * nf * W..(k + 1) * nf * W].copy_from_slice(&v);
-            done[k] = true;
-        }
     }
     // ---------- pictures ----------
     let masses: Vec<f64> = o.masses.iter().map(|z| z.parse().unwrap()).collect();
     let mt: f64 = masses.iter().sum();
     let stops: [[f64; 3]; 6] = [[0.0, 10.0, 5.0], [6.0, 54.0, 27.0], [13.0, 107.0, 51.0], [37.0, 168.0, 78.0], [127.0, 220.0, 106.0], [232.0, 255.0, 200.0]];
     let green = |v: f64| -> [u8; 3] {
-        let z = (v / vmax).clamp(0.0, 1.0) * 5.0;
+        let z = ((v - vmin) / (vmax - vmin)).clamp(0.0, 1.0) * 5.0;
         let i = (z.floor() as usize).min(4);
         let f = z - i as f64;
         std::array::from_fn(|c| (stops[i][c] + f * (stops[i + 1][c] - stops[i][c])).round() as u8)
@@ -1021,14 +1055,48 @@ fn grid_maps(o: &Opt, gx: [f64; 2], nx: usize, gy: [f64; 2], ny: usize, threads:
         hsv(h, 2.0 * (v - l) / v, v)
     };
     let tau = 2.0 * std::f64::consts::PI;
-    let (wpx, hpx) = ((nx + 1) * px, (ny + 1) * px);
+    let (wpx, hpx) = if lattice > 0 { (nx * lattice, ny * lattice) } else { ((nx + 1) * px, (ny + 1) * px) };
+    // (i, j, side of the block in pixels): in lattice mode from the coarsest level to the finest, so that a finer
+    // point overwrites the block of the coarser point around it
+    let mut cells: Vec<(usize, usize, usize)> = Vec::new();
+    if lattice > 0 {
+        for m in (0..7).rev() {
+            let st = 1usize << m;
+            for j in (0..=ny).step_by(st) {
+                for i in (0..=nx).step_by(st) {
+                    if m == 6 || i % (2 * st) != 0 || j % (2 * st) != 0 {
+                        cells.push((i, j, st * lattice));
+                    }
+                }
+            }
+        }
+    } else {
+        for j in 0..=ny {
+            for i in 0..=nx {
+                cells.push((i, j, px));
+            }
+        }
+    }
     for f in 0..nf {
         let t = o.dt_out * (f + 1) as f64;
         let mut img = vec![vec![128u8; wpx * hpx * 3]; 4];
-        for j in 0..=ny {
-            for i in 0..=nx {
+        {
+            for &(i, j, side) in cells.iter() {
                 let d = &data[(j * (nx + 1) + i) * nf * W + f * W..(j * (nx + 1) + i) * nf * W + (f + 1) * W];
                 if !d[0].is_finite() {
+                    if lattice > 0 && done[j * (nx + 1) + i] {
+                        // computed but abandoned before this time: grey block
+                        let (x0, y0) = (i * lattice, j * lattice);
+                        for m in 0..4 {
+                            for yy in y0..(y0 + side).min(hpx) {
+                                let row = hpx - 1 - yy;
+                                for xx in x0..(x0 + side).min(wpx) {
+                                    let o3 = (row * wpx + xx) * 3;
+                                    img[m][o3..o3 + 3].copy_from_slice(&[128, 128, 128]);
+                                }
+                            }
+                        }
+                    }
                     continue;
                 }
                 let p: [[f64; 2]; 3] = std::array::from_fn(|b| [d[1 + 2 * b] as f64, d[2 + 2 * b] as f64]);
@@ -1052,6 +1120,19 @@ fn grid_maps(o: &Opt, gx: [f64; 2], nx: usize, gy: [f64; 2], ny: usize, threads:
                 let rmin = dd[0].min(dd[1]).min(dd[2]);
                 let c_pair: [u8; 3] = std::array::from_fn(|c| ((rmin / dd[c]).powi(2) * 255.0).round() as u8);
                 let cols = [green(d[0] as f64), c_pos, c_shape, c_pair];
+                if lattice > 0 {
+                    let (x0, y0) = (i * lattice, j * lattice);
+                    for (m, col) in cols.iter().enumerate() {
+                        for yy in y0..(y0 + side).min(hpx) {
+                            let row = hpx - 1 - yy;
+                            for xx in x0..(x0 + side).min(wpx) {
+                                let o3 = (row * wpx + xx) * 3;
+                                img[m][o3..o3 + 3].copy_from_slice(col);
+                            }
+                        }
+                    }
+                    continue;
+                }
                 for (m, col) in cols.iter().enumerate() {
                     for yy in 0..px {
                         let row = (ny - j) * px + yy;

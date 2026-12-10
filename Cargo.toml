@@ -57,13 +57,13 @@ codegen-units = 256
 rpath = false
 
 [profile.release]
-opt-level = 2
+opt-level = 3
 debug = false
 split-debuginfo = '...'  # Platform-specific.
 debug-assertions = false
 overflow-checks = false
-lto = false
+lto = "fat"
 panic = 'unwind'
 incremental = false
-codegen-units = 16
+codegen-units = 1
 rpath = false
