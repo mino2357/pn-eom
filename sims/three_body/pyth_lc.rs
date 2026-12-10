@@ -745,6 +745,44 @@ fn main() {
                 worst = worst.max((a[b][q].v - af[2 * b + q]).abs()).max((a[b][q].d[0] - d[0][2 * b + q]).abs()).max((a[b][q].d[1] - d[1][2 * b + q]).abs());
             }
         }
+        // values side by side for the fixed state above
+        println!("component            dual numbers            generated formulas      difference");
+        for bb in 0..3 {
+            for q in 0..2 {
+                let lab = ["x", "y"][q];
+                println!("a_{}{}          {:>22.15e}  {:>22.15e}  {:>9.1e}", bb + 1, lab, a[bb][q].v, af[2 * bb + q], (a[bb][q].v - af[2 * bb + q]).abs());
+                println!("delta1 a_{}{}   {:>22.15e}  {:>22.15e}  {:>9.1e}", bb + 1, lab, a[bb][q].d[0], d[0][2 * bb + q], (a[bb][q].d[0] - d[0][2 * bb + q]).abs());
+                println!("delta2 a_{}{}   {:>22.15e}  {:>22.15e}  {:>9.1e}", bb + 1, lab, a[bb][q].d[1], d[1][2 * bb + q], (a[bb][q].d[1] - d[1][2 * bb + q]).abs());
+            }
+        }
+        // 10000 random states: largest relative difference
+        let mut seed = 987654321u64;
+        let mut rnd = || { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); ((seed >> 11) as f64) / ((1u64 << 53) as f64) * 2.0 - 1.0 };
+        let (mut w_val, mut w_var, mut sum_var, mut cnt) = (0.0f64, 0.0f64, 0.0f64, 0usize);
+        for _ in 0..10000 {
+            let pr: [f64; 6] = std::array::from_fn(|_| 2.0 * rnd());
+            let vr: [f64; 6] = std::array::from_fn(|_| rnd());
+            let dpr: [[f64; 6]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| rnd()));
+            let dvr: [[f64; 6]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| rnd()));
+            let pdr: [[Dual2; 2]; 3] = std::array::from_fn(|b| std::array::from_fn(|q| Dual2 { v: pr[2 * b + q], d: [dpr[0][2 * b + q], dpr[1][2 * b + q]] }));
+            let vdr: [[Dual2; 2]; 3] = std::array::from_fn(|b| std::array::from_fn(|q| Dual2 { v: vr[2 * b + q], d: [dvr[0][2 * b + q], dvr[1][2 * b + q]] }));
+            let ad = eih_1pn(&md, &pdr, &vdr, 1.0);
+            let (ag, dg) = eih_var(&m, &pr, &vr, &dpr, &dvr);
+            let sa = ag.iter().fold(0.0f64, |s, z| s.max(z.abs()));
+            let sd = dg[0].iter().chain(dg[1].iter()).fold(0.0f64, |s, z| s.max(z.abs()));
+            for b in 0..3 {
+                for q in 0..2 {
+                    w_val = w_val.max((ad[b][q].v - ag[2 * b + q]).abs() / sa);
+                    for k in 0..2 {
+                        let e = (ad[b][q].d[k] - dg[k][2 * b + q]).abs() / sd;
+                        w_var = w_var.max(e);
+                        sum_var += e;
+                        cnt += 1;
+                    }
+                }
+            }
+        }
+        println!("10000 random states: largest relative difference, accelerations {:.1e}, variations {:.1e} (mean {:.1e})", w_val, w_var, sum_var / cnt as f64);
         println!("EIH per call: plain f64 {:.0} ns, dual numbers {:.0} ns, generated formulas {:.0} ns   (largest difference dual vs generated {:.1e}; checksum {})",
                  t_plain / n as f64 * 1e9, t_dual / n as f64 * 1e9, t_gen / n as f64 * 1e9, worst, acc);
         return;
