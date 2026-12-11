@@ -5,6 +5,8 @@
 - 導出：調和ゲージの Fokker 作用から $N$ 体 2PN ラグランジアン（[`docs/fokker_2pn.md`](docs/fokker_2pn.md)），2 体 3PN ラグランジアン（[`docs/fokker_3pn.md`](docs/fokker_3pn.md)）．
 - 数値計算：Rust．数値型（倍精度・double-double・多倍長）と積分法（外挿法，埋め込み型 Runge–Kutta 法）を差し替えられる．
 
+**成果のまとめ：[`docs/summary.md`](docs/summary.md)**（導出，数値計算の道具，初期値の地図，光速を変えた地図，止めてある計算）
+
 ## いま行っていること
 
 **Pythagoras の 3 体問題**（$G=1$，質量 3・4・5 を 3-4-5 三角形の頂点に静止状態で置く）を $t=100$ まで積分し，Newton・1PN・2PN を比べる．結果と検証は [`docs/pyth_long.md`](docs/pyth_long.md)．
