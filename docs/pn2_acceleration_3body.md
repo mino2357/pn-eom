@@ -6,7 +6,8 @@ $$\boldsymbol a_a=\boldsymbol a_a^{\rm N}+\frac{1}{c^{2}}\,\boldsymbol a_a^{(1)}
 
 使う記号は次のものだけである．
 
-- $\boldsymbol x_a$，$\boldsymbol v_a$，$m_a$：天体 $a$ の位置，速度，質量．$G$：重力定数．$c$：光速．
+- 単位：重力定数を $G=1$ とする（無次元化）．$G$ を戻すには，各ブロックの質量の積 $m\cdots m$（$k$ 個の積）に $G^{k}$ を掛ける．
+- $\boldsymbol x_a$，$\boldsymbol v_a$，$m_a$：天体 $a$ の位置，速度，質量．$c$：光速（速さの単位 $\sqrt{GM/L}$ で測った値．$M$，$L$ は質量と長さの単位）．
 - $r_{ab}=|\boldsymbol x_a-\boldsymbol x_b|$，$\boldsymbol n_{ab}=(\boldsymbol x_a-\boldsymbol x_b)/r_{ab}$（$\boldsymbol n_{ba}=-\boldsymbol n_{ab}$）．$v_a^{2}=\boldsymbol v_a\!\cdot\!\boldsymbol v_a$，$v_a^{4}=(v_a^{2})^{2}$．
 
 各次数の加速度は，下に並べた式（ブロック）の**総和**である．1 つのブロックは「質量の積 × [ 係数 ] × ベクトル」の形で，係数は角括弧の中の項の和である．ブロックへの分け方は項を並べる順序だけの問題で，式の省略や置き換えはしていない．
@@ -15,7 +16,7 @@ $$\boldsymbol a_a=\boldsymbol a_a^{\rm N}+\frac{1}{c^{2}}\,\boldsymbol a_a^{(1)}
 
 導出：[`pn2_scripts/acc3/gen_acc3.py`](pn2_scripts/acc3/gen_acc3.py) が作る FORM のプログラム（有理数の厳密な計算）．検査：[`pn2_scripts/acc3/acc3_check.py`](pn2_scripts/acc3/acc3_check.py)（[`../sims/three_body/pn3.py`](../sims/three_body/pn3.py) の加速度との数値比較）．天体 2，3 の式は，天体 1 の式で添字を $1\to2\to3\to1$ と順に入れ替えたものである．
 
-注意：2PN の $G^{3}$ の項のうち 3 体が同時に関わる静的な部分は，数値積分への当てはめで同定した式（`fokker_2pn.md` 式 (6.3)）に基づく．
+注意：2PN の質量の 3 次の項（$G^{3}$ に当たる項）のうち 3 体が同時に関わる静的な部分は，数値積分への当てはめで同定した式（`fokker_2pn.md` 式 (6.3)）に基づく．
 
 ## 天体 1
 
@@ -25,13 +26,13 @@ $\boldsymbol a_1^{\rm N}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{2}\,\Big[\,&-\frac{1}{r_{12}^{2}}\,\Big]\,\boldsymbol{n}_{12}
+m_{2}\,\Big[\,&-\frac{1}{r_{12}^{2}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&-\frac{1}{r_{13}^{2}}\,\Big]\,\boldsymbol{n}_{13}
++\;m_{3}\,\Big[\,&-\frac{1}{r_{13}^{2}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
@@ -41,77 +42,77 @@ $\boldsymbol a_1^{(1)}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{2}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{12}^{2}} -\frac{v_{1}^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}}\\
+m_{2}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{12}^{2}} -\frac{v_{1}^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}}\\
 &-\frac{2\,v_{2}^{2}}{r_{12}^{2}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{13}^{2}} -\frac{v_{1}^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}}\\
++\;m_{3}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{13}^{2}} -\frac{v_{1}^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}}\\
 &-\frac{2\,v_{3}^{2}}{r_{13}^{2}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} -\frac{3\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{2}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} -\frac{3\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} -\frac{3\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{3}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} -\frac{3\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} +\frac{3\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} +\frac{3\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} +\frac{3\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{3}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} +\frac{3\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&\frac{5}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{12}
++\;m_{1}\,m_{2}\,\Big[\,&\frac{5}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}^{2}\,\Big[\,&\frac{4}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{12}
++\;m_{2}^{2}\,\Big[\,&\frac{4}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&\frac{4}{r_{12}^{2}\,r_{13}} +\frac{5}{4\,r_{12}^{2}\,r_{23}} -\frac{r_{13}^{2}}{4\,r_{12}^{2}\,r_{23}^{3}}\\
++\;m_{2}\,m_{3}\,\Big[\,&\frac{4}{r_{12}^{2}\,r_{13}} +\frac{5}{4\,r_{12}^{2}\,r_{23}} -\frac{r_{13}^{2}}{4\,r_{12}^{2}\,r_{23}^{3}}\\
 &+\frac{15}{4\,r_{23}^{3}} -\frac{7\,r_{12}}{2\,r_{13}\,r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{3}\,\Big[\,&\frac{5}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{13}
++\;m_{1}\,m_{3}\,\Big[\,&\frac{5}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&\frac{4}{r_{12}\,r_{13}^{2}} -\frac{7\,r_{13}}{2\,r_{12}\,r_{23}^{3}} +\frac{5}{4\,r_{13}^{2}\,r_{23}}\\
++\;m_{2}\,m_{3}\,\Big[\,&\frac{4}{r_{12}\,r_{13}^{2}} -\frac{7\,r_{13}}{2\,r_{12}\,r_{23}^{3}} +\frac{5}{4\,r_{13}^{2}\,r_{23}}\\
 &+\frac{15}{4\,r_{23}^{3}} -\frac{r_{12}^{2}}{4\,r_{13}^{2}\,r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}^{2}\,\Big[\,&\frac{4}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{13}
++\;m_{3}^{2}\,\Big[\,&\frac{4}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
@@ -121,7 +122,7 @@ $\boldsymbol a_1^{(2)}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{2}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}\,v_{1}^{2}}{2\,r_{12}^{2}} -\frac{6\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} +\frac{9\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}\,v_{2}^{2}}{2\,r_{12}^{2}}\\
+m_{2}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}\,v_{1}^{2}}{2\,r_{12}^{2}} -\frac{6\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} +\frac{9\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}\,v_{2}^{2}}{2\,r_{12}^{2}}\\
 &-\frac{15\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{4}}{8\,r_{12}^{2}} +\frac{4\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,v_{2}^{2}}{r_{12}^{2}} -\frac{2\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{2}}\\
 &-\frac{2\,v_{2}^{4}}{r_{12}^{2}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
@@ -129,7 +130,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}\,v_{1}^{2}}{2\,r_{13}^{2}} -\frac{6\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} +\frac{9\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}\,v_{3}^{2}}{2\,r_{13}^{2}}\\
++\;m_{3}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}\,v_{1}^{2}}{2\,r_{13}^{2}} -\frac{6\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} +\frac{9\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}\,v_{3}^{2}}{2\,r_{13}^{2}}\\
 &-\frac{15\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{4}}{8\,r_{13}^{2}} +\frac{4\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})\,v_{3}^{2}}{r_{13}^{2}} -\frac{2\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{2}}\\
 &-\frac{2\,v_{3}^{4}}{r_{13}^{2}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
@@ -137,7 +138,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,v_{2}^{2}}{r_{12}^{2}}\\
++\;m_{2}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,v_{2}^{2}}{r_{12}^{2}}\\
 &+\frac{(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,v_{1}^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} -\frac{5\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,v_{2}^{2}}{r_{12}^{2}}\\
 &+\frac{9\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{3}}{2\,r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
@@ -145,7 +146,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,v_{3}^{2}}{r_{13}^{2}}\\
++\;m_{3}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,v_{3}^{2}}{r_{13}^{2}}\\
 &+\frac{(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,v_{1}^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} -\frac{5\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,v_{3}^{2}}{r_{13}^{2}}\\
 &+\frac{9\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{3}}{2\,r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
@@ -153,7 +154,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,v_{2}^{2}}{r_{12}^{2}}\\
++\;m_{2}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,v_{2}^{2}}{r_{12}^{2}}\\
 &-\frac{(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,v_{1}^{2}}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} +\frac{5\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,v_{2}^{2}}{r_{12}^{2}}\\
 &-\frac{9\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{3}}{2\,r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
@@ -161,7 +162,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,v_{3}^{2}}{r_{13}^{2}}\\
++\;m_{3}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,v_{3}^{2}}{r_{13}^{2}}\\
 &-\frac{(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,v_{1}^{2}}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} +\frac{5\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,v_{3}^{2}}{r_{13}^{2}}\\
 &-\frac{9\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{3}}{2\,r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
@@ -169,21 +170,21 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} +\frac{39\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{12}^{3}} +\frac{17\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{12}^{3}}\\
++\;m_{1}\,m_{2}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} +\frac{39\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{12}^{3}} +\frac{17\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{12}^{3}}\\
 &-\frac{15\,v_{1}^{2}}{4\,r_{12}^{3}} -\frac{5\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{2\,r_{12}^{3}} +\frac{5\,v_{2}^{2}}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} +\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{3}} -\frac{6\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{3}}\\
++\;m_{2}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} +\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{3}} -\frac{6\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{3}}\\
 &-\frac{8\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} +\frac{4\,v_{2}^{2}}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&\frac{2\,v_{1}^{2}\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}\,\Big[\,&\frac{2\,v_{1}^{2}\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{2}^{2}\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{3}^{2}\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{2\,v_{1}^{2}\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{2}^{2}\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{3}^{2}\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -312,14 +313,14 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{3}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} +\frac{39\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{13}^{3}} +\frac{17\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{13}^{3}}\\
++\;m_{1}\,m_{3}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} +\frac{39\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{13}^{3}} +\frac{17\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{13}^{3}}\\
 &-\frac{15\,v_{1}^{2}}{4\,r_{13}^{3}} -\frac{5\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{2\,r_{13}^{3}} +\frac{5\,v_{3}^{2}}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&\frac{2\,v_{1}^{2}\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}\,\Big[\,&\frac{2\,v_{1}^{2}\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{2}^{2}\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{3}^{2}\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{2\,v_{1}^{2}\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{2}^{2}\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{3}^{2}\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -448,32 +449,32 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} +\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{3}} -\frac{6\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{3}}\\
++\;m_{3}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} +\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{3}} -\frac{6\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{3}}\\
 &-\frac{8\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} +\frac{4\,v_{3}^{2}}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{12}^{3}} +\frac{55\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{1}\,m_{2}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{12}^{3}} +\frac{55\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{3}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{13}^{3}} +\frac{55\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{1}\,m_{3}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{13}^{3}} +\frac{55\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} -\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{2}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} -\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{8\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{3}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{3}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{8\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -522,25 +523,25 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} -\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{3}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} -\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{12}^{3}} -\frac{55\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{1}\,m_{2}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{12}^{3}} -\frac{55\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} +\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{2}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} +\frac{2\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&-\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}\,\Big[\,&-\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{32\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{3}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{3}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{32\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -590,13 +591,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{3}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{13}^{3}} -\frac{55\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{1}\,m_{3}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{13}^{3}} -\frac{55\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}\,\Big[\,&\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{12}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{32\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{2}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{2})\,r_{13}^{3}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})\,r_{13}^{3}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{32\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{2})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -646,25 +647,25 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} +\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{3}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} +\frac{2\,(\boldsymbol{n}_{13}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}^{2}\,m_{2}\,\Big[\,&-\frac{57}{4\,r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{12}
++\;m_{1}^{2}\,m_{2}\,\Big[\,&-\frac{57}{4\,r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}\,m_{2}^{2}\,\Big[\,&-\frac{69}{2\,r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{12}
++\;m_{1}\,m_{2}^{2}\,\Big[\,&-\frac{69}{2\,r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}\,m_{2}\,m_{3}\,\Big[\,&-\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}^{2}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}\,m_{3}\,\Big[\,&-\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}^{2}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{12}^{2}}{r_{13}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{11\,r_{13}}{r_{12}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{11\,r_{13}^{2}}{r_{12}^{3}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{2}}\\
 &+\frac{2}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{16\,r_{13}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{2\,r_{13}^{2}}{r_{12}^{2}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -688,13 +689,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}^{3}\,\Big[\,&-\frac{9}{r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{12}
++\;m_{2}^{3}\,\Big[\,&-\frac{9}{r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{12}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}^{2}\,m_{3}\,\Big[\,&\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}^{2}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}^{2}\,m_{3}\,\Big[\,&\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}^{2}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{13}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}^{2}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{12}^{2}}{r_{13}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}}{r_{12}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{r_{13}^{2}}{r_{12}^{3}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -718,7 +719,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}\,m_{3}^{2}\,\Big[\,&\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}^{2}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}^{2}\,\Big[\,&\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}^{2}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{12}}{r_{13}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}^{2}}{r_{13}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{r_{12}^{2}}{r_{13}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{2\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{r_{13}^{2}}{2\,r_{12}^{2}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -741,13 +742,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}^{2}\,m_{3}\,\Big[\,&-\frac{57}{4\,r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{13}
++\;m_{1}^{2}\,m_{3}\,\Big[\,&-\frac{57}{4\,r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}\,m_{2}\,m_{3}\,\Big[\,&-\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}^{2}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}\,m_{3}\,\Big[\,&-\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}^{2}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{12}^{2}}{r_{13}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,r_{13}}{r_{12}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{6\,r_{13}^{2}}{r_{12}^{3}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{2}}\\
 &-\frac{2\,r_{13}^{3}}{r_{12}^{3}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{10}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{11\,r_{13}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -771,13 +772,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}\,m_{3}^{2}\,\Big[\,&-\frac{69}{2\,r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{13}
++\;m_{1}\,m_{3}^{2}\,\Big[\,&-\frac{69}{2\,r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}^{2}\,m_{3}\,\Big[\,&\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}^{2}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}^{2}\,m_{3}\,\Big[\,&\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}^{2}}{r_{12}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{13}}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}^{2}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{12}^{2}}{r_{13}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,r_{13}^{2}}{r_{12}^{3}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{4\,r_{13}^{3}}{r_{12}^{3}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -800,7 +801,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}\,m_{3}^{2}\,\Big[\,&\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}^{2}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}^{2}\,\Big[\,&\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}^{2}}{r_{12}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{12}}{r_{13}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}^{2}}{r_{13}^{2}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{r_{12}^{2}}{r_{13}\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{12}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{12}{r_{12}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -824,7 +825,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}^{3}\,\Big[\,&-\frac{9}{r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{13}
++\;m_{3}^{3}\,\Big[\,&-\frac{9}{r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{13}
 \end{aligned}
 $$
 
@@ -836,13 +837,13 @@ $\boldsymbol a_2^{\rm N}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{3}\,\Big[\,&-\frac{1}{r_{23}^{2}}\,\Big]\,\boldsymbol{n}_{23}
+m_{3}\,\Big[\,&-\frac{1}{r_{23}^{2}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&-\frac{1}{r_{12}^{2}}\,\Big]\,\boldsymbol{n}_{21}
++\;m_{1}\,\Big[\,&-\frac{1}{r_{12}^{2}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
@@ -852,77 +853,77 @@ $\boldsymbol a_2^{(1)}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{3}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{23}^{2}} -\frac{v_{2}^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}}\\
+m_{3}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{23}^{2}} -\frac{v_{2}^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}}\\
 &-\frac{2\,v_{3}^{2}}{r_{23}^{2}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{12}^{2}} -\frac{v_{2}^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}}\\
++\;m_{1}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{12}^{2}} -\frac{v_{2}^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}}\\
 &-\frac{2\,v_{1}^{2}}{r_{12}^{2}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} -\frac{3\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{3}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} -\frac{3\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} -\frac{3\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{1}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} -\frac{3\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} +\frac{3\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{3}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} +\frac{3\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} +\frac{3\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{1}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{2}} +\frac{3\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&\frac{5}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{23}
++\;m_{2}\,m_{3}\,\Big[\,&\frac{5}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}^{2}\,\Big[\,&\frac{4}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{23}
++\;m_{3}^{2}\,\Big[\,&\frac{4}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&\frac{4}{r_{23}^{2}\,r_{12}} +\frac{5}{4\,r_{23}^{2}\,r_{13}} -\frac{r_{12}^{2}}{4\,r_{23}^{2}\,r_{13}^{3}}\\
++\;m_{3}\,m_{1}\,\Big[\,&\frac{4}{r_{23}^{2}\,r_{12}} +\frac{5}{4\,r_{23}^{2}\,r_{13}} -\frac{r_{12}^{2}}{4\,r_{23}^{2}\,r_{13}^{3}}\\
 &+\frac{15}{4\,r_{13}^{3}} -\frac{7\,r_{23}}{2\,r_{12}\,r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{1}\,\Big[\,&\frac{5}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{21}
++\;m_{2}\,m_{1}\,\Big[\,&\frac{5}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&\frac{4}{r_{23}\,r_{12}^{2}} -\frac{7\,r_{12}}{2\,r_{23}\,r_{13}^{3}} +\frac{5}{4\,r_{12}^{2}\,r_{13}}\\
++\;m_{3}\,m_{1}\,\Big[\,&\frac{4}{r_{23}\,r_{12}^{2}} -\frac{7\,r_{12}}{2\,r_{23}\,r_{13}^{3}} +\frac{5}{4\,r_{12}^{2}\,r_{13}}\\
 &+\frac{15}{4\,r_{13}^{3}} -\frac{r_{23}^{2}}{4\,r_{12}^{2}\,r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}^{2}\,\Big[\,&\frac{4}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{21}
++\;m_{1}^{2}\,\Big[\,&\frac{4}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
@@ -932,7 +933,7 @@ $\boldsymbol a_2^{(2)}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{3}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}\,v_{2}^{2}}{2\,r_{23}^{2}} -\frac{6\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} +\frac{9\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}\,v_{3}^{2}}{2\,r_{23}^{2}}\\
+m_{3}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}\,v_{2}^{2}}{2\,r_{23}^{2}} -\frac{6\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} +\frac{9\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}\,v_{3}^{2}}{2\,r_{23}^{2}}\\
 &-\frac{15\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{4}}{8\,r_{23}^{2}} +\frac{4\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,v_{3}^{2}}{r_{23}^{2}} -\frac{2\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{2}}\\
 &-\frac{2\,v_{3}^{4}}{r_{23}^{2}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
@@ -940,7 +941,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}\,v_{2}^{2}}{2\,r_{12}^{2}} -\frac{6\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} +\frac{9\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}\,v_{1}^{2}}{2\,r_{12}^{2}}\\
++\;m_{1}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}\,v_{2}^{2}}{2\,r_{12}^{2}} -\frac{6\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} +\frac{9\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}\,v_{1}^{2}}{2\,r_{12}^{2}}\\
 &-\frac{15\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{4}}{8\,r_{12}^{2}} +\frac{4\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})\,v_{1}^{2}}{r_{12}^{2}} -\frac{2\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{2}}\\
 &-\frac{2\,v_{1}^{4}}{r_{12}^{2}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
@@ -948,7 +949,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,v_{3}^{2}}{r_{23}^{2}}\\
++\;m_{3}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,v_{3}^{2}}{r_{23}^{2}}\\
 &+\frac{(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,v_{2}^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} -\frac{5\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,v_{3}^{2}}{r_{23}^{2}}\\
 &+\frac{9\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{3}}{2\,r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
@@ -956,7 +957,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,v_{1}^{2}}{r_{12}^{2}}\\
++\;m_{1}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,v_{1}^{2}}{r_{12}^{2}}\\
 &+\frac{(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,v_{2}^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} -\frac{5\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,v_{1}^{2}}{r_{12}^{2}}\\
 &+\frac{9\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{3}}{2\,r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
@@ -964,7 +965,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{3}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,v_{3}^{2}}{r_{23}^{2}}\\
++\;m_{3}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,v_{3}^{2}}{r_{23}^{2}}\\
 &-\frac{(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,v_{2}^{2}}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} +\frac{5\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,v_{3}^{2}}{r_{23}^{2}}\\
 &-\frac{9\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{3}}{2\,r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
@@ -972,7 +973,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,v_{1}^{2}}{r_{12}^{2}}\\
++\;m_{1}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{2}} +\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,v_{1}^{2}}{r_{12}^{2}}\\
 &-\frac{(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,v_{2}^{2}}{r_{12}^{2}} -\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{2}} +\frac{5\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,v_{1}^{2}}{r_{12}^{2}}\\
 &-\frac{9\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{3}}{2\,r_{12}^{2}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
@@ -980,21 +981,21 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} +\frac{39\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{23}^{3}} +\frac{17\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{23}^{3}}\\
++\;m_{2}\,m_{3}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} +\frac{39\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{23}^{3}} +\frac{17\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{23}^{3}}\\
 &-\frac{15\,v_{2}^{2}}{4\,r_{23}^{3}} -\frac{5\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{2\,r_{23}^{3}} +\frac{5\,v_{3}^{2}}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} +\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{3}} -\frac{6\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{3}}\\
++\;m_{3}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} +\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{3}} -\frac{6\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{3}}\\
 &-\frac{8\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} +\frac{4\,v_{3}^{2}}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&\frac{2\,v_{2}^{2}\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}\,\Big[\,&\frac{2\,v_{2}^{2}\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{3}^{2}\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{1}^{2}\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{2\,v_{2}^{2}\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{3}^{2}\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{1}^{2}\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -1123,14 +1124,14 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{1}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} +\frac{39\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{12}^{3}} +\frac{17\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{12}^{3}}\\
++\;m_{2}\,m_{1}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} +\frac{39\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{12}^{3}} +\frac{17\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{12}^{3}}\\
 &-\frac{15\,v_{2}^{2}}{4\,r_{12}^{3}} -\frac{5\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{2\,r_{12}^{3}} +\frac{5\,v_{1}^{2}}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&\frac{2\,v_{2}^{2}\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}\,\Big[\,&\frac{2\,v_{2}^{2}\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{3}^{2}\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{1}^{2}\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{2\,v_{2}^{2}\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{3}^{2}\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{1}^{2}\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -1259,32 +1260,32 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} +\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{3}} -\frac{6\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{3}}\\
++\;m_{1}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} +\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{12}^{3}} -\frac{6\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{12}^{3}}\\
 &-\frac{8\,(\boldsymbol{v}_{2}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}} +\frac{4\,v_{1}^{2}}{r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{23}^{3}} +\frac{55\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{2}\,m_{3}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{23}^{3}} +\frac{55\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{1}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{12}^{3}} +\frac{55\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{2}\,m_{1}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{12}^{3}} +\frac{55\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} -\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{3}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} -\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{8\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{3}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{3}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{8\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -1333,25 +1334,25 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} -\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{1}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} -\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{3}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{23}^{3}} -\frac{55\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{2}\,m_{3}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{23}^{3}} -\frac{55\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} +\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{3}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} +\frac{2\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&-\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}\,\Big[\,&-\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{32\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{3}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{3}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{32\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -1401,13 +1402,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}\,m_{1}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{12}^{3}} -\frac{55\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{2}\,m_{1}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{12}^{3}} -\frac{55\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}\,\Big[\,&\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{23}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{32\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{2}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{3})\,r_{12}^{3}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})\,r_{12}^{3}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{32\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{3})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -1457,25 +1458,25 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} +\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{1}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{2})}{r_{12}^{3}} +\frac{2\,(\boldsymbol{n}_{21}\!\cdot\!\boldsymbol{v}_{1})}{r_{12}^{3}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}^{2}\,m_{3}\,\Big[\,&-\frac{57}{4\,r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{23}
++\;m_{2}^{2}\,m_{3}\,\Big[\,&-\frac{57}{4\,r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}\,m_{3}^{2}\,\Big[\,&-\frac{69}{2\,r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{23}
++\;m_{2}\,m_{3}^{2}\,\Big[\,&-\frac{69}{2\,r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}\,m_{3}\,m_{1}\,\Big[\,&-\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}^{2}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}\,m_{1}\,\Big[\,&-\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}^{2}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{23}^{2}}{r_{12}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{11\,r_{12}}{r_{23}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{11\,r_{12}^{2}}{r_{23}^{3}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{2}}\\
 &+\frac{2}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{16\,r_{12}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{2\,r_{12}^{2}}{r_{23}^{2}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -1499,13 +1500,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}^{3}\,\Big[\,&-\frac{9}{r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{23}
++\;m_{3}^{3}\,\Big[\,&-\frac{9}{r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{23}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}^{2}\,m_{1}\,\Big[\,&\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}^{2}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}^{2}\,m_{1}\,\Big[\,&\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}^{2}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{12}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}^{2}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{23}^{2}}{r_{12}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}}{r_{23}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{r_{12}^{2}}{r_{23}^{3}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -1529,7 +1530,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}\,m_{1}^{2}\,\Big[\,&\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}^{2}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}^{2}\,\Big[\,&\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}^{2}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{23}}{r_{12}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}^{2}}{r_{12}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{r_{23}^{2}}{r_{12}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{2\,r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{r_{12}^{2}}{2\,r_{23}^{2}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -1552,13 +1553,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}^{2}\,m_{1}\,\Big[\,&-\frac{57}{4\,r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{21}
++\;m_{2}^{2}\,m_{1}\,\Big[\,&-\frac{57}{4\,r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}\,m_{3}\,m_{1}\,\Big[\,&-\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}^{2}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{2}\,m_{3}\,m_{1}\,\Big[\,&-\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}^{2}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{23}^{2}}{r_{12}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,r_{12}}{r_{23}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{6\,r_{12}^{2}}{r_{23}^{3}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{2}}\\
 &-\frac{2\,r_{12}^{3}}{r_{23}^{3}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{10}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{11\,r_{12}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -1582,13 +1583,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}\,m_{1}^{2}\,\Big[\,&-\frac{69}{2\,r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{21}
++\;m_{2}\,m_{1}^{2}\,\Big[\,&-\frac{69}{2\,r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}^{2}\,m_{1}\,\Big[\,&\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}^{2}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}^{2}\,m_{1}\,\Big[\,&\frac{r_{12}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}^{2}}{r_{23}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{12}}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}^{2}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{12}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{23}^{2}}{r_{12}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,r_{12}^{2}}{r_{23}^{3}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{4\,r_{12}^{3}}{r_{23}^{3}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -1611,7 +1612,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}\,m_{1}^{2}\,\Big[\,&\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}^{2}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}^{2}\,\Big[\,&\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}^{2}}{r_{23}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{12}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{23}}{r_{12}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}^{2}}{r_{12}^{2}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{r_{23}^{2}}{r_{12}\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{23}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{12}{r_{23}\,r_{13}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -1635,7 +1636,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}^{3}\,\Big[\,&-\frac{9}{r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{21}
++\;m_{1}^{3}\,\Big[\,&-\frac{9}{r_{12}^{4}}\,\Big]\,\boldsymbol{n}_{21}
 \end{aligned}
 $$
 
@@ -1647,13 +1648,13 @@ $\boldsymbol a_3^{\rm N}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{1}\,\Big[\,&-\frac{1}{r_{13}^{2}}\,\Big]\,\boldsymbol{n}_{31}
+m_{1}\,\Big[\,&-\frac{1}{r_{13}^{2}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&-\frac{1}{r_{23}^{2}}\,\Big]\,\boldsymbol{n}_{32}
++\;m_{2}\,\Big[\,&-\frac{1}{r_{23}^{2}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
@@ -1663,77 +1664,77 @@ $\boldsymbol a_3^{(1)}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{1}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{13}^{2}} -\frac{v_{3}^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}}\\
+m_{1}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{13}^{2}} -\frac{v_{3}^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}}\\
 &-\frac{2\,v_{1}^{2}}{r_{13}^{2}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{23}^{2}} -\frac{v_{3}^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}}\\
++\;m_{2}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{23}^{2}} -\frac{v_{3}^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}}\\
 &-\frac{2\,v_{2}^{2}}{r_{23}^{2}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} -\frac{3\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{1}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} -\frac{3\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} -\frac{3\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{2}\,\Big[\,&\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} -\frac{3\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} +\frac{3\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{1}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{2}} +\frac{3\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} +\frac{3\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{2}} +\frac{3\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&\frac{5}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{31}
++\;m_{3}\,m_{1}\,\Big[\,&\frac{5}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}^{2}\,\Big[\,&\frac{4}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{31}
++\;m_{1}^{2}\,\Big[\,&\frac{4}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&\frac{4}{r_{13}^{2}\,r_{23}} +\frac{5}{4\,r_{13}^{2}\,r_{12}} -\frac{r_{23}^{2}}{4\,r_{13}^{2}\,r_{12}^{3}}\\
++\;m_{1}\,m_{2}\,\Big[\,&\frac{4}{r_{13}^{2}\,r_{23}} +\frac{5}{4\,r_{13}^{2}\,r_{12}} -\frac{r_{23}^{2}}{4\,r_{13}^{2}\,r_{12}^{3}}\\
 &+\frac{15}{4\,r_{12}^{3}} -\frac{7\,r_{13}}{2\,r_{23}\,r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{2}\,\Big[\,&\frac{5}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{32}
++\;m_{3}\,m_{2}\,\Big[\,&\frac{5}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&\frac{4}{r_{13}\,r_{23}^{2}} -\frac{7\,r_{23}}{2\,r_{13}\,r_{12}^{3}} +\frac{5}{4\,r_{23}^{2}\,r_{12}}\\
++\;m_{1}\,m_{2}\,\Big[\,&\frac{4}{r_{13}\,r_{23}^{2}} -\frac{7\,r_{23}}{2\,r_{13}\,r_{12}^{3}} +\frac{5}{4\,r_{23}^{2}\,r_{12}}\\
 &+\frac{15}{4\,r_{12}^{3}} -\frac{r_{13}^{2}}{4\,r_{23}^{2}\,r_{12}^{3}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}^{2}\,\Big[\,&\frac{4}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{32}
++\;m_{2}^{2}\,\Big[\,&\frac{4}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
@@ -1743,7 +1744,7 @@ $\boldsymbol a_3^{(2)}$ は次のブロックの和：
 
 $$
 \begin{aligned}
-G\,m_{1}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}\,v_{3}^{2}}{2\,r_{13}^{2}} -\frac{6\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} +\frac{9\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}\,v_{1}^{2}}{2\,r_{13}^{2}}\\
+m_{1}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}\,v_{3}^{2}}{2\,r_{13}^{2}} -\frac{6\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} +\frac{9\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}\,v_{1}^{2}}{2\,r_{13}^{2}}\\
 &-\frac{15\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{4}}{8\,r_{13}^{2}} +\frac{4\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,v_{1}^{2}}{r_{13}^{2}} -\frac{2\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{2}}\\
 &-\frac{2\,v_{1}^{4}}{r_{13}^{2}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
@@ -1751,7 +1752,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}\,v_{3}^{2}}{2\,r_{23}^{2}} -\frac{6\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} +\frac{9\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}\,v_{2}^{2}}{2\,r_{23}^{2}}\\
++\;m_{2}\,\Big[\,&\frac{3\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}\,v_{3}^{2}}{2\,r_{23}^{2}} -\frac{6\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} +\frac{9\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}\,v_{2}^{2}}{2\,r_{23}^{2}}\\
 &-\frac{15\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{4}}{8\,r_{23}^{2}} +\frac{4\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})\,v_{2}^{2}}{r_{23}^{2}} -\frac{2\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{2}}\\
 &-\frac{2\,v_{2}^{4}}{r_{23}^{2}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
@@ -1759,7 +1760,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,v_{1}^{2}}{r_{13}^{2}}\\
++\;m_{1}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,v_{1}^{2}}{r_{13}^{2}}\\
 &+\frac{(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,v_{3}^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} -\frac{5\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,v_{1}^{2}}{r_{13}^{2}}\\
 &+\frac{9\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{3}}{2\,r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
@@ -1767,7 +1768,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,v_{2}^{2}}{r_{23}^{2}}\\
++\;m_{2}\,\Big[\,&-\frac{6\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,v_{2}^{2}}{r_{23}^{2}}\\
 &+\frac{(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,v_{3}^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} -\frac{5\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,v_{2}^{2}}{r_{23}^{2}}\\
 &+\frac{9\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{3}}{2\,r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
@@ -1775,7 +1776,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{1}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,v_{1}^{2}}{r_{13}^{2}}\\
++\;m_{1}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{2}} +\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,v_{1}^{2}}{r_{13}^{2}}\\
 &-\frac{(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,v_{3}^{2}}{r_{13}^{2}} -\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{2}} +\frac{5\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,v_{1}^{2}}{r_{13}^{2}}\\
 &-\frac{9\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{3}}{2\,r_{13}^{2}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
@@ -1783,7 +1784,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G\,m_{2}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,v_{2}^{2}}{r_{23}^{2}}\\
++\;m_{2}\,\Big[\,&\frac{6\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{2}} +\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,v_{2}^{2}}{r_{23}^{2}}\\
 &-\frac{(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,v_{3}^{2}}{r_{23}^{2}} -\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{2}} +\frac{5\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,v_{2}^{2}}{r_{23}^{2}}\\
 &-\frac{9\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{3}}{2\,r_{23}^{2}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
@@ -1791,21 +1792,21 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} +\frac{39\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{13}^{3}} +\frac{17\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{13}^{3}}\\
++\;m_{3}\,m_{1}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} +\frac{39\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{13}^{3}} +\frac{17\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{2\,r_{13}^{3}}\\
 &-\frac{15\,v_{3}^{2}}{4\,r_{13}^{3}} -\frac{5\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{2\,r_{13}^{3}} +\frac{5\,v_{1}^{2}}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} +\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{3}} -\frac{6\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{3}}\\
++\;m_{1}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} +\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{13}^{3}} -\frac{6\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})^{2}}{r_{13}^{3}}\\
 &-\frac{8\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}} +\frac{4\,v_{1}^{2}}{r_{13}^{3}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&\frac{2\,v_{3}^{2}\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}\,\Big[\,&\frac{2\,v_{3}^{2}\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{1}^{2}\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{2}^{2}\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{2\,v_{3}^{2}\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{1}^{2}\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{2}^{2}\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -1934,14 +1935,14 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{2}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} +\frac{39\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{23}^{3}} +\frac{17\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{23}^{3}}\\
++\;m_{3}\,m_{2}\,\Big[\,&-\frac{39\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} +\frac{39\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})^{2}}{2\,r_{23}^{3}} +\frac{17\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{2\,r_{23}^{3}}\\
 &-\frac{15\,v_{3}^{2}}{4\,r_{23}^{3}} -\frac{5\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{2\,r_{23}^{3}} +\frac{5\,v_{2}^{2}}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&\frac{2\,v_{3}^{2}\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}\,\Big[\,&\frac{2\,v_{3}^{2}\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{1}^{2}\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{2}^{2}\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{2\,v_{3}^{2}\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,v_{1}^{2}\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{v}_{1}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2\,v_{2}^{2}\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -2070,32 +2071,32 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} +\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{3}} -\frac{6\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{3}}\\
++\;m_{2}^{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} +\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})^{2}}{r_{23}^{3}} -\frac{6\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})^{2}}{r_{23}^{3}}\\
 &-\frac{8\,(\boldsymbol{v}_{3}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}} +\frac{4\,v_{2}^{2}}{r_{23}^{3}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{13}^{3}} +\frac{55\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{3}\,m_{1}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{13}^{3}} +\frac{55\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{2}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{23}^{3}} +\frac{55\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{3}\,m_{2}\,\Big[\,&-\frac{63\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{23}^{3}} +\frac{55\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} -\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{1}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} -\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}\,\Big[\,&-\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{8\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{3}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{4\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{3}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{8\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -2144,25 +2145,25 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} -\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{3}
++\;m_{2}^{2}\,\Big[\,&-\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} -\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{3}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{1}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{13}^{3}} -\frac{55\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{3}\,m_{1}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{13}^{3}} -\frac{55\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{4\,r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} +\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{1}
++\;m_{1}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})}{r_{13}^{3}} +\frac{2\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{r_{13}^{3}}\,\Big]\,\boldsymbol{v}_{1}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&-\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}\,\Big[\,&-\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{32\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{3}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{3}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{32\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -2212,13 +2213,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{3}\,m_{2}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{23}^{3}} -\frac{55\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{3}\,m_{2}\,\Big[\,&\frac{63\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{4\,r_{23}^{3}} -\frac{55\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{4\,r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{1}\,m_{2}\,\Big[\,&\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}\,\Big[\,&\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{31}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{32\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{2}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{1})\,r_{23}^{3}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{16\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})\,r_{23}^{3}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{32\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{1})}{(r_{12}+r_{13}+r_{23})^{3}}\\
@@ -2268,25 +2269,25 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{2}\,m_{2}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} +\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{2}
++\;m_{2}^{2}\,\Big[\,&\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{3})}{r_{23}^{3}} +\frac{2\,(\boldsymbol{n}_{32}\!\cdot\!\boldsymbol{v}_{2})}{r_{23}^{3}}\,\Big]\,\boldsymbol{v}_{2}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}^{2}\,m_{1}\,\Big[\,&-\frac{57}{4\,r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{31}
++\;m_{3}^{2}\,m_{1}\,\Big[\,&-\frac{57}{4\,r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}\,m_{1}^{2}\,\Big[\,&-\frac{69}{2\,r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{31}
++\;m_{3}\,m_{1}^{2}\,\Big[\,&-\frac{69}{2\,r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}\,m_{1}\,m_{2}\,\Big[\,&-\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}^{2}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}\,m_{2}\,\Big[\,&-\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}^{2}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{13}^{2}}{r_{23}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{11\,r_{23}}{r_{13}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{11\,r_{23}^{2}}{r_{13}^{3}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{2}}\\
 &+\frac{2}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{16\,r_{23}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{2\,r_{23}^{2}}{r_{13}^{2}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -2310,13 +2311,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}^{3}\,\Big[\,&-\frac{9}{r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{31}
++\;m_{1}^{3}\,\Big[\,&-\frac{9}{r_{13}^{4}}\,\Big]\,\boldsymbol{n}_{31}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}^{2}\,m_{2}\,\Big[\,&\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}^{2}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}^{2}\,m_{2}\,\Big[\,&\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}^{2}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{23}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}^{2}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{13}^{2}}{r_{23}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}}{r_{13}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} +\frac{r_{23}^{2}}{r_{13}^{3}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -2340,7 +2341,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}\,m_{2}^{2}\,\Big[\,&\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}^{2}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}^{2}\,\Big[\,&\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}^{2}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{13}}{r_{23}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}^{2}}{r_{23}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{r_{13}^{2}}{r_{23}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{2\,r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{r_{23}^{2}}{2\,r_{13}^{2}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -2363,13 +2364,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}^{2}\,m_{2}\,\Big[\,&-\frac{57}{4\,r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{32}
++\;m_{3}^{2}\,m_{2}\,\Big[\,&-\frac{57}{4\,r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}\,m_{1}\,m_{2}\,\Big[\,&-\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}^{2}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{3}\,m_{1}\,m_{2}\,\Big[\,&-\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}^{2}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{2}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{13}^{2}}{r_{23}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,r_{23}}{r_{13}^{3}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{6\,r_{23}^{2}}{r_{13}^{3}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{2}}\\
 &-\frac{2\,r_{23}^{3}}{r_{13}^{3}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{10}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{11\,r_{23}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -2393,13 +2394,13 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{3}\,m_{2}^{2}\,\Big[\,&-\frac{69}{2\,r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{32}
++\;m_{3}\,m_{2}^{2}\,\Big[\,&-\frac{69}{2\,r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}^{2}\,m_{2}\,\Big[\,&\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}^{2}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}^{2}\,m_{2}\,\Big[\,&\frac{r_{23}}{r_{13}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}^{2}}{r_{13}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{23}}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}^{2}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{23}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{r_{13}^{2}}{r_{23}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4\,r_{23}^{2}}{r_{13}^{3}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{4\,r_{23}^{3}}{r_{13}^{3}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -2422,7 +2423,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{1}\,m_{2}^{2}\,\Big[\,&\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}^{2}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
++\;m_{1}\,m_{2}^{2}\,\Big[\,&\frac{1}{r_{13}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}^{2}}{r_{13}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{4}{r_{23}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{3}{r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} -\frac{r_{23}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}}{r_{23}^{2}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &-\frac{2\,r_{13}}{r_{23}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}}{r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{r_{13}^{2}}{r_{23}^{2}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{3}}\\
 &+\frac{r_{13}^{2}}{r_{23}\,r_{12}^{2}\,(r_{12}+r_{13}+r_{23})^{3}} +\frac{1}{r_{13}\,r_{23}\,(r_{12}+r_{13}+r_{23})^{2}} -\frac{12}{r_{13}\,r_{12}\,(r_{12}+r_{13}+r_{23})^{2}}\\
@@ -2446,7 +2447,7 @@ $$
 
 $$
 \begin{aligned}
-+\;G^{3}\,m_{2}^{3}\,\Big[\,&-\frac{9}{r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{32}
++\;m_{2}^{3}\,\Big[\,&-\frac{9}{r_{23}^{4}}\,\Big]\,\boldsymbol{n}_{32}
 \end{aligned}
 $$
 

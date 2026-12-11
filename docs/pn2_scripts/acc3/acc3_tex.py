@@ -1,12 +1,15 @@
 """Writes the explicit three-body accelerations (Newton, 1PN, 2PN; all three bodies, nothing abbreviated) as Markdown
 with LaTeX formulas, from the FORM result acc3_F.out (body 1; bodies 2 and 3 by relabelling the indices).
-  python3 acc3_tex.py > ../../pn2_acceleration_3body.md
-Notation used in the output: r_ab = |x_a - x_b|, n_ab = (x_a - x_b)/r_ab, v_a, m_a, G, c.  Nothing else."""
+  python3 acc3_tex.py > ../../pn2_acceleration_3body.md          (units with G = 1; the default)
+  python3 acc3_tex.py --with-G > file.md                           (the factors G^n written out)
+Notation used in the output: r_ab = |x_a - x_b|, n_ab = (x_a - x_b)/r_ab, v_a, m_a, c (and G with --with-G).  Nothing else."""
 import sys, os
 from fractions import Fraction as Fr
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from acc3_check import parse
+
+WITH_G = '--with-G' in sys.argv
 
 VEC_ORDER = ['n12', 'n13', 'v1', 'v2', 'v3']
 
@@ -72,7 +75,7 @@ def mass_tex(mp, perm):
     for i, p in enumerate(mp):
         if p: out.append(powtex('m_{%d}' % perm[i + 1], p))
     g = sum(mp)
-    return (powtex('G', g) + r'\,' if g else '') + r'\,'.join(out)
+    return (powtex('G', g) + r'\,' if g and WITH_G else '') + r'\,'.join(out)
 
 def write_order(terms, order, perm, per_line=3):
     blocks = structure(terms, order)
@@ -98,7 +101,11 @@ if __name__ == '__main__':
           'オーダー縮約で導いた 3 体の加速度を，省略記号を使わずに書く．\n')
     print('$$\\boldsymbol a_a=\\boldsymbol a_a^{\\rm N}+\\frac{1}{c^{2}}\\,\\boldsymbol a_a^{(1)}+\\frac{1}{c^{4}}\\,\\boldsymbol a_a^{(2)}\\qquad(a=1,2,3)$$\n')
     print('使う記号は次のものだけである．\n')
-    print('- $\\boldsymbol x_a$，$\\boldsymbol v_a$，$m_a$：天体 $a$ の位置，速度，質量．$G$：重力定数．$c$：光速．')
+    if WITH_G:
+        print('- $\\boldsymbol x_a$，$\\boldsymbol v_a$，$m_a$：天体 $a$ の位置，速度，質量．$G$：重力定数．$c$：光速．')
+    else:
+        print('- 単位：重力定数を $G=1$ とする（無次元化）．$G$ を戻すには，各ブロックの質量の積 $m\\cdots m$（$k$ 個の積）に $G^{k}$ を掛ける．')
+        print('- $\\boldsymbol x_a$，$\\boldsymbol v_a$，$m_a$：天体 $a$ の位置，速度，質量．$c$：光速（速さの単位 $\\sqrt{GM/L}$ で測った値．$M$，$L$ は質量と長さの単位）．')
     print('- $r_{ab}=|\\boldsymbol x_a-\\boldsymbol x_b|$，$\\boldsymbol n_{ab}=(\\boldsymbol x_a-\\boldsymbol x_b)/r_{ab}$（$\\boldsymbol n_{ba}=-\\boldsymbol n_{ab}$）．'
           '$v_a^{2}=\\boldsymbol v_a\\!\\cdot\\!\\boldsymbol v_a$，$v_a^{4}=(v_a^{2})^{2}$．\n')
     print('各次数の加速度は，下に並べた式（ブロック）の**総和**である．1 つのブロックは「質量の積 × [ 係数 ] × ベクトル」の形で，'
@@ -107,7 +114,7 @@ if __name__ == '__main__':
     print('導出：[`pn2_scripts/acc3/gen_acc3.py`](pn2_scripts/acc3/gen_acc3.py) が作る FORM のプログラム（有理数の厳密な計算）．'
           '検査：[`pn2_scripts/acc3/acc3_check.py`](pn2_scripts/acc3/acc3_check.py)（[`../sims/three_body/pn3.py`](../sims/three_body/pn3.py) の加速度との数値比較）．'
           '天体 2，3 の式は，天体 1 の式で添字を $1\\to2\\to3\\to1$ と順に入れ替えたものである．\n')
-    print('注意：2PN の $G^{3}$ の項のうち 3 体が同時に関わる静的な部分は，数値積分への当てはめで同定した式（`fokker_2pn.md` 式 (6.3)）に基づく．\n')
+    print('注意：2PN の' + (' $G^{3}$ の項' if WITH_G else '質量の 3 次の項（$G^{3}$ に当たる項）') + 'のうち 3 体が同時に関わる静的な部分は，数値積分への当てはめで同定した式（`fokker_2pn.md` 式 (6.3)）に基づく．\n')
     names = {0: ('ニュートン', '\\boldsymbol a_%d^{\\rm N}'), 2: ('1PN', '\\boldsymbol a_%d^{(1)}'), 4: ('2PN', '\\boldsymbol a_%d^{(2)}')}
     for body in (1, 2, 3):
         print('## 天体 %d\n' % body)
